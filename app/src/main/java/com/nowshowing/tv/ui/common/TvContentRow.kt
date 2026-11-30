@@ -5,7 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
-import com.nowshowing.tv.ui.theme.AccentCyan
+import com.nowshowing.tv.ui.theme.NsAccent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -25,7 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nowshowing.tv.data.model.OmdbTitleDetail
-import com.nowshowing.tv.ui.theme.TextPrimary
+import com.nowshowing.tv.ui.theme.NsTextPrimary
 
 @Composable
 fun TvContentRow(
@@ -55,12 +55,12 @@ fun TvContentRow(
                     .width(4.dp)
                     .height(18.dp)
                     .clip(androidx.compose.foundation.shape.RoundedCornerShape(2.dp))
-                    .background(com.nowshowing.tv.ui.theme.AccentCyan)
+                    .background(com.nowshowing.tv.ui.theme.NsAccent)
             )
             Spacer(modifier = Modifier.width(10.dp))
             Text(
                 text = title,
-                color = TextPrimary,
+                color = NsTextPrimary,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 0.3.sp

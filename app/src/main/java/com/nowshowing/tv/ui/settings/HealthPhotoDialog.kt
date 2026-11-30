@@ -22,14 +22,14 @@ fun HealthPhotoDialog(report: HealthReport, onClose: () -> Unit) {
     var index by rememberSaveable(report.id) { mutableIntStateOf(0) }
     val done = remember { FocusRequester() }
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        BoxWithConstraints(Modifier.fillMaxSize().background(BgDark).padding(horizontal = 36.dp, vertical = 20.dp)) {
+        BoxWithConstraints(Modifier.fillMaxSize().background(NsBackground).padding(horizontal = 36.dp, vertical = 20.dp)) {
             val compact = maxHeight < 430.dp
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 14.dp)) {
-                Text("App health · Page ${index + 1} of ${report.pages.size}", color = TextPrimary,
+                Text("App health · Page ${index + 1} of ${report.pages.size}", color = NsTextPrimary,
                     fontSize = if (compact) 20.sp else 24.sp, fontWeight = FontWeight.Bold)
-                Text("Report ${report.id} · ${report.version}\n${report.capturedAt}", color = AccentCyan, fontSize = 14.sp, lineHeight = 19.sp)
-                Text(report.pages[index].title, color = TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                Text(report.pages[index].body, color = TextPrimary, fontSize = if (compact) 17.sp else 21.sp,
+                Text("Report ${report.id} · ${report.version}\n${report.capturedAt}", color = NsAccent, fontSize = 14.sp, lineHeight = 19.sp)
+                Text(report.pages[index].title, color = NsTextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Text(report.pages[index].body, color = NsTextPrimary, fontSize = if (compact) 17.sp else 21.sp,
                     lineHeight = if (compact) 23.sp else 29.sp, modifier = Modifier.fillMaxWidth().weight(1f).testTag("health-photo-body"))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     // Keep navigation enabled at both ends so focus never disappears during paging.

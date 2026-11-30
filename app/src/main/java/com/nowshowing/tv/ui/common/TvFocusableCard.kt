@@ -98,11 +98,11 @@ fun TvFocusableCard(
                     spotColor = NsFocusShadow
                 )
                 .clip(RoundedCornerShape(NsShape.cardRadius))
-                .background(SurfaceDark)
+                .background(NsSurface1)
                 .border(
                     BorderStroke(
                         width = if (isFocused) 3.dp else 1.dp,
-                        color = if (isFocused) FocusBorder else CardBorder
+                        color = if (isFocused) NsFocusBorder else NsSeparator
                     ),
                     shape = RoundedCornerShape(NsShape.cardRadius)
                 )
@@ -127,19 +127,19 @@ fun TvFocusableCard(
                         Icon(
                             imageVector = Icons.Default.Movie,
                             contentDescription = null,
-                            tint = TextMuted.copy(alpha = 0.45f),
+                            tint = NsTextTertiary.copy(alpha = 0.45f),
                             modifier = Modifier.size(36.dp)
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = "No Poster",
-                            color = TextMuted,
+                            color = NsTextTertiary,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Medium
                         )
                     }
                 } else {
-                    Text("Loading…", color = TextMuted, fontSize = 13.sp)
+                    Text("Loading…", color = NsTextTertiary, fontSize = 13.sp)
                     coil.compose.AsyncImage(
                         model = ImageRequest.Builder(LocalContext.current).data(posterUrl).size(300, 450).crossfade(false).build(),
                         contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize(),
@@ -153,7 +153,7 @@ fun TvFocusableCard(
                     modifier = Modifier
                         .padding(6.dp)
                         .clip(RoundedCornerShape(4.dp))
-                        .background(AccentCyan.copy(alpha = 0.9f))
+                        .background(NsAccent.copy(alpha = 0.9f))
                         .padding(horizontal = 6.dp, vertical = 2.dp)
                 ) {
                     Text(
@@ -186,7 +186,7 @@ fun TvFocusableCard(
                         .fillMaxWidth()
                         .height(4.dp)
                         .align(Alignment.BottomCenter),
-                    color = AccentCyan,
+                    color = NsAccent,
                     trackColor = Color.DarkGray
                 )
             }
@@ -197,7 +197,7 @@ fun TvFocusableCard(
         // Title text
         Text(
             text = title,
-            color = if (isFocused) AccentCyan else TextPrimary,
+            color = if (isFocused) NsAccent else NsTextPrimary,
             fontSize = 13.sp,
             fontWeight = if (isFocused) FontWeight.Bold else FontWeight.Medium,
             maxLines = 1,
@@ -213,14 +213,14 @@ fun TvFocusableCard(
                 if (year.isNotBlank()) {
                     Text(
                         text = year,
-                        color = TextMuted,
+                        color = NsTextTertiary,
                         fontSize = 11.sp
                     )
                 }
                 if (year.isNotBlank() && rating.isNotBlank()) {
                     Text(
                         text = " • ",
-                        color = TextMuted,
+                        color = NsTextTertiary,
                         fontSize = 11.sp
                     )
                 }
@@ -228,13 +228,13 @@ fun TvFocusableCard(
                     Icon(
                         imageVector = Icons.Default.Star,
                         contentDescription = "Rating",
-                        tint = AccentGold,
+                        tint = NsAccent,
                         modifier = Modifier.size(11.dp)
                     )
                     Spacer(modifier = Modifier.width(2.dp))
                     Text(
                         text = rating,
-                        color = AccentGold,
+                        color = NsAccent,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -250,7 +250,7 @@ fun ShimmerBox(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(12.dp))
-            .background(SurfaceVariant)
-            .border(1.dp, CardBorder, RoundedCornerShape(12.dp))
+            .background(NsSurface2)
+            .border(1.dp, NsSeparator, RoundedCornerShape(12.dp))
     )
 }

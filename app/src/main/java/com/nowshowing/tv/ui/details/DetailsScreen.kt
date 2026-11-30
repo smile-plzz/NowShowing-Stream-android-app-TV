@@ -84,13 +84,13 @@ fun DetailsScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(BgDark)
+            .background(NsBackground)
     ) {
         TvTopBar(currentRoute = "", onNavigate = onNavigate)
 
         if (uiState.isLoading) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = AccentCyan)
+                CircularProgressIndicator(color = NsAccent)
             }
         } else {
             val detail = uiState.detail
@@ -99,7 +99,7 @@ fun DetailsScreen(
                 val focusState = com.nowshowing.tv.ui.common.LocalReturnFocus.current
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(com.nowshowing.tv.data.repository.MetadataHealth.failure.value?.message ?: "Could not load title details.", color = TextMuted, fontSize = 16.sp)
+                        Text(com.nowshowing.tv.data.repository.MetadataHealth.failure.value?.message ?: "Could not load title details.", color = NsTextTertiary, fontSize = 16.sp)
                         com.nowshowing.tv.ui.player.TvPlayerActionButton("Retry details", null, modifier = Modifier.focusRequester(recoveryFocus)) {
                             focusState?.pending = "details-action:play"
                             com.nowshowing.tv.data.repository.MetadataHealth.retry()
@@ -115,7 +115,7 @@ fun DetailsScreen(
                 ) {
                     if (com.nowshowing.tv.data.repository.MetadataHealth.usedStaleCache) {
                         item(key = "stale_notice") { Text("Some metadata this session uses expired cached results. Check Settings → Diagnostics for service status.",
-                            color = TextMuted, fontSize = 16.sp, modifier = Modifier.padding(horizontal = 48.dp, vertical = 8.dp)) }
+                            color = NsTextTertiary, fontSize = 16.sp, modifier = Modifier.padding(horizontal = 48.dp, vertical = 8.dp)) }
                     }
                     // Hero Backdrop & Main Metadata Row
                     item(key = "header_info") {
@@ -148,7 +148,7 @@ fun DetailsScreen(
                                             colors = listOf(
                                                 Color.Black.copy(alpha = 0.6f),
                                                 Color.Black.copy(alpha = 0.95f),
-                                                BgDark
+                                                NsBackground
                                             )
                                         )
                                     )
@@ -184,7 +184,7 @@ fun DetailsScreen(
                                         .width(180.dp)
                                         .height(270.dp)
                                         .clip(RoundedCornerShape(12.dp))
-                                        .background(SurfaceDark)
+                                        .background(NsSurface1)
                                         .border(1.dp, Color.White.copy(alpha = 0.15f), RoundedCornerShape(12.dp))
                                 ) {
                                     if (!detail.poster.isNullOrBlank() && detail.poster != "N/A") {
@@ -212,7 +212,7 @@ fun DetailsScreen(
                                     // Title
                                     Text(
                                         text = detail.title,
-                                        color = TextPrimary,
+                                        color = NsTextPrimary,
                                         fontSize = 32.sp,
                                         fontWeight = FontWeight.Black,
                                         maxLines = 2,
@@ -237,19 +237,19 @@ fun DetailsScreen(
                                                 verticalAlignment = Alignment.CenterVertically,
                                                 modifier = Modifier
                                                     .clip(RoundedCornerShape(4.dp))
-                                                    .background(SurfaceVariant)
+                                                    .background(NsSurface2)
                                                     .padding(horizontal = 6.dp, vertical = 2.dp)
                                             ) {
                                                 Icon(
                                                     imageVector = Icons.Default.Star,
                                                     contentDescription = null,
-                                                    tint = AccentGold,
+                                                    tint = NsAccent,
                                                     modifier = Modifier.size(12.dp)
                                                 )
                                                 Spacer(modifier = Modifier.width(3.dp))
                                                 Text(
                                                     text = detail.imdbRating,
-                                                    color = AccentGold,
+                                                    color = NsAccent,
                                                     fontSize = 11.sp,
                                                     fontWeight = FontWeight.Bold
                                                 )
@@ -265,7 +265,7 @@ fun DetailsScreen(
                                     // Plot
                                     Text(
                                         text = detail.plot ?: "",
-                                        color = TextMuted,
+                                        color = NsTextTertiary,
                                         fontSize = 13.sp,
                                         lineHeight = 18.sp,
                                         maxLines = 3,
@@ -275,15 +275,15 @@ fun DetailsScreen(
                                     if (!detail.director.isNullOrBlank() && detail.director != "N/A") {
                                         Spacer(modifier = Modifier.height(4.dp))
                                         Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Text(text = "Director: ", color = TextMuted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                                            Text(text = detail.director, color = TextSecondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                            Text(text = "Director: ", color = NsTextTertiary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                            Text(text = detail.director, color = NsTextSecondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         }
                                     }
                                     if (!detail.actors.isNullOrBlank() && detail.actors != "N/A") {
                                         Spacer(modifier = Modifier.height(2.dp))
                                         Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Text(text = "Starring: ", color = TextMuted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                                            Text(text = detail.actors, color = TextSecondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                            Text(text = "Starring: ", color = NsTextTertiary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                            Text(text = detail.actors, color = NsTextSecondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         }
                                     }
 
@@ -346,7 +346,7 @@ fun DetailsScreen(
                             ) {
                                 Text(
                                     text = "Select Streaming Provider",
-                                    color = TextPrimary,
+                                    color = NsTextPrimary,
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -379,7 +379,7 @@ fun DetailsScreen(
                             ) {
                                 Text(
                                     text = "Seasons",
-                                    color = TextPrimary,
+                                    color = NsTextPrimary,
                                     fontSize = 18.sp,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -401,7 +401,7 @@ fun DetailsScreen(
                             item(key = "episodes_status") {
                                 Column(Modifier.fillMaxWidth().padding(horizontal = 48.dp, vertical = 8.dp)) {
                                     Text(if (uiState.episodesLoading) "Loading season ${uiState.selectedSeason} episodes..."
-                                        else uiState.episodeError.orEmpty(), color = TextMuted, fontSize = 14.sp)
+                                        else uiState.episodeError.orEmpty(), color = NsTextTertiary, fontSize = 14.sp)
                                     if (!uiState.episodesLoading) {
                                         com.nowshowing.tv.ui.player.TvPlayerActionButton("Retry episodes", null) {
                                             viewModel.retryEpisodes()
@@ -477,21 +477,21 @@ fun DetailsScreen(
                             if (!detail.director.isNullOrBlank() && detail.director != "N/A") {
                                 Text(
                                     text = "Director: ${detail.director}",
-                                    color = TextMuted,
+                                    color = NsTextTertiary,
                                     fontSize = 13.sp
                                 )
                             }
                             if (!detail.actors.isNullOrBlank() && detail.actors != "N/A") {
                                 Text(
                                     text = "Cast: ${detail.actors}",
-                                    color = TextMuted,
+                                    color = NsTextTertiary,
                                     fontSize = 13.sp
                                 )
                             }
                             if (!detail.country.isNullOrBlank() && detail.country != "N/A") {
                                 Text(
                                     text = "Country: ${detail.country}",
-                                    color = TextMuted,
+                                    color = NsTextTertiary,
                                     fontSize = 13.sp
                                 )
                             }
@@ -524,10 +524,10 @@ private fun TagBadge(text: String) {
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(4.dp))
-            .background(SurfaceVariant)
+            .background(NsSurface2)
             .padding(horizontal = 6.dp, vertical = 2.dp)
     ) {
-        Text(text = text, color = TextMuted, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+        Text(text = text, color = NsTextTertiary, fontSize = 11.sp, fontWeight = FontWeight.Medium)
     }
 }
 
@@ -739,7 +739,7 @@ private fun EpisodeCard(
             if (!episode.imdbRating.isNullOrBlank() && episode.imdbRating != "N/A") {
                 Text(
                     text = "★ ${episode.imdbRating}",
-                    color = AccentGold,
+                    color = NsAccent,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold
                 )

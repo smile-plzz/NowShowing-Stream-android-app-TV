@@ -83,7 +83,7 @@ fun MoodScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(BgDark)
+            .background(NsBackground)
     ) {
         TvTopBar(currentRoute = "mood", onNavigate = onNavigate)
 
@@ -101,13 +101,13 @@ fun MoodScreen(
                 Column(Modifier.weight(1f)) {
                     Text(
                         text = "How are you feeling?",
-                        color = TextPrimary,
+                        color = NsTextPrimary,
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
                         text = uiState.statusMessage,
-                        color = TextMuted,
+                        color = NsTextTertiary,
                         fontSize = 13.sp,
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis
@@ -147,7 +147,7 @@ fun MoodScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator(color = AccentCyan)
+                    CircularProgressIndicator(color = NsAccent)
                 }
             } else if (uiState.recommendations.isEmpty()) {
                 Box(

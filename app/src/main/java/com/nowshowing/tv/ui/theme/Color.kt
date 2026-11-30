@@ -26,16 +26,3 @@ val NsRatingStar = Color(0xFFFFD60A)                // Restrained gold star for 
 // Focus Tokens
 val NsFocusBorder = NsAccent
 val NsFocusShadow = Color(0x4D000000)               // Soft black drop shadow at 30%
-
-// Backward-compatible aliases for existing screens during incremental migration
-val BgDark = NsBackground
-val SurfaceDark = NsSurface1
-val SurfaceVariant = NsSurface2
-val AccentCyan = NsAccent
-val AccentGold = NsAccent
-val TextPrimary = NsTextPrimary
-val TextSecondary = NsTextSecondary
-val TextMuted = NsTextTertiary
-val FocusBorder = NsFocusBorder
-val FocusGlow = Color(0x260A84FF)
-val CardBorder = NsSeparator

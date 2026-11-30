@@ -40,12 +40,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nowshowing.tv.ui.common.TvFocusableCard
 import com.nowshowing.tv.ui.common.TvTopBar
-import com.nowshowing.tv.ui.theme.AccentCyan
-import com.nowshowing.tv.ui.theme.BgDark
-import com.nowshowing.tv.ui.theme.FocusBorder
-import com.nowshowing.tv.ui.theme.SurfaceDark
-import com.nowshowing.tv.ui.theme.TextMuted
-import com.nowshowing.tv.ui.theme.TextPrimary
+import com.nowshowing.tv.ui.theme.NsAccent
+import com.nowshowing.tv.ui.theme.NsBackground
+import com.nowshowing.tv.ui.theme.NsFocusBorder
+import com.nowshowing.tv.ui.theme.NsSurface1
+import com.nowshowing.tv.ui.theme.NsTextTertiary
+import com.nowshowing.tv.ui.theme.NsTextPrimary
 
 @Composable
 fun BrowseScreen(
@@ -82,7 +82,7 @@ fun BrowseScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(BgDark)
+            .background(NsBackground)
     ) {
         TvTopBar(currentRoute = if (kind == "tv") "tv" else "movies", onNavigate = onNavigate)
 
@@ -96,7 +96,7 @@ fun BrowseScreen(
         ) {
             Text(
                 text = uiState.title,
-                color = TextPrimary,
+                color = NsTextPrimary,
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -119,7 +119,7 @@ fun BrowseScreen(
             item { com.nowshowing.tv.ui.player.TvPlayerActionButton("Clear filters", null) { viewModel.clearFilters() } }
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 48.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(if (uiState.isLoading) "Loading collection…" else (uiState.message ?: "${uiState.items.size}/${uiState.totalLoaded} loaded titles · curated collection; unknown values last."), color = TextMuted, fontSize = 14.sp, modifier = Modifier.weight(1f))
+            Text(if (uiState.isLoading) "Loading collection…" else (uiState.message ?: "${uiState.items.size}/${uiState.totalLoaded} loaded titles · curated collection; unknown values last."), color = NsTextTertiary, fontSize = 14.sp, modifier = Modifier.weight(1f))
             com.nowshowing.tv.ui.player.TvPlayerActionButton("Refresh collection", null, enabled = !uiState.isLoading) { viewModel.retryBrowse(kind) }
         }
         if (uiState.isLoading && uiState.items.isEmpty()) {
@@ -127,13 +127,13 @@ fun BrowseScreen(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
-                CircularProgressIndicator(color = AccentCyan)
+                CircularProgressIndicator(color = NsAccent)
             }
         } else if (uiState.items.isEmpty()) {
             Column(Modifier.fillMaxSize().padding(40.dp), verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(if (uiState.totalLoaded > 0) "No loaded titles match these filters" else "Titles are unavailable", color = TextPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                Text(failure?.message ?: "Try loading this collection again.", color = TextMuted, fontSize = 16.sp)
+                Text(if (uiState.totalLoaded > 0) "No loaded titles match these filters" else "Titles are unavailable", color = NsTextPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Text(failure?.message ?: "Try loading this collection again.", color = NsTextTertiary, fontSize = 16.sp)
                 Spacer(Modifier.height(16.dp))
                 com.nowshowing.tv.ui.player.TvPlayerActionButton("Clear filters", null) { viewModel.clearFilters() }
                 com.nowshowing.tv.ui.player.TvPlayerActionButton("Retry collection", null) { viewModel.retryBrowse(kind) }
@@ -178,15 +178,15 @@ private fun SortPill(
     )
 
     val bg = when {
-        isFocused -> FocusBorder
-        isSelected -> SurfaceDark
+        isFocused -> NsFocusBorder
+        isSelected -> NsSurface1
         else -> Color.Transparent
     }
 
     val contentColor = when {
         isFocused -> Color.Black
-        isSelected -> AccentCyan
-        else -> TextMuted
+        isSelected -> NsAccent
+        else -> NsTextTertiary
     }
 
     Box(
@@ -196,7 +196,7 @@ private fun SortPill(
             .background(bg)
             .border(
                 width = if (isFocused) 2.dp else if (isSelected) 1.dp else 0.dp,
-                color = if (isFocused) Color.White else if (isSelected) AccentCyan.copy(alpha = 0.5f) else Color.Transparent,
+                color = if (isFocused) Color.White else if (isSelected) NsAccent.copy(alpha = 0.5f) else Color.Transparent,
                 shape = RoundedCornerShape(8.dp)
             )
             .clickable(

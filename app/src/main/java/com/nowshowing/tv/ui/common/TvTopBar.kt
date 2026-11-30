@@ -44,9 +44,9 @@ fun TvTopBar(currentRoute: String, onNavigate: (String) -> Unit, modifier: Modif
         .background(
             androidx.compose.ui.graphics.Brush.verticalGradient(
                 colors = listOf(
-                    BgDark,
-                    BgDark.copy(alpha = 0.96f),
-                    BgDark.copy(alpha = 0.90f)
+                    NsBackground,
+                    NsBackground.copy(alpha = 0.96f),
+                    NsBackground.copy(alpha = 0.90f)
                 )
             )
         )
@@ -58,12 +58,12 @@ fun TvTopBar(currentRoute: String, onNavigate: (String) -> Unit, modifier: Modif
                     modifier = Modifier
                         .size(8.dp)
                         .clip(androidx.compose.foundation.shape.RoundedCornerShape(4.dp))
-                        .background(AccentCyan)
+                        .background(NsAccent)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("NOWSHOWING", color = TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
+                Text("NOWSHOWING", color = NsTextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
             }
-            Text("YOUR EVENING, SORTED", color = AccentCyan, fontSize = 10.sp, letterSpacing = 1.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 16.dp))
+            Text("YOUR EVENING, SORTED", color = NsAccent, fontSize = 10.sp, letterSpacing = 1.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 16.dp))
         }
         LazyRow(Modifier.weight(1f).testTag("primary-navigation"), state = navigationState, horizontalArrangement = Arrangement.spacedBy(8.dp),
             contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp)) {

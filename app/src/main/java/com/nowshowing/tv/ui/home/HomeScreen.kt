@@ -121,7 +121,7 @@ fun HomeScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(BgDark)
+            .background(NsBackground)
     ) {
         // Sticky TV Top Bar
         TvTopBar(currentRoute = "home", onNavigate = onNavigate)
@@ -136,7 +136,7 @@ fun HomeScreen(
                     Row(Modifier.fillMaxWidth().padding(horizontal = 48.dp, vertical = 12.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically) {
-                        Text("Find your next watch", color = TextMuted, fontSize = 14.sp)
+                        Text("Find your next watch", color = NsTextTertiary, fontSize = 14.sp)
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             TvPlayerActionButton(if (uiState.isLoading) "Loading…" else "Refresh", null, enabled = !uiState.isLoading) { viewModel.retryMetadata() }
                             TvPlayerActionButton("Manage history", null, modifier = Modifier.focusRequester(historyFocus)) { manageHistory = true }
@@ -181,8 +181,8 @@ fun HomeScreen(
 
                 if (uiState.isLoading || uiState.message != null) item(key = "load_feedback") {
                     Column(Modifier.padding(horizontal = 48.dp, vertical = 8.dp)) {
-                        if (uiState.isLoading) Text("Loading more shelves…", color = TextMuted, fontSize = 13.sp)
-                        uiState.message?.let { Text(it, color = TextMuted, fontSize = 14.sp) }
+                        if (uiState.isLoading) Text("Loading more shelves…", color = NsTextTertiary, fontSize = 13.sp)
+                        uiState.message?.let { Text(it, color = NsTextTertiary, fontSize = 14.sp) }
                         if (!uiState.isLoading) {
                             TvPlayerActionButton("Retry metadata", null, modifier = Modifier.focusRequester(recoveryFocus)) { viewModel.retryMetadata() }
                             if (uiState.message != null) TvPlayerActionButton("Metadata settings", null) { onNavigate("settings") }
@@ -254,7 +254,7 @@ private fun HomeHeroBanner(
             .height(340.dp)
             .padding(horizontal = 48.dp, vertical = 12.dp)
             .clip(RoundedCornerShape(16.dp))
-            .background(SurfaceDark)
+            .background(NsSurface1)
     ) {
         // Backdrop poster image with Coil size downsampling and crossfade
         if (!hero.poster.isNullOrBlank() && hero.poster != "N/A") {
@@ -295,8 +295,8 @@ private fun HomeHeroBanner(
                         colors = listOf(
                             Color.Transparent,
                             Color.Transparent,
-                            BgDark.copy(alpha = 0.7f),
-                            BgDark
+                            NsBackground.copy(alpha = 0.7f),
+                            NsBackground
                         )
                     )
                 )
@@ -330,22 +330,22 @@ private fun HomeHeroBanner(
                 }
                 Text(
                     text = hero.year,
-                    color = TextPrimary,
+                    color = NsTextPrimary,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium
                 )
                 if (!hero.imdbRating.isNullOrBlank() && hero.imdbRating != "N/A") {
-                    Text(text = "•", color = TextMuted)
+                    Text(text = "•", color = NsTextTertiary)
                     Text(
                         text = "★ ${hero.imdbRating}",
-                        color = AccentGold,
+                        color = NsAccent,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
                 if (!hero.runtime.isNullOrBlank() && hero.runtime != "N/A") {
-                    Text(text = "•", color = TextMuted)
-                    Text(text = hero.runtime, color = TextMuted, fontSize = 13.sp)
+                    Text(text = "•", color = NsTextTertiary)
+                    Text(text = hero.runtime, color = NsTextTertiary, fontSize = 13.sp)
                 }
             }
 
@@ -354,7 +354,7 @@ private fun HomeHeroBanner(
             // Title
             Text(
                 text = hero.title,
-                color = TextPrimary,
+                color = NsTextPrimary,
                 fontSize = 32.sp,
                 fontWeight = FontWeight.Black,
                 maxLines = 1,
@@ -366,7 +366,7 @@ private fun HomeHeroBanner(
             // Plot
             Text(
                 text = hero.plot ?: "",
-                color = TextMuted,
+                color = NsTextTertiary,
                 fontSize = 13.sp,
                 lineHeight = 18.sp,
                 maxLines = 2,
@@ -533,9 +533,9 @@ private fun ShimmerHomeScreen() {
     )
     val shimmerBrush = Brush.linearGradient(
         colors = listOf(
-            SurfaceDark,
-            SurfaceVariant.copy(alpha = 0.8f),
-            SurfaceDark
+            NsSurface1,
+            NsSurface2.copy(alpha = 0.8f),
+            NsSurface1
         ),
         start = androidx.compose.ui.geometry.Offset(shimmerOffset, 0f),
         end = androidx.compose.ui.geometry.Offset(shimmerOffset + 600f, 0f)
@@ -543,7 +543,7 @@ private fun ShimmerHomeScreen() {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(BgDark)
+            .background(NsBackground)
             .padding(top = 8.dp)
     ) {
         // Hero shimmer box

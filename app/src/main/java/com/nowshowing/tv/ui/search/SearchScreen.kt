@@ -8,8 +8,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
-import com.nowshowing.tv.ui.theme.FocusGlow
-import com.nowshowing.tv.ui.theme.CardBorder
+import com.nowshowing.tv.ui.theme.NsSeparator
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -120,7 +119,7 @@ fun SearchScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(BgDark)
+            .background(NsBackground)
     ) {
         TvTopBar(currentRoute = "search", onNavigate = onNavigate)
 
@@ -155,7 +154,7 @@ fun SearchScreen(
                 if (voiceError != null) {
                     Text(
                         text = voiceError.orEmpty(),
-                        color = com.nowshowing.tv.ui.theme.AccentGold,
+                        color = com.nowshowing.tv.ui.theme.NsAccent,
                         fontSize = 13.sp,
                         modifier = Modifier.padding(top = 4.dp, bottom = 4.dp)
                     )
@@ -193,7 +192,7 @@ fun SearchScreen(
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
                         text = "Recent Searches",
-                        color = TextMuted,
+                        color = NsTextTertiary,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold
                     )

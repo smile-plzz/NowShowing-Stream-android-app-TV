@@ -117,7 +117,7 @@ internal fun WebEmbedScreen(state: PlayerUiState, viewModel: PlayerViewModel, on
         }
     }
 
-    Box(Modifier.fillMaxSize().background(BgDark)) {
+    Box(Modifier.fillMaxSize().background(NsBackground)) {
         if (ready && state.webEmbedUrl != null && !rendererGone) {
             key(state.webEmbedUrl, attempt) {
                 AndroidView(
@@ -291,29 +291,29 @@ internal fun WebEmbedScreen(state: PlayerUiState, viewModel: PlayerViewModel, on
             ) {
                 Row(
                     modifier = Modifier
-                        .background(SurfaceDark.copy(alpha = 0.95f), shape = RoundedCornerShape(24.dp))
-                        .border(1.dp, AccentCyan.copy(alpha = 0.5f), RoundedCornerShape(24.dp))
+                        .background(NsSurface1.copy(alpha = 0.95f), shape = RoundedCornerShape(24.dp))
+                        .border(1.dp, NsAccent.copy(alpha = 0.5f), RoundedCornerShape(24.dp))
                         .padding(horizontal = 24.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    CircularProgressIndicator(Modifier.size(20.dp), color = AccentCyan, strokeWidth = 2.5.dp)
-                    Text(indicatorText, color = TextPrimary, fontSize = 16.sp)
+                    CircularProgressIndicator(Modifier.size(20.dp), color = NsAccent, strokeWidth = 2.5.dp)
+                    Text(indicatorText, color = NsTextPrimary, fontSize = 16.sp)
                 }
             }
         }
         if (menu) {
             Column(
-                Modifier.fillMaxHeight().width(480.dp).background(SurfaceDark.copy(alpha = 0.98f)).padding(24.dp),
+                Modifier.fillMaxHeight().width(480.dp).background(NsSurface1.copy(alpha = 0.98f)).padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text(state.title, color = TextPrimary, fontSize = 24.sp, maxLines = 2)
+                Text(state.title, color = NsTextPrimary, fontSize = 24.sp, maxLines = 2)
                 if (state.type == "series") {
-                    Text("Season ${state.season} · Episode ${state.episode}", color = TextSecondary, fontSize = 16.sp)
-                    if (state.episodeTitle.isNotBlank()) Text(state.episodeTitle, color = TextPrimary, fontSize = 16.sp)
+                    Text("Season ${state.season} · Episode ${state.episode}", color = NsTextSecondary, fontSize = 16.sp)
+                    if (state.episodeTitle.isNotBlank()) Text(state.episodeTitle, color = NsTextPrimary, fontSize = 16.sp)
                 }
-                Text(state.currentSource.name, color = AccentCyan, fontSize = 14.sp)
-                if (loading) Text("Opening provider page…", color = TextMuted, fontSize = 14.sp)
+                Text(state.currentSource.name, color = NsAccent, fontSize = 14.sp)
+                if (loading) Text("Opening provider page…", color = NsTextTertiary, fontSize = 14.sp)
                 TvPlayerActionButton(
                     "Return to video", null, true,
                     Modifier.focusRequester(menuFocus)
@@ -328,15 +328,15 @@ internal fun WebEmbedScreen(state: PlayerUiState, viewModel: PlayerViewModel, on
                 LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (section == "controls") {
                         if (failure != null || state.errorMessage != null) {
-                            item { Text(failure ?: state.errorMessage.orEmpty(), color = AccentGold, fontSize = 15.sp) }
+                            item { Text(failure ?: state.errorMessage.orEmpty(), color = NsAccent, fontSize = 15.sp) }
                         }
                         if (state.showSeriesComplete) {
-                            item { Text("You reached the last known episode. You can choose another season or title.", color = TextSecondary, fontSize = 15.sp) }
+                            item { Text("You reached the last known episode. You can choose another season or title.", color = NsTextSecondary, fontSize = 15.sp) }
                         }
                         if (!seenHelp) {
                             item {
                                 Text("Arrows move the pointer · OK clicks · Hold an arrow to move faster. Back exits fullscreen, then opens these controls.",
-                                    color = TextSecondary, fontSize = 15.sp)
+                                    color = NsTextSecondary, fontSize = 15.sp)
                                 TvPlayerActionButton("Got it", null) {
                                     seenHelp = true
                                     helpPrefs.edit().putBoolean("seen", true).apply()
@@ -352,8 +352,8 @@ internal fun WebEmbedScreen(state: PlayerUiState, viewModel: PlayerViewModel, on
                         }
                         item { TvPlayerActionButton("Change source", null) { section = "sources" } }
                         if (state.type == "series") {
-                            state.episodeMessage?.let { message -> item { Text(message, color = AccentGold, fontSize = 16.sp) } }
-                            item { Text("Automatic advancement is unavailable for this web provider. Use Next episode.", color = TextMuted, fontSize = 15.sp) }
+                            state.episodeMessage?.let { message -> item { Text(message, color = NsAccent, fontSize = 16.sp) } }
+                            item { Text("Automatic advancement is unavailable for this web provider. Use Next episode.", color = NsTextTertiary, fontSize = 15.sp) }
                             item { TvPlayerActionButton("Episodes", null) { section = "episodes" } }
                         }
                         item { TvPlayerActionButton("Retry this source", null) {
@@ -368,8 +368,8 @@ internal fun WebEmbedScreen(state: PlayerUiState, viewModel: PlayerViewModel, on
                         item { TvPlayerActionButton("Back to controls", null) { section = "controls" } }
                         when (section) {
                             "sources" -> {
-                                item { Text("Choose a source", color = TextPrimary, fontSize = 20.sp) }
-                                item { Text("A checkmark shows your chosen source. Availability depends on the provider.", color = TextSecondary, fontSize = 15.sp) }
+                                item { Text("Choose a source", color = NsTextPrimary, fontSize = 20.sp) }
+                                item { Text("A checkmark shows your chosen source. Availability depends on the provider.", color = NsTextSecondary, fontSize = 15.sp) }
                                 items(SourceRegistry.SOURCES, key = { it.id }) { source ->
                                     TvPlayerActionButton(
                                         (if (source.id == state.currentSource.id) "✓ " else "") + source.name,
@@ -379,7 +379,7 @@ internal fun WebEmbedScreen(state: PlayerUiState, viewModel: PlayerViewModel, on
                             }
                             "episodes" -> {
                                 item {
-                                    Text("Choose a season", color = TextPrimary, fontSize = 18.sp)
+                                    Text("Choose a season", color = NsTextPrimary, fontSize = 18.sp)
                                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         items(state.totalSeasons) { index ->
                                             val season = index + 1
@@ -389,11 +389,11 @@ internal fun WebEmbedScreen(state: PlayerUiState, viewModel: PlayerViewModel, on
                                     }
                                 }
                                 if (state.episodesLoading) {
-                                    item { Text("Loading episodes…", color = TextSecondary, fontSize = 15.sp) }
+                                    item { Text("Loading episodes…", color = NsTextSecondary, fontSize = 15.sp) }
                                 } else if (state.episodeList.isEmpty()) {
                                     item {
                                         Text("Episode details are unavailable. You can retry or use the next episode control.",
-                                            color = TextSecondary, fontSize = 15.sp)
+                                            color = NsTextSecondary, fontSize = 15.sp)
                                         TvPlayerActionButton("Retry episode list", null) { viewModel.loadEpisodes(state.episodeListSeason) }
                                     }
                                 }
@@ -408,10 +408,10 @@ internal fun WebEmbedScreen(state: PlayerUiState, viewModel: PlayerViewModel, on
                                 item { TvPlayerActionButton("Next episode", null) { viewModel.playNextEpisode() } }
                             }
                             "help" -> {
-                                item { Text("Using your remote", color = TextPrimary, fontSize = 20.sp) }
+                                item { Text("Using your remote", color = NsTextPrimary, fontSize = 20.sp) }
                                 item { Text(
                                     "Arrows: move the pointer.\nOK: click the provider’s buttons.\nHold an arrow: move faster.\nPlay/Pause: toggle playback.\nFF/RW: seek ±10 seconds.\nBack: leave fullscreen first, open controls next, then return to the title.\nMenu: open app controls.\n\nPlayback, seeking, and subtitles inside the video are controlled by the provider. If a page stays blank, use Next source, Retry this source, or Change source.",
-                                    color = TextSecondary, fontSize = 16.sp
+                                    color = NsTextSecondary, fontSize = 16.sp
                                 ) }
                             }
                         }

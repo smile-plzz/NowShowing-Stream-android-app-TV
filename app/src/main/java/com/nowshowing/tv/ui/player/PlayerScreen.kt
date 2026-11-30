@@ -74,7 +74,7 @@ fun PlayerScreen(
                     .background(
                         Brush.radialGradient(
                             colors = listOf(
-                                SurfaceVariant.copy(alpha = 0.5f),
+                                NsSurface2.copy(alpha = 0.5f),
                                 Color.Black
                             )
                         )
@@ -85,7 +85,7 @@ fun PlayerScreen(
                     modifier = Modifier
                         .width(540.dp)
                         .clip(RoundedCornerShape(16.dp))
-                        .background(SurfaceDark)
+                        .background(NsSurface1)
                         .border(1.5.dp, Color.White.copy(alpha = 0.15f), RoundedCornerShape(16.dp))
                         .padding(32.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
@@ -99,14 +99,14 @@ fun PlayerScreen(
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
                         text = "Playback Unavailable",
-                        color = TextPrimary,
+                        color = NsTextPrimary,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
                         text = uiState.errorMessage.orEmpty(),
-                        color = TextMuted,
+                        color = NsTextTertiary,
                         fontSize = 14.sp,
                         lineHeight = 20.sp,
                         textAlign = TextAlign.Center
@@ -121,9 +121,9 @@ fun PlayerScreen(
             }
         } else {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                CircularProgressIndicator(color = AccentCyan, modifier = Modifier.size(48.dp))
+                CircularProgressIndicator(color = NsAccent, modifier = Modifier.size(48.dp))
                 Spacer(modifier = Modifier.height(16.dp))
-                Text(text = "Loading web player…", color = TextMuted, fontSize = 14.sp)
+                Text(text = "Loading web player…", color = NsTextTertiary, fontSize = 14.sp)
             }
         }
     }
@@ -148,17 +148,17 @@ internal fun TvPlayerActionButton(
     )
 
     val bg = when {
-        !enabled -> SurfaceDark.copy(alpha = 0.5f)
-        isFocused -> if (isAccent) AccentCyan else SurfaceVariant
-        isAccent -> AccentCyan.copy(alpha = 0.25f)
-        else -> SurfaceDark
+        !enabled -> NsSurface1.copy(alpha = 0.5f)
+        isFocused -> if (isAccent) NsAccent else NsSurface2
+        isAccent -> NsAccent.copy(alpha = 0.25f)
+        else -> NsSurface1
     }
 
     val textColor = when {
-        !enabled -> TextMuted
-        isFocused -> TextPrimary
-        isAccent -> AccentCyan
-        else -> TextPrimary
+        !enabled -> NsTextTertiary
+        isFocused -> NsTextPrimary
+        isAccent -> NsAccent
+        else -> NsTextPrimary
     }
 
     Row(
@@ -174,7 +174,7 @@ internal fun TvPlayerActionButton(
             .background(bg)
             .border(
                 width = if (isFocused && enabled) 3.dp else 1.dp,
-                color = if (isFocused && enabled) FocusBorder else if (isAccent) AccentCyan.copy(alpha = 0.4f) else CardBorder,
+                color = if (isFocused && enabled) NsFocusBorder else if (isAccent) NsAccent.copy(alpha = 0.4f) else NsSeparator,
                 shape = RoundedCornerShape(10.dp)
             )
             .clickable(enabled = enabled, interactionSource = interactionSource, indication = null, onClick = onClick)
