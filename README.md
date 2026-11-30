@@ -6,7 +6,7 @@ A standalone movie and series discovery app for Android TV / Google TV, by Ismai
 
 Version 1.6.0-rc.5 adds hardware remote media key controls, 1-click Next Source cycling, speech recognition Voice Search, in-app GitHub update checking, QR CAPTCHA ad overlay elimination, pruned network filters, renderer crash recovery, and 158 verified unit tests. Download availability and successful build status are listed on the release and Actions pages below. See [App health and TV measurements](docs/APP_HEALTH.md).
 
-[Published APK releases](https://github.com/smile-plzz/NowShowing-Stream-Android-TV/releases) · [Build runs and candidate artifacts](https://github.com/smile-plzz/NowShowing-Stream-Android-TV/actions/workflows/build-apk.yml) · [Installation](docs/INSTALLATION.md)
+[Published APK releases](https://github.com/smile-plzz/NowShowing-Stream-android-app-TV/releases) · [Build runs and candidate artifacts](https://github.com/smile-plzz/NowShowing-Stream-android-app-TV/actions/workflows/build-apk.yml) · [Installation](docs/INSTALLATION.md)
 
 Download the APK from the versioned GitHub Release. Releases include both APK variants, checksums, public certificate details and exact build information. Development-signed downloads are explicitly marked as prereleases; they are usable sideload builds, not a claim of permanent signing.
 

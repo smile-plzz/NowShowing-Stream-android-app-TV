@@ -220,7 +220,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                     TvPlayerActionButton("Open release page", null) {
                         showUpdateDialog = false
                         runCatching {
-                            val url = release.htmlUrl.ifBlank { "https://github.com/smile-plzz/NowShowing-Stream-Android-TV/releases" }
+                            val url = release.htmlUrl.ifBlank { "https://github.com/${BuildConfig.REPO_SLUG}/releases" }
                             context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)))
                         }
                     }
@@ -658,9 +658,9 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
 
                         // Developer & GitHub Links
                         listOf(
-                            "Source Code (GitHub)" to "https://github.com/smile-plzz/NowShowing-Stream-Android-TV",
-                            "Releases & Downloads" to "https://github.com/smile-plzz/NowShowing-Stream-Android-TV/releases",
-                            "Report an Issue" to "https://github.com/smile-plzz/NowShowing-Stream-Android-TV/issues",
+                            "Source Code (GitHub)" to "https://github.com/${BuildConfig.REPO_SLUG}",
+                            "Releases & Downloads" to "https://github.com/${BuildConfig.REPO_SLUG}/releases",
+                            "Report an Issue" to "https://github.com/${BuildConfig.REPO_SLUG}/issues",
                             "Developer Profile" to "https://github.com/smile-plzz",
                             "LinkedIn" to "https://www.linkedin.com/in/md-ismail-hossain-2938541b1/"
                         ).forEach { (label, url) ->

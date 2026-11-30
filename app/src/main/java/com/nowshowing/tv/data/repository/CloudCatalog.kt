@@ -2,6 +2,7 @@ package com.nowshowing.tv.data.repository
 
 import android.content.Context
 import com.google.gson.JsonParser
+import com.nowshowing.tv.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -12,7 +13,7 @@ import java.util.concurrent.TimeUnit
 
 /** Small, data-only manifest. A bad update never replaces the last valid catalog. */
 object CloudCatalog {
-    const val URL = "https://raw.githubusercontent.com/smile-plzz/NowShowing-Stream-Android-TV/main/catalog/catalog.json"
+    const val URL = "https://raw.githubusercontent.com/${BuildConfig.REPO_SLUG}/main/catalog/catalog.json"
     private const val MAX_BYTES = 128 * 1024L
     private val client = OkHttpClient.Builder().callTimeout(8, TimeUnit.SECONDS)
         .followRedirects(false).followSslRedirects(false).build()

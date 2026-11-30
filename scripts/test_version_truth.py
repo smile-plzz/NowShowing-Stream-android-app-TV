@@ -34,10 +34,10 @@ class VersionTruthTest(unittest.TestCase):
         self.assertTrue(release_notes.exists(), f"Release notes file missing: {release_notes}")
 
     def test_canonical_repo_url(self):
-        # Verify canonical URL smile-plzz/NowShowing-Stream-Android-TV
+        # Verify canonical URL smile-plzz/NowShowing-Stream-android-app-TV
         readme_text = self.readme.read_text(encoding="utf-8")
-        self.assertNotIn("NowShowing-Stream-android-app-TV", readme_text)
-        self.assertIn("https://github.com/smile-plzz/NowShowing-Stream-Android-TV", readme_text)
+        self.assertNotIn("NowShowing-Stream-Android-TV", readme_text)
+        self.assertIn("https://github.com/smile-plzz/NowShowing-Stream-android-app-TV", readme_text)
 
 
 if __name__ == "__main__":

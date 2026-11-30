@@ -34,6 +34,8 @@ class UpdateCheckerTest {
     @Test
     fun releaseCandidateProgressionIsRecognized() {
         assertTrue(UpdateChecker.isNewerVersion("v1.6.0-rc.4", "1.6.0-rc.2"))
+        assertTrue(UpdateChecker.isNewerVersion("v1.6.0-rc.10", "1.6.0-rc.9"))
+        assertFalse(UpdateChecker.isNewerVersion("v1.6.0-rc.9", "1.6.0-rc.10"))
         assertFalse(UpdateChecker.isNewerVersion("v1.6.0-rc.2", "1.6.0-rc.4"))
         assertFalse(UpdateChecker.isNewerVersion("v1.6.0-rc.2", "1.6.0-rc.2"))
     }
@@ -41,7 +43,9 @@ class UpdateCheckerTest {
     @Test
     fun stableReleaseIsNewerThanReleaseCandidate() {
         assertTrue(UpdateChecker.isNewerVersion("v1.6.0", "1.6.0-rc.4"))
+        assertTrue(UpdateChecker.isNewerVersion("1.6", "1.6.0-rc.5"))
         assertFalse(UpdateChecker.isNewerVersion("v1.6.0-rc.4", "1.6.0"))
+        assertFalse(UpdateChecker.isNewerVersion("v1.6.0-rc.5", "1.6"))
     }
 
     @Test
@@ -58,7 +62,7 @@ class UpdateCheckerTest {
                 "tag_name": "v1.6.0-rc.4",
                 "name": "1.6.0-rc.4 — Daily-use reliability",
                 "body": "Daily-use reliability release candidate.",
-                "html_url": "https://github.com/smile-plzz/NowShowing-Stream-Android-TV/releases/tag/v1.6.0-rc.4"
+                "html_url": "https://github.com/smile-plzz/NowShowing-Stream-android-app-TV/releases/tag/v1.6.0-rc.4"
             }
         """.trimIndent()
 
@@ -67,7 +71,7 @@ class UpdateCheckerTest {
         val update = result as UpdateCheckResult.UpdateAvailable
         assertEquals("v1.6.0-rc.4", update.release.tagName)
         assertEquals("1.6.0-rc.4 — Daily-use reliability", update.release.name)
-        assertEquals("https://github.com/smile-plzz/NowShowing-Stream-Android-TV/releases/tag/v1.6.0-rc.4", update.release.htmlUrl)
+        assertEquals("https://github.com/smile-plzz/NowShowing-Stream-android-app-TV/releases/tag/v1.6.0-rc.4", update.release.htmlUrl)
     }
 
     @Test
@@ -77,12 +81,58 @@ class UpdateCheckerTest {
                 "tag_name": "v1.6.0-rc.2",
                 "name": "1.6.0-rc.2",
                 "body": "Current release.",
-                "html_url": "https://github.com/smile-plzz/NowShowing-Stream-Android-TV/releases/tag/v1.6.0-rc.2"
+                "html_url": "https://github.com/smile-plzz/NowShowing-Stream-android-app-TV/releases/tag/v1.6.0-rc.2"
             }
         """.trimIndent()
 
         val result = UpdateChecker.parseReleaseJson(json, "1.6.0-rc.2")
         assertTrue(result is UpdateCheckResult.UpToDate)
+    }
+
+    @Test
+    fun parseReleaseArrayPicksHighestNonDraftPrereleaseOrStable() {
+        val json = """
+            [
+                {
+                    "tag_name": "v1.6.1",
+                    "name": "Draft 1.6.1",
+                    "draft": true,
+                    "prerelease": false,
+                    "html_url": "https://github.com/smile-plzz/NowShowing-Stream-android-app-TV/releases/tag/v1.6.1"
+                },
+                {
+                    "tag_name": "v1.6.0-rc.10",
+                    "name": "RC 10",
+                    "draft": false,
+                    "prerelease": true,
+                    "html_url": "https://github.com/smile-plzz/NowShowing-Stream-android-app-TV/releases/tag/v1.6.0-rc.10"
+                },
+                {
+                    "tag_name": "v1.6.0-rc.9",
+                    "name": "RC 9",
+                    "draft": false,
+                    "prerelease": true,
+                    "html_url": "https://github.com/smile-plzz/NowShowing-Stream-android-app-TV/releases/tag/v1.6.0-rc.9"
+                }
+            ]
+        """.trimIndent()
+
+        val result = UpdateChecker.parseReleaseJson(json, "1.6.0-rc.9")
+        assertTrue(result is UpdateCheckResult.UpdateAvailable)
+        val available = result as UpdateCheckResult.UpdateAvailable
+        assertEquals("v1.6.0-rc.10", available.release.tagName)
+    }
+
+    @Test
+    fun checkForUpdateDoesNotLeakRawExceptionDetails() = kotlinx.coroutines.runBlocking {
+        val result = UpdateChecker.checkForUpdate(
+            currentVersion = "1.6.0-rc.5",
+            apiUrl = "ftp://invalid.example.test/secret_token_should_not_surface"
+        )
+        assertTrue(result is UpdateCheckResult.Error)
+        val msg = (result as UpdateCheckResult.Error).message
+        assertFalse(msg.contains("secret_token_should_not_surface"))
+        assertFalse(msg.contains("ftp://"))
     }
 
     @Test

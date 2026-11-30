@@ -17,6 +17,7 @@ android {
 
         val buildCommit = System.getenv("GITHUB_SHA")?.takeIf { it.matches(Regex("[0-9a-fA-F]{40}")) } ?: "local"
         buildConfigField("String", "BUILD_COMMIT", "\"$buildCommit\"")
+        buildConfigField("String", "REPO_SLUG", "\"smile-plzz/NowShowing-Stream-android-app-TV\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
