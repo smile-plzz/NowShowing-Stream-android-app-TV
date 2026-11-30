@@ -1,7 +1,6 @@
 package com.nowshowing.tv.data.api
 
 import okhttp3.OkHttpClient
-import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
@@ -17,13 +16,9 @@ object ApiClient {
 
     private const val BASE_URL = "https://www.omdbapi.com/"
 
+    // Never add HTTP logging interceptors here: request URLs carry OMDb API credentials.
     private val okHttpClient by lazy {
-        val logging = HttpLoggingInterceptor().apply {
-            level = HttpLoggingInterceptor.Level.NONE // URLs contain the metadata API credential.
-        }
-
         OkHttpClient.Builder()
-            .addInterceptor(logging)
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(15, TimeUnit.SECONDS)
             .retryOnConnectionFailure(true)
