@@ -354,7 +354,7 @@ fun DetailsScreen(
                                 LazyRow(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    items(SourceRegistry.UNSUPPORTED_WEB_SOURCES) { src ->
+                                    items(SourceRegistry.SOURCES) { src ->
                                         SourceChip(
                                             source = src,
                                             isSelected = uiState.selectedSource.name == src.name,
@@ -627,11 +627,9 @@ private fun SourceChip(
             fontWeight = FontWeight.SemiBold
         )
         Spacer(modifier = Modifier.width(6.dp))
-        val tagText = if (source.isNativeCompatible) "NATIVE" else "EMBED"
-        val tagColor = if (source.isNativeCompatible) NsAccent else Color(0xFFFF6B6B)
         Text(
-            text = "[$tagText]",
-            color = tagColor,
+            text = "[EMBED]",
+            color = NsDestructive,
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold
         )

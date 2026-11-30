@@ -91,7 +91,7 @@ fun HomeScreen(
         uiState.genreRows.all { it.items.isEmpty() }
     LaunchedEffect(emptyFailure) {
         if (emptyFailure && !focusedRecovery) {
-            listState.scrollToItem(1 + (if (uiState.recentlyOpened.isNotEmpty()) 1 else 0) + (if (uiState.continueWatching.isNotEmpty()) 1 else 0))
+            listState.scrollToItem(1 + (if (uiState.recentlyOpened.isNotEmpty()) 1 else 0))
             withFrameNanos { }
             focusedRecovery = runCatching { recoveryFocus.requestFocus(); true }.getOrDefault(false)
         }
@@ -111,10 +111,10 @@ fun HomeScreen(
     }
     if (manageHistory) {
         HistoryManager(
-            recent = uiState.recentlyOpened, native = uiState.continueWatching,
+            recent = uiState.recentlyOpened,
             onClose = { manageHistory = false; restoreHistoryFocus = true },
-            onRemoveRecent = viewModel::removeRecent, onMarkWatched = viewModel::markWatched,
-            onRemoveNative = viewModel::removeContinue
+            onRemoveRecent = viewModel::removeRecent,
+            onMarkWatched = viewModel::markWatched
         )
     }
 
@@ -176,17 +176,6 @@ fun HomeScreen(
                 if (uiState.heroTitle == null && uiState.isLoading) {
                     item(key = "hero_loading") {
                         ShimmerBox(Modifier.fillMaxWidth().height(340.dp).padding(horizontal = 48.dp, vertical = 12.dp))
-                    }
-                }
-                // Continue Watching
-                if (uiState.continueWatching.isNotEmpty()) {
-                    item(key = "continue_watching") {
-                        ContinueWatchingRow(
-                            items = uiState.continueWatching,
-                            onItemClick = { item ->
-                                onPlayClick(item.imdbID, item.season, item.episode, item.type)
-                            }
-                        )
                     }
                 }
 
@@ -471,45 +460,6 @@ fun TvActionButton(
             fontSize = 16.sp,
             fontWeight = if (isPrimary || isFocused) FontWeight.SemiBold else FontWeight.Medium
         )
-    }
-}
-
-@Composable
-private fun ContinueWatchingRow(
-    items: List<ContinueItem>,
-    onItemClick: (ContinueItem) -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 12.dp)
-    ) {
-        Text(
-            text = "Continue Watching · Direct streams",
-            color = TextPrimary,
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(horizontal = 48.dp)
-        )
-        Spacer(modifier = Modifier.height(10.dp))
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = 48.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            items(items, key = { it.imdbID }) { item ->
-                val epBadge = if (item.type == "series") "S${item.season}:E${item.episode}" else "Resume"
-                TvFocusableCard(
-                    focusKey = "continue:${item.imdbID}",
-                    title = item.title,
-                    posterUrl = item.poster,
-                    year = item.year,
-                    badge = epBadge,
-                    progressFraction = item.progressFraction,
-                    onClick = { onItemClick(item) }
-                )
-            }
-        }
     }
 }
 

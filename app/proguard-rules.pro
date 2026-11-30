@@ -18,12 +18,6 @@
 -keep class com.nowshowing.tv.data.db.WatchedEpisodeItem { *; }
 -keep class com.nowshowing.tv.ui.settings.GitHubRelease { *; }
 
-# ── AndroidX Media3 / ExoPlayer (narrowed after DECISION-1 if kept) ───────────
--keep class androidx.media3.exoplayer.** { *; }
--keep class androidx.media3.extractor.** { *; }
--keep class androidx.media3.decoder.** { *; }
--dontwarn androidx.media3.**
-
 # ── Retrofit & OkHttp (consumer rules are bundled by AARs/JARs) ───────────────
 -keep interface com.nowshowing.tv.data.api.OmdbApiService { *; }
 -keepclasseswithmembers class * {

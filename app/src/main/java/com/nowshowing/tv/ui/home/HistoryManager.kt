@@ -15,7 +15,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import com.nowshowing.tv.data.db.ContinueItem
 import com.nowshowing.tv.data.db.RecentItem
 import com.nowshowing.tv.ui.common.TvFocusableCard
 import com.nowshowing.tv.ui.player.TvPlayerActionButton
@@ -43,11 +42,9 @@ internal fun RecentlyOpenedRow(items: List<RecentItem>, onOpen: (RecentItem) -> 
 @Composable
 internal fun HistoryManager(
     recent: List<RecentItem>,
-    native: List<ContinueItem>,
     onClose: () -> Unit,
     onRemoveRecent: (String) -> Unit,
-    onMarkWatched: (RecentItem) -> Unit,
-    onRemoveNative: (String) -> Unit
+    onMarkWatched: (RecentItem) -> Unit
 ) {
     val closeFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) { closeFocus.requestFocus() }
@@ -60,7 +57,7 @@ internal fun HistoryManager(
                 color = TextMuted, fontSize = 13.sp)
             TvPlayerActionButton("Done", null, modifier = Modifier.focusRequester(closeFocus), onClick = onClose)
             LazyColumn(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                if (recent.isEmpty() && native.isEmpty()) {
+                if (recent.isEmpty()) {
                     item { Text("Nothing here yet. Open a movie or episode to get started.", color = TextMuted) }
                 }
                 items(recent, key = { "recent:${it.imdbID}" }) { item ->
@@ -71,12 +68,6 @@ internal fun HistoryManager(
                             TvPlayerActionButton(if (item.watched) "Mark unwatched" else "Mark watched", null) { onMarkWatched(item) }
                             TvPlayerActionButton("Remove", null) { onRemoveRecent(item.imdbID) }
                         }
-                    }
-                }
-                items(native, key = { "native:${it.imdbID}" }) { item ->
-                    Column {
-                        Text(item.title + " · Direct stream", color = TextPrimary)
-                        TvPlayerActionButton("Remove from Continue Watching", null) { onRemoveNative(item.imdbID) }
                     }
                 }
             }

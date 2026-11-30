@@ -3,7 +3,6 @@ package com.nowshowing.tv.ui.home
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.nowshowing.tv.data.db.ContinueItem
 import com.nowshowing.tv.data.db.RecentItem
 import com.nowshowing.tv.data.model.OmdbTitleDetail
 import com.nowshowing.tv.data.repository.GenreRowSeed
@@ -19,7 +18,6 @@ data class GenreRowState(val seed: GenreRowSeed, val items: List<OmdbTitleDetail
 data class HomeUiState(
     val isLoading: Boolean = true,
     val heroTitle: OmdbTitleDetail? = null,
-    val continueWatching: List<ContinueItem> = emptyList(),
     val recentlyOpened: List<RecentItem> = emptyList(),
     val trending: List<OmdbTitleDetail> = emptyList(),
     val genreRows: List<GenreRowState> = MediaRepository.GENRE_ROWS.take(3).map { GenreRowState(it, emptyList()) },
@@ -48,8 +46,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         historyRefreshJob?.cancel()
         historyRefreshJob = viewModelScope.launch {
             val recent = repository.getRecentlyOpened()
-            val native = repository.getContinueWatching()
-            _uiState.update { it.copy(recentlyOpened = recent, continueWatching = native) }
+            _uiState.update { it.copy(recentlyOpened = recent) }
         }
     }
 
@@ -59,10 +56,6 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     fun markWatched(item: RecentItem) {
         viewModelScope.launch { repository.setRecentlyWatched(item.imdbID, !item.watched); refreshHistory() }
-    }
-
-    fun removeContinue(imdbId: String) {
-        viewModelScope.launch { repository.removeFromContinueWatching(imdbId); refreshHistory() }
     }
 
     fun loadHomeData() {

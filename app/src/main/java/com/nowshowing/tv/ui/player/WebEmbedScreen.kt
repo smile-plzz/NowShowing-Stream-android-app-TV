@@ -41,7 +41,7 @@ import com.nowshowing.tv.privacy.*
 import com.nowshowing.tv.ui.theme.*
 import java.io.ByteArrayInputStream
 
-/** HTML providers stay in WebView; direct HLS/DASH/MP4 remain in Media3. */
+/** Sandboxed provider WebView player with remote-emulated pointer and ad/tracker filtering. */
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 internal fun WebEmbedScreen(state: PlayerUiState, viewModel: PlayerViewModel, onBack: () -> Unit) {
@@ -370,7 +370,7 @@ internal fun WebEmbedScreen(state: PlayerUiState, viewModel: PlayerViewModel, on
                             "sources" -> {
                                 item { Text("Choose a source", color = TextPrimary, fontSize = 20.sp) }
                                 item { Text("A checkmark shows your chosen source. Availability depends on the provider.", color = TextSecondary, fontSize = 15.sp) }
-                                items(SourceRegistry.UNSUPPORTED_WEB_SOURCES, key = { it.id }) { source ->
+                                items(SourceRegistry.SOURCES, key = { it.id }) { source ->
                                     TvPlayerActionButton(
                                         (if (source.id == state.currentSource.id) "✓ " else "") + source.name,
                                         null, isAccent = source.id == state.currentSource.id
