@@ -1,20 +1,22 @@
 # NowShowing TV — Performance & Resource Baseline
-**Date:** 7 November 2026  
+**Date:** 2026-11-30  
 **Version:** 1.6.0-rc.5 (versionCode 16004)  
-**Baseline commit:** `3584823`  
+**Baseline commit:** `1d798c2`  
 **Variant:** `release` (minified with R8, resource shrunk) & `debug` (preview)
 
 ---
 
 ## 1. Measured Build & Storage Artifact Baselines
 
-| Metric | Measured Baseline | Notes / Constraints |
+| Metric | Measured Baseline (`1d798c2`) | Notes / Constraints |
 |---|---|---|
-| **Debug APK size (`app-debug.apk`)** | 22,786,690 bytes (21.7 MB) | Development-signed Preview package (`.preview`) |
-| **Release APK size (`app-release.apk`)** | 10,537,526 bytes (10.0 MB) | ProGuard/R8 full mode, resource shrinking enabled |
-| **JVM Unit Test Count** | 158 tests passing | Robolectric + JUnit 4 across 39 test suites |
-| **Release Packaging Test Count** | 12 tests passing | Bundle verification, version truth, package integrity |
-| **Full Build Time (`assembleRelease`)** | ~7m 30s | Clean compile, R8 minification, lintVital checks |
+| **Debug APK size (`app-debug.apk`)** | 22,750,232 bytes (21.70 MiB) | Development-signed Preview package (`com.nowshowing.tv.preview`) |
+| **Release APK size (`app-release.apk`)** | 10,553,910 bytes (10.06 MiB) | ProGuard/R8 full mode, resource shrinking enabled (`com.nowshowing.tv`) |
+| **Release DEX Footprint** | 2 DEX files, 105,417 method IDs, 24,407 classes | Measured from `classes*.dex` headers in `app-release.apk` |
+| **JVM Unit Test Count** | 171 tests passing (`0` failures, `0` skipped) | Robolectric + JUnit 4 across 41 test suites (`./gradlew testDebugUnitTest --rerun-tasks`) |
+| **Release Packaging Test Count** | 12 tests passing (`0.108s`) | `python -m unittest discover -s scripts -p 'test_*.py'` |
+| **Android Lint (`lintDebug`)** | 0 errors, 49 warnings, 2 info (51 total) | Baseline `app/build/reports/lint-results-debug.xml` |
+| **Gradle Build Time (`testDebugUnitTest` + `lintDebug`)** | 2m 29s (`--no-daemon`) | Local JDK 21.0.7 + Android SDK 35 (`build-tools` 35.0.1) |
 
 ---
 
