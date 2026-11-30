@@ -8,7 +8,7 @@ Schema example:
 {"version":1,"sections":{"featured":["tt1375666"],"movies":["tt1375666"],"series":["tt0903747"],"mood_Happy":["tt0382932"]}}
 ```
 
-Sections: `featured`, `movies`, `series`, `action`, `scifi`, `drama`, and `mood_` followed by the exact key in MoodSeeds.kt. A missing section uses bundled defaults. Present sections must contain 1–100 IMDb IDs, with 7–10 digits after `tt`. Duplicates are removed in editorial order. Maximum 64 sections and 128 KiB. Invalid documents are rejected as a whole. Do not include API keys, streaming URLs, JavaScript or personal information.
+Sections: `featured`, `movies`, `series`, `action`, `scifi`, `drama`, and `mood_` followed by the exact key in MoodSeeds.kt. A missing section uses bundled defaults. Present sections must contain 1–2,000 IMDb IDs, with 7–10 digits after `tt`. Duplicates are removed in editorial order. Maximum 128 sections and 1 MiB. Invalid documents are rejected as a whole. Do not include API keys, streaming URLs, JavaScript or personal information.
 
 The manifest selects candidates, not movie metadata: posters, titles, plots and genres still come from OMDb and its cache. Metadata failures can still leave previously unseen IDs unavailable. Search remains title search; watchlist/history remain personal local data. Related titles hydrate up to eight catalog candidates and then use theme/genre ranking. Home shows up to eight movie and series picks; Browse exposes the section's full list.
 
