@@ -1,3 +1,5 @@
+> **Post-Audit Update (`2026-11-30`):** Subsequent audit verification confirmed `smile-plzz/NowShowing-Stream-android-app-TV` as the canonical GitHub repository (GitHub redirects `NowShowing-Stream-Android-TV` to ID `1423470843`), removed the unreachable Media3/native player stack (`C-03`), narrowed R8 keep rules (`P-02`), and unified UI colors onto `Ns*` tokens (`U-01`). See [PERF_BASELINE.md](PERF_BASELINE.md) and [ARCHITECTURE.md](ARCHITECTURE.md) for current metrics.
+
 # NowShowing TV — Verified Product State & Audit
 **Date:** 7 November 2026  
 **Auditor:** Antigravity Product Excellence Agent  

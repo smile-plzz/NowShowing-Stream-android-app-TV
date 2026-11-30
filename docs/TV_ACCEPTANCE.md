@@ -24,3 +24,13 @@ Final UI checks: on a narrower layout, reach Settings from the top navigation; v
 - More Like This may show fewer than six results or be absent. Shared broad genres or a shared actor alone must not populate it. Details/Play must appear first.
 - Open About, read the creator bio and exact LinkedIn/Facebook addresses, and check no-browser feedback.
 - Compare cold/warm browsing on the same installed variant before considering stable promotion. Retest movie/series playback separately.
+
+## Release-APK R8 Smoke Checklist (`Q-02`)
+
+Run after every R8 keep-rule or dependency change on `app-release.apk`:
+
+1. Install `app-release.apk` cleanly (`adb install -r app-release.apk`) and cold-launch `.ui.MainActivity`.
+2. Confirm Home shelves populate via `OmdbApiService` (Retrofit/Gson `@SerializedName` models), `CloudCatalog`, and Coil images without `NoSuchMethodError` or `JsonSyntaxException`.
+3. Open Title Details, verify `watched_episodes` toggle works, and verify `LibraryBackup` JSON export/import round-trips in **Settings → Library & Data** without R8 stripping unannotated DB models.
+4. Open **Settings → About & Support**, run App Health diagnostics (`@Keep` `HealthReport`), and trigger Check for Updates (`GitHubRelease` array deserialization against `/releases?per_page=15`).
+5. Launch a title into WebView (`WebEmbedScreen`), verify ad/tracker interception (`ContentBlockEngine` / `HardBlockedHosts`) renders cleanly, and press Back to confirm focus restoration.

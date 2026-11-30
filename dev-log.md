@@ -447,3 +447,23 @@ unCatching to prevent sandbox SQLite connection teardown exceptions from interru
   - Python scripts: **100% PASS** (12/12 tests passing).
   - `assembleDebug` & `assembleRelease`: **BUILD SUCCESSFUL** (`app-debug.apk`: 22.75 MB, `app-release.apk`: 10.55 MB with R8 shrinking and resource optimization).
 - **Status**: Complete, verified, and ready for commit on `feat/product-excellence-and-polish`.
+
+
+---
+
+## Audit & Refinement Execution (`2026-11-30`) — Branch `feat/audit-wave1-baseline`
+- **Owner Decisions Applied:**
+  - `DECISION-1` = **Option A**: Remove unreachable Media3/native player stack (`C-03`), keep DB schema v3 unchanged, omit Continue Watching UI.
+  - `DECISION-2` = **`smile-plzz/NowShowing-Stream-android-app-TV`** (verified via GitHub API: `NowShowing-Stream-Android-TV` redirects to ID `1423470843`).
+  - `F-01` = Implement prerelease-aware semver update checker (`/releases?per_page=15`, `rc.10 > rc.9`, `1.6 > 1.6.0-rc.5`, draft filter, sanitized error text).
+- **Tasks Completed (`T-00`, `C-01`..`C-05`, `P-01`..`P-03`, `U-01`..`U-02`, `F-01`, `Q-01`..`Q-02`):**
+  - `T-00`: Recorded measured `1d798c2` baseline (`10,553,910` B release APK, 2 DEX / `105,417` methods, `171` unit tests / `41` suites, `51` lint issues).
+  - `C-02`: Disabled cleartext traffic (`android:usesCleartextTraffic="false"`).
+  - `C-05`: Extracted shared `HardBlockedHosts` (`ContentBlockEngine` + `WebEmbedPolicy`), dropped dead `"hard:$url"` write & truncated comment.
+  - `U-02` & `P-03`: Switched `DetailsScreen`/`MoodScreen`/`PlayerScreen` to `collectAsStateWithLifecycle`; raised SQLite details TTL to 7 days with `MetadataMetrics.diskHits` verification.
+  - `Q-01` & `Q-02`: Added `.github/dependabot.yml`, non-blocking `lintDebug` + APK/DEX reporting in CI, and release R8 smoke checklist in `docs/TV_ACCEPTANCE.md`.
+  - `P-01` & `P-02`: Removed unused `appcompat`, `tv-foundation`, `tv-material`, `logging-interceptor`; narrowed R8 keep rules (`OmdbModels`, `LibraryBackup`, `@Keep`, `GitHubRelease` preserved).
+  - `C-01` & `F-01`: Centralized `BuildConfig.REPO_SLUG` and implemented prerelease-aware numeric semver `UpdateChecker`.
+  - `C-03`: Removed 4 `media3-*` artifacts, `MediaSourceResolver`/`PlayableSource`/`PlaybackCoordinator`/`SourceValidation` + 3 native test suites, ~900 lines of dead `PlayerScreen` HUD, and Continue Watching Home UI; fixed `DatabaseMigrationAndBackupTest` Robolectric IO lock race (`@Config(application = Application::class)`).
+  - `U-01`: Mechanically unified all UI color aliases onto `Ns*` design tokens and deleted legacy aliases from `Color.kt`.
+  - `C-04`: Archived superseded handoffs & pre-1.6 release notes to `docs/archive/`, updated `ARCHITECTURE.md`, `KNOWN_LIMITATIONS.md`, `PERF_BASELINE.md`, `PRODUCT_STATE.md`, `README.md`, `context.md`, `CHANGELOG.md`, and verified zero broken relative links.

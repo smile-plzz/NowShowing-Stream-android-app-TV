@@ -1,10 +1,11 @@
 > **Historical planning & reference document.**  
 > Current implemented architecture is specified in [README](README.md), [Architecture](docs/ARCHITECTURE.md), [Product State](docs/PRODUCT_STATE.md), and [Web playback](docs/WEB_PLAYBACK.md).  
-> The original exploratory claims below regarding Room, exclusive native-only playback without WebViews, automatic iframe completion, and demo streams have been superseded:
-> 1. Storage is **SQLiteOpenHelper** (`NowShowingDatabase.kt`), not Room.
-> 2. Provider playback uses **Android System WebView** (`PointerWebView`) with remote-emulated pointer navigation; no native stream providers are currently registered.
-> 3. Web episode advancement is explicit manual Next episode; web iframe progress is not claimed as measured native resume.
-> 4. The project is located in `app/` as a standalone Android TV repository.
+> The original exploratory claims below regarding Room, exclusive native-only playback without WebViews, Media3 retention, legacy `NowShowing-Stream-Android-TV` URLs, automatic iframe completion, and demo streams have been superseded:
+> 1. Storage is **SQLiteOpenHelper** (`NowShowingDatabase.kt`, schema v3), not Room.
+> 2. Provider playback uses **Android System WebView** (`PointerWebView`) exclusively; the dead Media3/native stack was removed (`C-03`).
+> 3. Canonical repository coordinates use `BuildConfig.REPO_SLUG` (`smile-plzz/NowShowing-Stream-android-app-TV`).
+> 4. Web episode advancement is explicit manual Next episode; web iframe progress is not claimed as measured native resume.
+> 5. The project is located in `app/` as a standalone Android TV repository.
 
 # Project Context: NowShowing TV
 

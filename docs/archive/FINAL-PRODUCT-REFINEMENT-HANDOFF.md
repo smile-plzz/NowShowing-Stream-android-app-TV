@@ -7,7 +7,7 @@ Reviewed application baseline: `6513131280b55eb9ad1ec90809d9882b6f71fa6b` on `ma
 Published candidate: **1.6.0-rc.2 / 16001**  
 Status: **Owner authorized implementation on 20 October 2026 with “প্রসিড”. Refinement source is in PR #9; current Android validation is tracked by its CI checks. Stable publication remains gated.**
 
-See [implementation checkpoint](REFINEMENT_IMPLEMENTATION_STATUS.md) for the actual delivery state. The original start restriction below is historical and was satisfied by the latest owner message. Dynamic-feed and signing gates remain unresolved.
+See [implementation checkpoint](../REFINEMENT_IMPLEMENTATION_STATUS.md) for the actual delivery state. The original start restriction below is historical and was satisfied by the latest owner message. Dynamic-feed and signing gates remain unresolved.
 
 ## 1. Read this first
 
@@ -341,7 +341,7 @@ A previously reported installed certificate was:
 
 That is historical evidence, not a fresh certificate reading from the latest TV review. Recheck the actual installation. A new permanent key alone does not make an older different-key installation upgrade-compatible. Never ask the owner to uninstall the valued installation to bypass a mismatch. Do not recover or handle another project's private key as if it belonged to NowShowing.
 
-Stable promotion needs durable signing, an explicit compatible-install/update strategy and acceptance of the actual candidate on TV. Keep development-signed builds labeled as prereleases. See [Release signing](RELEASE_SIGNING.md), [Installation](INSTALLATION.md) and [TV acceptance](TV_ACCEPTANCE.md).
+Stable promotion needs durable signing, an explicit compatible-install/update strategy and acceptance of the actual candidate on TV. Keep development-signed builds labeled as prereleases. See [Release signing](../RELEASE_SIGNING.md), [Installation](../INSTALLATION.md) and [TV acceptance](../TV_ACCEPTANCE.md).
 
 ## 14. Documentation reconciliation during implementation
 
@@ -369,7 +369,7 @@ Stable promotion needs durable signing, an explicit compatible-install/update st
 - [OMDb API parameters](https://www.omdbapi.com/): documents ID lookup, title search, type and release year. It does not document a trending, genre-discovery or plot-keyword-discovery endpoint.
 - [IMDb non-commercial datasets](https://data.imdb.com/non-commercial-datasets/): documents daily refresh, bulk TSV fields and use subject to stated terms. Review exact permission/redistribution requirements before selecting a derived feed. No dataset import or redistribution is authorized by this handoff.
 - [Published 1.6.0-rc.2](https://github.com/smile-plzz/NowShowing-Stream-Android-TV/releases/tag/v1.6.0-rc.2).
-- [App health scope](APP_HEALTH.md), [product readiness](PRODUCT_READINESS.md), [current limitations](KNOWN_LIMITATIONS.md).
+- [App health scope](../APP_HEALTH.md), [product readiness](../PRODUCT_READINESS.md), [current limitations](../KNOWN_LIMITATIONS.md).
 
 ## 17. Starter instruction for the next thread
 

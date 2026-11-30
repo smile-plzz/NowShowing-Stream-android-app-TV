@@ -8,15 +8,16 @@
 
 ## 1. Measured Build & Storage Artifact Baselines
 
-| Metric | Measured Baseline (`1d798c2`) | Notes / Constraints |
-|---|---|---|
-| **Debug APK size (`app-debug.apk`)** | 22,750,232 bytes (21.70 MiB) | Development-signed Preview package (`com.nowshowing.tv.preview`) |
-| **Release APK size (`app-release.apk`)** | 10,553,910 bytes (10.06 MiB) | ProGuard/R8 full mode, resource shrinking enabled (`com.nowshowing.tv`) |
-| **Release DEX Footprint** | 2 DEX files, 105,417 method IDs, 24,407 classes | Measured from `classes*.dex` headers in `app-release.apk` |
-| **JVM Unit Test Count** | 171 tests passing (`0` failures, `0` skipped) | Robolectric + JUnit 4 across 41 test suites (`./gradlew testDebugUnitTest --rerun-tasks`) |
-| **Release Packaging Test Count** | 12 tests passing (`0.108s`) | `python -m unittest discover -s scripts -p 'test_*.py'` |
-| **Android Lint (`lintDebug`)** | 0 errors, 49 warnings, 2 info (51 total) | Baseline `app/build/reports/lint-results-debug.xml` |
-| **Gradle Build Time (`testDebugUnitTest` + `lintDebug`)** | 2m 29s (`--no-daemon`) | Local JDK 21.0.7 + Android SDK 35 (`build-tools` 35.0.1) |
+| Metric | T-00 Baseline (`1d798c2`) | Post `P-01` (Deps) | Post `P-02` (R8) | Post `C-03` + `U-01` (Final) |
+|---|---|---|---|---|
+| **Release APK size (`app-release.apk`)** | 10,553,910 B (10.06 MiB) | 10,098,206 B (9.63 MiB) | 3,166,032 B (3.02 MiB) | **1,728,640 B (1.65 MiB)** (`-83.6%`) |
+| **Release DEX Footprint** | 2 DEX, 105,417 methods, 24,407 classes | 2 DEX, 101,753 methods, 24,123 classes | 1 DEX, 35,476 methods, 5,689 classes | **1 DEX, 18,529 methods, 3,565 classes** |
+| **JVM Unit Test Count** | 171 tests / 41 suites | 173 tests / 41 suites | 173 tests / 41 suites | **157 tests / 38 suites** (0 fail, 0 skip)* |
+| **Release Packaging Test Count** | 12 tests passing | 12 tests passing | 12 tests passing | **12 tests passing** |
+| **Debug APK size (`app-debug.apk`)** | 22,750,232 B (21.70 MiB) | 33,733,799 B | — | **17,761,610 B (16.94 MiB)** (`-21.9%`) |
+| **Android Lint (`lintDebug`)** | 0 errors, 49 warn, 2 info | — | — | **0 errors, 42 warn, 0 info** |
+
+\* `C-03` intentionally removed 3 native-only playback test suites (`MediaSourceResolverTest`, `PlaybackCoordinatorTest`, `SourceValidationTest`) and 2 native-compat assertions in `SourceRegistryTest`; added coverage includes shared `HardBlockedHosts`, 7-day SQLite details cache / `MetadataMetrics.diskHits`, and `F-01` prerelease-aware semver update checks.
 
 ---
 

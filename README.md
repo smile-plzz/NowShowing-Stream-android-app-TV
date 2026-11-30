@@ -4,7 +4,7 @@ A standalone movie and series discovery app for Android TV / Google TV, by Ismai
 
 **Release candidate: 1.6.0-rc.5 · Android version code 16004**
 
-Version 1.6.0-rc.5 adds hardware remote media key controls, 1-click Next Source cycling, speech recognition Voice Search, in-app GitHub update checking, QR CAPTCHA ad overlay elimination, pruned network filters, renderer crash recovery, and 158 verified unit tests. Download availability and successful build status are listed on the release and Actions pages below. See [App health and TV measurements](docs/APP_HEALTH.md).
+Version 1.6.0-rc.5 adds hardware remote media key controls, 1-click Next Source cycling, speech recognition Voice Search, prerelease-aware GitHub update checking, QR CAPTCHA ad overlay elimination, pruned network filters, renderer crash recovery, narrowed R8 shrinking (1.65 MiB release APK), and verified unit tests. Download availability and successful build status are listed on the release and Actions pages below. See [App health and TV measurements](docs/APP_HEALTH.md).
 
 [Published APK releases](https://github.com/smile-plzz/NowShowing-Stream-android-app-TV/releases) · [Build runs and candidate artifacts](https://github.com/smile-plzz/NowShowing-Stream-android-app-TV/actions/workflows/build-apk.yml) · [Installation](docs/INSTALLATION.md)
 
@@ -38,7 +38,7 @@ OMDb provides metadata using a bundled public demo credential or up to five user
 
 Quota, invalid key, network, service failure and no-results are distinguished. Retry is bounded; successful metadata remains cached. Expired metadata may be used for up to 30 days after expiry during service failure and is identified in Home/Diagnostics. Metadata storage is bounded independently of saved user data.
 
-Movies/series use **Android System WebView**. All demo media playback has been removed. Media3/resolver infrastructure remains internally tested, without a registered native source. Page loading does not establish video playback, progress or completion. Request filtering and denied popup windows reduce some intrusions; filtering is not Brave Shields and does not remove every ad.
+Movies/series use **Android System WebView**. All Media3/ExoPlayer and native demo stream infrastructure has been removed (`C-03`), so all playback routes render in WebView. Page loading does not establish video playback, progress or completion. Request filtering and denied popup windows reduce some intrusions; filtering is not Brave Shields and does not remove every ad.
 
 ## Build and test
 JDK 21, Android SDK 35, minimum device API 26.
@@ -49,10 +49,10 @@ JDK 21, Android SDK 35, minimum device API 26.
 python3 -m unittest discover -s scripts -p 'test_*.py'
 ```
 
-Kotlin, Compose, ViewModels/StateFlow, Retrofit/OkHttp, Coil, SQLiteOpenHelper, WebView and Media3. JVM tests include Robolectric storage/repository/filter recovery tests. CI packages both APKs, checksums, public certificate information and exact build commit. PR builds use development signing and do not publish releases.
+Kotlin, Compose, ViewModels/StateFlow, Retrofit/OkHttp, Coil, SQLiteOpenHelper and WebView. JVM tests include Robolectric storage/repository/filter recovery tests. CI packages both APKs, checksums, public certificate information and exact build commit. PR builds use development signing and do not publish releases.
 
 ## Documentation
-- [Next development handoff](docs/FINAL-PRODUCT-REFINEMENT-HANDOFF.md) — owner feedback and the original refinement plan; implementation was subsequently authorized and merged.
+- [Archived handoffs & historical releases](docs/archive/README.md) — includes [FINAL-PRODUCT-REFINEMENT-HANDOFF.md](docs/archive/FINAL-PRODUCT-REFINEMENT-HANDOFF.md) and earlier plans.
 - [Architecture](docs/ARCHITECTURE.md) · [Web playback](docs/WEB_PLAYBACK.md)
 - [Remote controls](docs/REMOTE_NAVIGATION.md) · [Troubleshooting](docs/TROUBLESHOOTING.md)
 - [Known limitations](docs/KNOWN_LIMITATIONS.md) · [Privacy and blocking](docs/PRIVACY_AND_BLOCKING.md)

@@ -20,26 +20,27 @@ Compose lazy lists/grids retain saveable scroll state within their Navigation en
 - Home preserves existing shelf content if a refresh fails. Related titles use genre overlap among at most 100 fresh cached IMDb detail candidates; no network recommendations.
 
 ## Local storage
-`NowShowingDatabase` is **SQLiteOpenHelper**, database `nowshowing_tv.db`, schema version 2. It is not Room.
+`NowShowingDatabase` is **SQLiteOpenHelper**, database `nowshowing_tv.db`, schema version 3. It is not Room.
 
 | Table | Meaning and retention |
 |---|---|
 | watchlist | User-saved titles |
 | recently_opened | Last 30 titles opened in a provider, episode/source, manual title-level watched label |
-| continue_watching | Measured native playback progress, separate from page history |
+| watched_episodes | Per-episode manual watched status |
+| continue_watching | Schema v3 table retained with no UI consumer after native player removal (`C-03`) |
 | search_history | Last eight retained queries |
 | metadata_cache | Rebuildable JSON metadata payloads |
 
 Watchlist/history/progress/cache access occurs on IO through the repository. Cache clearing removes metadata and Coil image caches only; it preserves saved data and preferences. Screens can retain already-loaded models until reopened. No schema migration is required for these retention fixes.
 
 ## Playback
-`SourceRegistry` builds existing provider URLs for IMDb title/season/episode. Web sources use `WebEmbedScreen` and `PointerWebView`; direct streams use `PlayerScreen` and Media3. The legacy `UNSUPPORTED_WEB_EMBED` name means unsupported by the native resolver, not by the app.
+`SourceRegistry` builds provider URLs (`BuildConfig.REPO_SLUG` canonical repo `smile-plzz/NowShowing-Stream-android-app-TV` feeds catalog, filters, updates, and Settings links) for IMDb title/season/episode. `PlayerScreen` delegates playback directly to `WebEmbedScreen` (`PointerWebView`). The legacy Media3/ExoPlayer native stack and native resolver were removed (`C-03`).
 
-Web playback enters directly with pointer input focused. App controls are available through Back/Menu. HTTPS child frames are permitted; main-frame confinement, filtering, popup denial, certificate validation and lifecycle cleanup remain in place. No privileged JavaScript bridge, DOM click simulation or stream extraction is added.
+Web playback enters directly with pointer input focused. App controls are available through Back/Menu. HTTPS child frames are permitted; main-frame confinement, shared `HardBlockedHosts` filtering, popup denial, certificate validation and lifecycle cleanup remain in place. No privileged JavaScript bridge, DOM click simulation or stream extraction is added.
 
 No current provider exposes a verified completion/progress contract to this app. Web opening history is recorded, but web timestamp resume and automatic next episode are not claimed. Series controls expose manual Next episode and season/episode selection. Next resolves actual episode numbers and known season boundaries; missing metadata yields an explanation. Source changes cancel pending advancement.
 
-`PlaybackPreferences` persists default-on autoplay. For supported native series, a genuine `STATE_ENDED` event bound to the current source instance prepares a ten-second cancelable countdown; OFF requires manual activation. Duplicate/stale events are ignored per session. No native sources are registered after demo removal, so this is not advertised as web autoplay. There is no post-movie recommendation overlay for web completion; related titles appear on Details.
+`PlaybackPreferences` persists default-on autoplay preference and remote pointer speed (`0.5x`–`1.35x`). Because all sources are web embeds, progression requires manual Next episode selection. There is no post-movie recommendation overlay for web completion; related titles appear on Details.
 
 ## Performance bounds
 Coil decoded image memory is capped at 16 MiB, disk at 50 MiB. Poster requests remain 300×450; backdrops 1280×720. Poster crossfades and unfocused card shadows are removed. Lazy item keys remain stable. Home loads shelves sequentially, with metadata calls bounded to two, and displays three genre rows rather than five. These are engineering limits, not measured frame-rate claims. Navigation-heavy and long-session behavior needs the TV workload in TV_ACCEPTANCE.md.
