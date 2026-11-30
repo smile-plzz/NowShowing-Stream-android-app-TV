@@ -53,6 +53,9 @@ jobs:
           chmod +x gradlew
           python3 -m unittest discover -s scripts -p 'test_*.py'
           ./gradlew testDebugUnitTest --no-daemon
+      - name: Run Android Lint (non-blocking baseline)
+        continue-on-error: true
+        run: ./gradlew lintDebug --no-daemon
       - name: Upload unit test evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -76,6 +79,10 @@ jobs:
           grep -F "package: name='com.nowshowing.tv.preview'" /tmp/preview-badging.txt
           grep -F "application-label:'NowShowing Preview'" /tmp/preview-badging.txt
           "$AAPT" dump badging app/build/outputs/apk/release/app-release.apk | grep -F "package: name='com.nowshowing.tv'"
+      - name: Report APK sizes and release DEX counts
+        run: |
+          ls -lh app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/release/app-release.apk
+          python3 -c "import zipfile, struct; z=zipfile.ZipFile('app/build/outputs/apk/release/app-release.apk'); dex=[n for n in sorted(z.namelist()) if n.startswith('classes') and n.endswith('.dex')]; m=sum(struct.unpack_from('<I', z.read(n)[:112], 88)[0] for n in dex); c=sum(struct.unpack_from('<I', z.read(n)[:112], 96)[0] for n in dex); print(f'Release APK bytes={z.getinfo(\"AndroidManifest.xml\") and __import__(\"os\").path.getsize(\"app/build/outputs/apk/release/app-release.apk\")}, DEX files={len(dex)}, methods={m}, classes={c}')"
       - name: Package versioned downloads and signing report
         env:
           SIGNING_MODE: ${{ steps.signing.outputs.mode }}

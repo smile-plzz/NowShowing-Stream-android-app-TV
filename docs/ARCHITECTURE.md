@@ -13,7 +13,7 @@ Compose lazy lists/grids retain saveable scroll state within their Navigation en
 - At most two concurrent metadata requests across repository instances.
 - 64 striped mutexes bound synchronization memory and coalesce matching detail/search/season requests.
 - Successful details are aliased by IMDb ID. Memory cache: access ordered, 128 entries, 24-hour TTL.
-- SQLite payload TTLs: details 24 hours, seasons seven days, searches one hour.
+- SQLite payload TTLs: details seven days, seasons seven days, searches one hour.
 - Service/key/network failures may fall back to payloads no older than 30 days after expiry. No-results does not use stale fallback. Stale metadata is identified in the session status.
 - Persistent metadata: maximum 500 payloads, maximum 64 KiB each; expiry-based pruning on app initialization and writes. This bounds logical payloads to roughly 32 MiB; SQLite file pages/overhead may remain allocated after deletion.
 - `MetadataHealth` publishes safe error categories and retains at most 12 timestamp/category records in memory. Quota/key failures pause new calls for 15 minutes; network/service failures for ten seconds. Explicit Retry resets the circuit. No-results never opens it. Already-running requests may finish. No raw exception messages, URLs, keys or title history enter this log.
@@ -58,6 +58,6 @@ Before public publication, the publisher independently rechecks APK checksums, b
 
 ## 1.6 browsing and health additions
 
-Progressive collection loading reads fresh cached seeds on IO before resolving missing seeds in pairs. Home retains visible shelf priority. Browse retains cards during forced reload and separates loading from sorting. Genre/start-year filters use loaded details only; OMDb title search includes year in cache and pagination identity. Subscriptions in Home/Browse/Search/Watchlist/Settings are lifecycle-aware.
+Progressive collection loading reads fresh cached seeds on IO before resolving missing seeds in pairs. Home retains visible shelf priority. Browse retains cards during forced reload and separates loading from sorting. Genre/start-year filters use loaded details only; OMDb title search includes year in cache and pagination identity. Screen UI state collection uses `collectAsStateWithLifecycle`.
 
 `diagnostics/BrowsingRecorder` owns an opt-in bounded window listener; MainActivity stops it on pause. `MetadataMetrics` retains anonymous process counters only. Settings health models freeze on IO and retain one local report with `@Keep` serialization fields. Photo pages have manual focusable navigation. See [App health](APP_HEALTH.md) for methods and limits. Existing database tables and saved user data are unchanged.

@@ -122,10 +122,61 @@ class MetadataRepositoryTest {
         assertEquals(listOf(result.map { it.imdbID }), snapshots)
         assertEquals(0, api.calls)
     }
+    @Test fun detailsPersistSevenDaysAndColdStartUsesDiskCacheWithoutNetwork() = runBlocking {
+        MediaRepository.clearMemoryCache()
+        api.detailResponses["tt0902001"] = OmdbTitleDetail(
+            title = "Seven Day Cache",
+            year = "2024",
+            rated = "PG-13",
+            released = null,
+            runtime = "120 min",
+            genre = "Drama",
+            director = "Director",
+            writer = null,
+            actors = "Actor",
+            plot = "Plot",
+            language = "English",
+            country = "US",
+            awards = null,
+            poster = "N/A",
+            ratings = null,
+            metascore = null,
+            imdbRating = "8.0",
+            imdbVotes = null,
+            imdbID = "tt0902001",
+            type = "movie",
+            totalSeasons = null,
+            response = "True",
+            error = null
+        )
+        val beforeCalls = api.calls
+        val diskBefore = com.nowshowing.tv.diagnostics.MetadataMetrics.diskHits.get()
+        val first = repository.getDetails("tt0902001")
+        assertNotNull(first)
+        assertEquals(beforeCalls + 1, api.calls)
+
+        val storedExpiry = db.readableDatabase.rawQuery(
+            "SELECT expires_at FROM metadata_cache WHERE cache_key = ?",
+            arrayOf("details_tt0902001")
+        ).use { c -> if (c.moveToFirst()) c.getLong(0) else 0L }
+        val sixDaysMs = 6L * 24 * 60 * 60 * 1000L
+        assertTrue(
+            "Detail cache expiry must reflect 7-day TTL",
+            storedExpiry > System.currentTimeMillis() + sixDaysMs
+        )
+
+        MediaRepository.clearMemoryCache()
+        val second = repository.getDetails("tt0902001")
+        assertNotNull(second)
+        assertEquals("Seven Day Cache", second?.title)
+        assertEquals(beforeCalls + 1, api.calls)
+        assertTrue(com.nowshowing.tv.diagnostics.MetadataMetrics.diskHits.get() > diskBefore)
+    }
     private class FakeApi : OmdbApiService {
         val rejectedKeys = mutableSetOf<String>()
         val usedKeys = mutableListOf<String>()
         val years = mutableListOf<Int?>()
+        val detailResponses = mutableMapOf<String, OmdbTitleDetail>()
         var error: String? = null
         var calls = 0
         var networkFailure = false
@@ -135,7 +186,10 @@ class MetadataRepositoryTest {
             val responseError = if (apiKey in rejectedKeys) "Invalid API key!" else error
             return OmdbSearchResponse(emptyList(), "0", if (responseError == null) "True" else "False", responseError)
         }
-        override suspend fun getDetails(apiKey: String, imdbId: String, plot: String): OmdbTitleDetail = error("unused")
+        override suspend fun getDetails(apiKey: String, imdbId: String, plot: String): OmdbTitleDetail {
+            calls++; usedKeys.add(apiKey)
+            return detailResponses[imdbId] ?: error("unused")
+        }
         override suspend fun getDetailsByTitle(apiKey: String, title: String, type: String?, plot: String): OmdbTitleDetail = error("unused")
         override suspend fun getSeason(apiKey: String, imdbId: String, season: Int): OmdbSeasonResponse = error("unused")
     }

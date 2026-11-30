@@ -1,5 +1,6 @@
 package com.nowshowing.tv.ui.player
 
+import com.nowshowing.tv.privacy.HardBlockedHosts
 import java.net.URI
 
 /**
@@ -9,20 +10,7 @@ import java.net.URI
  * known hostile/ad-redirect hosts must never become a main frame or resource.
  */
 internal object WebEmbedPolicy {
-    private val blockedHosts = setOf(
-        // Confirmed hostile QR-CAPTCHA redirect landing domains
-        "unswung.gurlleviter.cyou",
-        "gurlleviter.cyou",
-        // Verified Monetag and in-page push delivery networks
-        "monetag.com",
-        "inpageads.com",
-        "ad-stir.com"
-    )
-
-    fun isBlockedHost(host: String?): Boolean {
-        val normalized = host?.trim()?.trimEnd('.')?.lowercase() ?: return false
-        return blockedHosts.any { normalized == it || normalized.endsWith(".$it") }
-    }
+    fun isBlockedHost(host: String?): Boolean = HardBlockedHosts.matches(host)
 
     fun allowNavigation(root: String, target: String, mainFrame: Boolean, isolate: Boolean): Boolean =
         try {

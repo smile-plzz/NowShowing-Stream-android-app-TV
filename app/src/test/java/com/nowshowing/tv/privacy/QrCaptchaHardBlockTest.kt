@@ -109,4 +109,24 @@ class QrCaptchaHardBlockTest {
             assertFalse("Provider URL must NOT be hard-blocked: $url", result.isBlocked)
         }
     }
+
+    @Test
+    fun contentBlockEngineAndWebEmbedPolicyShareSingleHardBlockedHostsList() {
+        HardBlockedHosts.DOMAINS.forEach { domain ->
+            assertTrue(
+                "WebEmbedPolicy must agree with HardBlockedHosts for $domain",
+                com.nowshowing.tv.ui.player.WebEmbedPolicy.isBlockedHost(domain)
+            )
+            assertTrue(
+                "WebEmbedPolicy must agree with HardBlockedHosts for subdomain of $domain",
+                com.nowshowing.tv.ui.player.WebEmbedPolicy.isBlockedHost("sub.$domain")
+            )
+            val engineDecision = engine.evaluate(
+                "https://$domain/payload.js",
+                isAdBlockEnabled = false,
+                isTrackerBlockEnabled = false
+            )
+            assertTrue("ContentBlockEngine must block $domain", engineDecision.isBlocked)
+        }
+    }
 }
