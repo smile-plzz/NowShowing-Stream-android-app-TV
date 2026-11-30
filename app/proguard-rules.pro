@@ -6,51 +6,34 @@
 -dontwarn kotlin.**
 -keepclassmembers class **$WhenMappings { <fields>; }
 
-# ── App Data Models & DTOs ───────────────────────────────────────────────────
+# ── App Data Models & Serialization DTOs ──────────────────────────────────────
+-keep @androidx.annotation.Keep class * { *; }
+-keepclassmembers class * {
+    @androidx.annotation.Keep *;
+}
 -keep class com.nowshowing.tv.data.model.** { *; }
--keep class com.nowshowing.tv.domain.model.** { *; }
--keep class com.nowshowing.tv.domain.source.** { *; }
--keep class com.nowshowing.tv.playback.** { *; }
--keep class com.nowshowing.tv.privacy.** { *; }
+-keep class com.nowshowing.tv.data.db.LibraryBackup { *; }
+-keep class com.nowshowing.tv.data.db.WatchlistItem { *; }
+-keep class com.nowshowing.tv.data.db.RecentItem { *; }
+-keep class com.nowshowing.tv.data.db.WatchedEpisodeItem { *; }
 -keep class com.nowshowing.tv.ui.settings.GitHubRelease { *; }
 
-# ── Room Database ────────────────────────────────────────────────────────────
--keep class androidx.room.** { *; }
--keep @androidx.room.Entity class * { *; }
--keep @androidx.room.Dao interface * { *; }
--keep @androidx.room.Database class * { *; }
--keepclassmembers class * {
-    @androidx.room.* *;
-    @androidx.room.ColumnInfo *;
-    @androidx.room.PrimaryKey *;
-}
--dontwarn androidx.room.paging.**
-
-# ── AndroidX Media3 / ExoPlayer ─────────────────────────────────────────────
--keep class androidx.media3.** { *; }
--keep interface androidx.media3.** { *; }
--keepclassmembers class androidx.media3.** { *; }
-# Keep all renderer factories (required for DASH/HLS)
+# ── AndroidX Media3 / ExoPlayer (narrowed after DECISION-1 if kept) ───────────
 -keep class androidx.media3.exoplayer.** { *; }
 -keep class androidx.media3.extractor.** { *; }
 -keep class androidx.media3.decoder.** { *; }
 -dontwarn androidx.media3.**
 
-# ── Retrofit & OkHttp ────────────────────────────────────────────────────────
--keep class com.squareup.retrofit2.** { *; }
--keep interface com.squareup.retrofit2.** { *; }
--keep class retrofit2.** { *; }
+# ── Retrofit & OkHttp (consumer rules are bundled by AARs/JARs) ───────────────
+-keep interface com.nowshowing.tv.data.api.OmdbApiService { *; }
 -keepclasseswithmembers class * {
     @retrofit2.http.* <methods>;
 }
--keep class okhttp3.** { *; }
--keep interface okhttp3.** { *; }
 -dontwarn okhttp3.**
 -dontwarn okio.**
 -dontwarn retrofit2.**
 
 # ── Gson ─────────────────────────────────────────────────────────────────────
--keep class com.google.gson.** { *; }
 -keep class * implements com.google.gson.TypeAdapter
 -keep class * implements com.google.gson.TypeAdapterFactory
 -keep class * implements com.google.gson.JsonDeserializer
@@ -59,12 +42,8 @@
     @com.google.gson.annotations.SerializedName <fields>;
 }
 
-# ── Coil ─────────────────────────────────────────────────────────────────────
--keep class coil.** { *; }
+# ── Coil & Jetpack Compose (consumer rules are bundled by AARs) ───────────────
 -dontwarn coil.**
-
-# ── Jetpack Compose ──────────────────────────────────────────────────────────
--keep class androidx.compose.** { *; }
 -dontwarn androidx.compose.**
 
 # ── Coroutines ────────────────────────────────────────────────────────────────
