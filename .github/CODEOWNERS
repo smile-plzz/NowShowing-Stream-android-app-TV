@@ -1,0 +1,3 @@
+# Catalog and filter lists are fetched from main at runtime; require owner review (audit R5).
+/catalog/ @smile-plzz
+/.github/ @smile-plzz
