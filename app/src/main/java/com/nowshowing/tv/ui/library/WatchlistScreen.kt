@@ -149,7 +149,7 @@ fun WatchlistScreen(
                     ) {
                         items(items = visibleItems, key = { it.imdbID }) { movie ->
                             NsPosterCard(
-                                focusKey = "watchlist:${movie.imdbID}",
+                                focusKey = FocusKey.of("watchlist", movie.imdbID),
                                 title = movie.title,
                                 posterUrl = movie.poster,
                                 year = movie.year,

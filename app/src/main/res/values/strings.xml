@@ -3,6 +3,8 @@
     <string name="nav_home">Home</string>
     <string name="nav_movies">Movies</string>
     <string name="nav_tv">TV Shows</string>
+    <string name="nav_series">Series</string>
+    <string name="nav_settings">Settings</string>
     <string name="nav_moods">Moods</string>
     <string name="nav_search">Search</string>
     <string name="nav_watchlist">Watchlist</string>

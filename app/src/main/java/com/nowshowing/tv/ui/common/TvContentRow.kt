@@ -80,7 +80,7 @@ fun TvContentRow(
             }
             items(items, key = { it.imdbID }) { movie ->
                 TvFocusableCard(
-                    focusKey = "$title:${movie.imdbID}",
+                    focusKey = FocusKey.of(title, movie.imdbID),
                     title = movie.title,
                     posterUrl = if (movie.poster != "N/A") movie.poster ?: "" else "",
                     year = movie.year,

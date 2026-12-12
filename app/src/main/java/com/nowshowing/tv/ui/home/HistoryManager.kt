@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.nowshowing.tv.data.db.ContinueItem
 import com.nowshowing.tv.data.db.RecentItem
+import com.nowshowing.tv.ui.common.FocusKey
 import com.nowshowing.tv.ui.common.TvFocusableCard
 import com.nowshowing.tv.ui.player.TvPlayerActionButton
 import com.nowshowing.tv.ui.theme.*
@@ -33,7 +34,7 @@ internal fun RecentlyOpenedRow(items: List<RecentItem>, onOpen: (RecentItem) -> 
             horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             items(items, key = { it.imdbID }) { item ->
                 TvFocusableCard(title = item.title, posterUrl = item.poster, year = item.year,
-                    badge = item.badge, focusKey = "recent:${item.imdbID}",
+                    badge = item.badge, focusKey = FocusKey.of("recent", item.imdbID),
                     onClick = { onOpen(item) })
             }
         }
