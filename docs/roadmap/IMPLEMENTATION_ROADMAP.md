@@ -93,3 +93,9 @@ Classification tags: **[CRIT]** critical fix, **[STRUCT]** structural refactor, 
 | D4 | Approve DB v4 and Watch Next (N-7, N-8)? | Approve N-7 later; N-8 optional |
 | D5 | Canonical repo name (`...Android-TV` vs `...android-app-TV`) | Match what the in-app updater and catalog URLs use today |
 | D6 | Is the shared public OMDb key acceptable long term? | Add Test key and onboarding prompt for personal keys |
+
+## Progress log
+- Phase 0.1 baseline (2026-12-12, local, JDK 21): 171 tests; `DatabaseMigrationAndBackupTest.resetData_keepWatchlistRespectsFlag` failed once with `SQLiteBusyException` and passed on rerun (flaky, Robolectric SQLite locking). Not yet root-caused.
+- Phase 1 partial: 1.2 `NsTextTertiary` alpha 0.40 -> 0.50 (>=4.5:1 on all surfaces, `ContrastTest`); 1.5 removed unused `tv-foundation`/`tv-material`.
+- Phase 2 partial: 2.1 `AppNavGraph` extracted with tab `saveState/restoreState`; 2.2 `tvKeys` modifier added (not yet wired to screens); 2.4 `TvTopBar` now delegates to `NsNavBar` (scrollable, focus restorer) on all 7 screens.
+- Not done: 1.1, 1.3, 1.4, 1.6, 1.7, 2.3 (shelfId:imdbId focus keys), 2.5, 2.6; no device or emulator run.

@@ -20,7 +20,7 @@ Compose lazy lists/grids retain saveable scroll state within their Navigation en
 - Home preserves existing shelf content if a refresh fails. Related titles use genre overlap among at most 100 fresh cached IMDb detail candidates; no network recommendations.
 
 ## Local storage
-`NowShowingDatabase` is **SQLiteOpenHelper**, database `nowshowing_tv.db`, schema version 2. It is not Room.
+`NowShowingDatabase` is **SQLiteOpenHelper**, database `nowshowing_tv.db`, schema version 3. It is not Room.
 
 | Table | Meaning and retention |
 |---|---|

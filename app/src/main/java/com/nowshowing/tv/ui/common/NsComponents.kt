@@ -7,6 +7,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -26,6 +27,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -246,6 +248,7 @@ fun <T> NsShelf(
  */
 data class NsNavDestination(val route: String, val label: String, val icon: ImageVector? = null)
 
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 fun NsNavBar(
     destinations: List<NsNavDestination>,
@@ -282,12 +285,21 @@ fun NsNavBar(
         }
 
         // Navigation text tabs
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(NsSpacing.md),
+        val tabState = androidx.compose.foundation.lazy.rememberLazyListState()
+        LaunchedEffect(currentRoute) {
+            val idx = destinations.indexOfFirst { it.route == currentRoute }
+            if (idx >= 0) tabState.scrollToItem(idx)
+        }
+        LazyRow(
+            state = tabState,
+            horizontalArrangement = Arrangement.spacedBy(NsSpacing.md, Alignment.End),
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.testTag("primary-navigation")
+            modifier = Modifier
+                .weight(1f)
+                .testTag("primary-navigation")
+                .focusRestorer()
         ) {
-            destinations.forEach { dest ->
+            items(destinations, key = { it.route }) { dest ->
                 val isSelected = dest.route == currentRoute
                 val interaction = remember { MutableInteractionSource() }
                 val isFocused by interaction.collectIsFocusedAsState()
