@@ -4,13 +4,13 @@ import java.io.File
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Guards the 16 sp TV type floor in source literals. Player/ is exempt (overlay HUD, ADR-9). */
+/** Guards the 16 sp TV type floor in source literals across all of ui/. */
 class TypeFloorGuardTest {
-    @Test fun noSubFloorFontSizeLiteralsOutsidePlayer() {
+    @Test fun noSubFloorFontSizeLiterals() {
         val root = File("src/main/java/com/nowshowing/tv/ui")
         val bad = Regex("""fontSize = (\d+(\.\d+)?)\.sp""")
         val offenders = root.walkTopDown()
-            .filter { it.extension == "kt" && !it.path.replace('\\', '/').contains("/player/") }
+            .filter { it.extension == "kt" }
             .flatMap { f -> f.readLines().mapIndexedNotNull { i, l ->
                 bad.find(l)?.takeIf { it.groupValues[1].toFloat() < 16f }?.let { "${f.name}:${i + 1}" }
             } }

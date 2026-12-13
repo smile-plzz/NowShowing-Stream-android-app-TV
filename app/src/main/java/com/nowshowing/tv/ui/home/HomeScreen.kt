@@ -1,5 +1,6 @@
 package com.nowshowing.tv.ui.home
 
+import com.nowshowing.tv.ui.common.NsActionButton
 import com.nowshowing.tv.ui.common.NsPosterCard
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -46,7 +47,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.nowshowing.tv.data.db.RecentItem
 import com.nowshowing.tv.ui.common.ShimmerBox
-import com.nowshowing.tv.ui.player.TvPlayerActionButton
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
@@ -139,8 +139,8 @@ fun HomeScreen(
                         verticalAlignment = Alignment.CenterVertically) {
                         Text("Find your next watch", color = TextMuted, fontSize = 16.sp)
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            TvPlayerActionButton(if (uiState.isLoading) "Loading…" else "Refresh", null, enabled = !uiState.isLoading) { viewModel.retryMetadata() }
-                            TvPlayerActionButton("Manage history", null, modifier = Modifier.focusRequester(historyFocus)) { manageHistory = true }
+                            NsActionButton(if (uiState.isLoading) "Loading…" else "Refresh", null, enabled = !uiState.isLoading) { viewModel.retryMetadata() }
+                            NsActionButton("Manage history", null, modifier = Modifier.focusRequester(historyFocus)) { manageHistory = true }
                         }
                     }
                 }
@@ -196,8 +196,8 @@ fun HomeScreen(
                         if (uiState.isLoading) Text("Loading more shelves…", color = TextMuted, fontSize = 16.sp)
                         uiState.message?.let { Text(it, color = TextMuted, fontSize = 16.sp) }
                         if (!uiState.isLoading) {
-                            TvPlayerActionButton("Retry metadata", null, modifier = Modifier.focusRequester(recoveryFocus)) { viewModel.retryMetadata() }
-                            if (uiState.message != null) TvPlayerActionButton("Metadata settings", null) { onNavigate("settings") }
+                            NsActionButton("Retry metadata", null, modifier = Modifier.focusRequester(recoveryFocus)) { viewModel.retryMetadata() }
+                            if (uiState.message != null) NsActionButton("Metadata settings", null) { onNavigate("settings") }
                         }
                     }
                 }

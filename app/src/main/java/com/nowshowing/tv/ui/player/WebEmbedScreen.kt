@@ -1,5 +1,6 @@
 package com.nowshowing.tv.ui.player
 
+import com.nowshowing.tv.ui.common.NsActionButton
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
@@ -252,7 +253,7 @@ internal fun WebEmbedScreen(state: PlayerUiState, viewModel: PlayerViewModel, on
                 Text(
                     text = "Arrows move pointer · OK clicks · Back opens controls",
                     color = NsTextPrimary,
-                    fontSize = 15.sp,
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier
                         .clip(RoundedCornerShape(NsShape.cardRadius))
@@ -275,7 +276,7 @@ internal fun WebEmbedScreen(state: PlayerUiState, viewModel: PlayerViewModel, on
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 CircularProgressIndicator(Modifier.size(18.dp), color = NsAccent, strokeWidth = 2.dp)
-                Text("Opening ${state.currentSource.name}…", color = NsTextPrimary, fontSize = 14.sp)
+                Text("Opening ${state.currentSource.name}…", color = NsTextPrimary, fontSize = 16.sp)
             }
         }
         switchingIndicator?.let { indicatorText ->
@@ -312,9 +313,9 @@ internal fun WebEmbedScreen(state: PlayerUiState, viewModel: PlayerViewModel, on
                     Text("Season ${state.season} · Episode ${state.episode}", color = TextSecondary, fontSize = 16.sp)
                     if (state.episodeTitle.isNotBlank()) Text(state.episodeTitle, color = TextPrimary, fontSize = 16.sp)
                 }
-                Text(state.currentSource.name, color = AccentCyan, fontSize = 14.sp)
-                if (loading) Text("Opening provider page…", color = TextMuted, fontSize = 14.sp)
-                TvPlayerActionButton(
+                Text(state.currentSource.name, color = AccentCyan, fontSize = 16.sp)
+                if (loading) Text("Opening provider page…", color = TextMuted, fontSize = 16.sp)
+                NsActionButton(
                     "Return to video", null, true,
                     Modifier.focusRequester(menuFocus)
                 ) {
@@ -322,56 +323,56 @@ internal fun WebEmbedScreen(state: PlayerUiState, viewModel: PlayerViewModel, on
                     host?.focusPlayer()
                 }
                 if (section == "controls" && state.type == "series") {
-                    TvPlayerActionButton(if (state.advancingEpisode) "Loading next episode…" else "Next episode", null, true,
+                    NsActionButton(if (state.advancingEpisode) "Loading next episode…" else "Next episode", null, true,
                         Modifier.focusRequester(nextFocus)) { viewModel.playNextEpisode() }
                 }
                 LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (section == "controls") {
                         if (failure != null || state.errorMessage != null) {
-                            item { Text(failure ?: state.errorMessage.orEmpty(), color = AccentGold, fontSize = 15.sp) }
+                            item { Text(failure ?: state.errorMessage.orEmpty(), color = AccentGold, fontSize = 16.sp) }
                         }
                         if (state.showSeriesComplete) {
-                            item { Text("You reached the last known episode. You can choose another season or title.", color = TextSecondary, fontSize = 15.sp) }
+                            item { Text("You reached the last known episode. You can choose another season or title.", color = TextSecondary, fontSize = 16.sp) }
                         }
                         if (!seenHelp) {
                             item {
                                 Text("Arrows move the pointer · OK clicks · Hold an arrow to move faster. Back exits fullscreen, then opens these controls.",
-                                    color = TextSecondary, fontSize = 15.sp)
-                                TvPlayerActionButton("Got it", null) {
+                                    color = TextSecondary, fontSize = 16.sp)
+                                NsActionButton("Got it", null) {
                                     seenHelp = true
                                     helpPrefs.edit().putBoolean("seen", true).apply()
                                 }
                             }
                         }
                         item {
-                            TvPlayerActionButton("Next source (${nextSource.name})", null) {
+                            NsActionButton("Next source (${nextSource.name})", null) {
                                 advanceSource()
                                 menu = false
                                 host?.focusPlayer()
                             }
                         }
-                        item { TvPlayerActionButton("Change source", null) { section = "sources" } }
+                        item { NsActionButton("Change source", null) { section = "sources" } }
                         if (state.type == "series") {
                             state.episodeMessage?.let { message -> item { Text(message, color = AccentGold, fontSize = 16.sp) } }
-                            item { Text("Automatic advancement is unavailable for this web provider. Use Next episode.", color = TextMuted, fontSize = 15.sp) }
-                            item { TvPlayerActionButton("Episodes", null) { section = "episodes" } }
+                            item { Text("Automatic advancement is unavailable for this web provider. Use Next episode.", color = TextMuted, fontSize = 16.sp) }
+                            item { NsActionButton("Episodes", null) { section = "episodes" } }
                         }
-                        item { TvPlayerActionButton("Retry this source", null) {
+                        item { NsActionButton("Retry this source", null) {
                             failure = null
                             rendererGone = false
                             loading = true
                             attempt++
                         } }
-                        item { TvPlayerActionButton("Remote help", null) { section = "help" } }
-                        item { TvPlayerActionButton("Back to title", null, onClick = onBack) }
+                        item { NsActionButton("Remote help", null) { section = "help" } }
+                        item { NsActionButton("Back to title", null, onClick = onBack) }
                     } else {
-                        item { TvPlayerActionButton("Back to controls", null) { section = "controls" } }
+                        item { NsActionButton("Back to controls", null) { section = "controls" } }
                         when (section) {
                             "sources" -> {
                                 item { Text("Choose a source", color = TextPrimary, fontSize = 20.sp) }
-                                item { Text("A checkmark shows your chosen source. Availability depends on the provider.", color = TextSecondary, fontSize = 15.sp) }
+                                item { Text("A checkmark shows your chosen source. Availability depends on the provider.", color = TextSecondary, fontSize = 16.sp) }
                                 items(SourceRegistry.UNSUPPORTED_WEB_SOURCES, key = { it.id }) { source ->
-                                    TvPlayerActionButton(
+                                    NsActionButton(
                                         (if (source.id == state.currentSource.id) "✓ " else "") + source.name,
                                         null, isAccent = source.id == state.currentSource.id
                                     ) { viewModel.selectSource(source) }
@@ -383,29 +384,29 @@ internal fun WebEmbedScreen(state: PlayerUiState, viewModel: PlayerViewModel, on
                                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         items(state.totalSeasons) { index ->
                                             val season = index + 1
-                                            TvPlayerActionButton("Season $season", null,
+                                            NsActionButton("Season $season", null,
                                                 isAccent = state.episodeListSeason == season) { viewModel.loadEpisodes(season) }
                                         }
                                     }
                                 }
                                 if (state.episodesLoading) {
-                                    item { Text("Loading episodes…", color = TextSecondary, fontSize = 15.sp) }
+                                    item { Text("Loading episodes…", color = TextSecondary, fontSize = 16.sp) }
                                 } else if (state.episodeList.isEmpty()) {
                                     item {
                                         Text("Episode details are unavailable. You can retry or use the next episode control.",
-                                            color = TextSecondary, fontSize = 15.sp)
-                                        TvPlayerActionButton("Retry episode list", null) { viewModel.loadEpisodes(state.episodeListSeason) }
+                                            color = TextSecondary, fontSize = 16.sp)
+                                        NsActionButton("Retry episode list", null) { viewModel.loadEpisodes(state.episodeListSeason) }
                                     }
                                 }
                                 items(state.episodeList, key = { it.imdbID }) { episode ->
                                     val number = episode.episode.toIntOrNull() ?: 1
                                     val current = state.season == state.episodeListSeason && state.episode == number
-                                    TvPlayerActionButton(
+                                    NsActionButton(
                                         (if (current) "✓ " else "") + "Episode $number · ${episode.title}",
                                         null, isAccent = current
                                     ) { viewModel.playEpisode(state.episodeListSeason, number) }
                                 }
-                                item { TvPlayerActionButton("Next episode", null) { viewModel.playNextEpisode() } }
+                                item { NsActionButton("Next episode", null) { viewModel.playNextEpisode() } }
                             }
                             "help" -> {
                                 item { Text("Using your remote", color = TextPrimary, fontSize = 20.sp) }

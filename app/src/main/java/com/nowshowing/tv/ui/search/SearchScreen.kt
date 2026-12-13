@@ -112,9 +112,9 @@ fun SearchScreen(
             Text("OMDb title search; optional year 1888–2100.")
             androidx.compose.material3.OutlinedTextField(yearText, { yearText = it.filter(Char::isDigit).take(4) }, label = { Text("Year") })
         } },
-        confirmButton = { com.nowshowing.tv.ui.player.TvPlayerActionButton("Apply year", null,
+        confirmButton = { NsActionButton("Apply year", null,
             enabled = yearText.toIntOrNull()?.let { it in 1888..2100 } == true) { viewModel.setYearFilter(yearText.toInt()); yearDialog = false } },
-        dismissButton = { com.nowshowing.tv.ui.player.TvPlayerActionButton("Cancel", null) { yearDialog = false } }
+        dismissButton = { NsActionButton("Cancel", null) { yearDialog = false } }
     )
 
     Column(
@@ -244,7 +244,7 @@ fun SearchScreen(
                     Column(Modifier.fillMaxSize()) {
                         uiState.errorMessage?.let {
                             Text(it, color = NsTextSecondary, fontSize = 16.sp, modifier = Modifier.padding(bottom = 8.dp))
-                            com.nowshowing.tv.ui.player.TvPlayerActionButton("Retry search", null, enabled = !uiState.isLoading) { viewModel.retrySearch() }
+                            NsActionButton("Retry search", null, enabled = !uiState.isLoading) { viewModel.retrySearch() }
                         }
                         Text(
                             text = "${uiState.results.size} of ${uiState.totalResults} results · ${uiState.resultQuery}",
@@ -273,7 +273,7 @@ fun SearchScreen(
                                 )
                             }
                             if (uiState.results.size < uiState.totalResults) item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
-                                com.nowshowing.tv.ui.player.TvPlayerActionButton(if (uiState.isLoading) "Loading…" else "Load more", null, enabled = !uiState.isLoading) { viewModel.executeSearch(reset = false) }
+                                NsActionButton(if (uiState.isLoading) "Loading…" else "Load more", null, enabled = !uiState.isLoading) { viewModel.executeSearch(reset = false) }
                             }
                         }
                     }

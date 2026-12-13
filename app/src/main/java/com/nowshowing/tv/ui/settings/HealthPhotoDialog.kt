@@ -1,5 +1,6 @@
 package com.nowshowing.tv.ui.settings
 
+import com.nowshowing.tv.ui.common.NsActionButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
@@ -14,7 +15,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.nowshowing.tv.ui.player.TvPlayerActionButton
 import com.nowshowing.tv.ui.theme.*
 
 @Composable
@@ -33,9 +33,9 @@ fun HealthPhotoDialog(report: HealthReport, onClose: () -> Unit) {
                     lineHeight = if (compact) 23.sp else 29.sp, modifier = Modifier.fillMaxWidth().weight(1f).testTag("health-photo-body"))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     // Keep navigation enabled at both ends so focus never disappears during paging.
-                    TvPlayerActionButton("Previous", null) { if (index > 0) index-- }
-                    TvPlayerActionButton("Next", null) { if (index < report.pages.lastIndex) index++ }
-                    TvPlayerActionButton("Done", null, modifier = Modifier.focusRequester(done), onClick = onClose)
+                    NsActionButton("Previous", null) { if (index > 0) index-- }
+                    NsActionButton("Next", null) { if (index < report.pages.lastIndex) index++ }
+                    NsActionButton("Done", null, modifier = Modifier.focusRequester(done), onClick = onClose)
                 }
             }
         }

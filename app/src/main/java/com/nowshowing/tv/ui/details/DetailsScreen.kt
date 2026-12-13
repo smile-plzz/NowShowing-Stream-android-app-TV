@@ -1,5 +1,6 @@
 package com.nowshowing.tv.ui.details
 
+import com.nowshowing.tv.ui.common.NsActionButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -100,7 +101,7 @@ fun DetailsScreen(
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(com.nowshowing.tv.data.repository.MetadataHealth.failure.value?.message ?: "Could not load title details.", color = TextMuted, fontSize = 16.sp)
-                        com.nowshowing.tv.ui.player.TvPlayerActionButton("Retry details", null, modifier = Modifier.focusRequester(recoveryFocus)) {
+                        NsActionButton("Retry details", null, modifier = Modifier.focusRequester(recoveryFocus)) {
                             focusState?.pending = "details-action:play"
                             com.nowshowing.tv.data.repository.MetadataHealth.retry()
                             viewModel.loadDetails(imdbId, type)
@@ -403,7 +404,7 @@ fun DetailsScreen(
                                     Text(if (uiState.episodesLoading) "Loading season ${uiState.selectedSeason} episodes..."
                                         else uiState.episodeError.orEmpty(), color = TextMuted, fontSize = 16.sp)
                                     if (!uiState.episodesLoading) {
-                                        com.nowshowing.tv.ui.player.TvPlayerActionButton("Retry episodes", null) {
+                                        NsActionButton("Retry episodes", null) {
                                             viewModel.retryEpisodes()
                                         }
                                     }

@@ -1,5 +1,6 @@
 package com.nowshowing.tv.ui
 
+import com.nowshowing.tv.ui.common.NsActionButton
 import android.app.Application
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
@@ -11,7 +12,6 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import com.nowshowing.tv.data.repository.MetadataHealth
 import com.nowshowing.tv.ui.common.TvTopBar
-import com.nowshowing.tv.ui.player.TvPlayerActionButton
 import com.nowshowing.tv.ui.settings.SettingsScreen
 import com.nowshowing.tv.ui.settings.SettingsViewModel
 import com.nowshowing.tv.ui.theme.NowShowingTheme
@@ -39,7 +39,7 @@ class TvPolishTest {
     }
 
     @Test fun busyActionIsDisabled() {
-        compose.setContent { NowShowingTheme { TvPlayerActionButton("Updating…", null, enabled = false) {} } }
+        compose.setContent { NowShowingTheme { NsActionButton("Updating…", null, enabled = false) {} } }
         compose.onNodeWithText("Updating…").assertIsNotEnabled()
     }
 
