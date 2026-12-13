@@ -3,7 +3,6 @@ package com.nowshowing.tv.ui
 import android.os.Bundle
 import androidx.compose.runtime.getValue
 import androidx.navigation.compose.currentBackStackEntryAsState
-import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -37,9 +36,6 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Keep TV screen awake during viewing
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-
         setContent {
             NowShowingTheme {
                 val navController = rememberNavController()
@@ -56,15 +52,8 @@ class MainActivity : ComponentActivity() {
     override fun onPause() {
         com.nowshowing.tv.diagnostics.BrowsingRecorder.stop("app backgrounded")
         super.onPause()
-        // Release screen stay-awake flag when backgrounded/standby to conserve power and allow TV sleep
-        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
-    override fun onResume() {
-        super.onResume()
-        // Restore screen keep-on flag when in foreground
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-    }
 
     override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent?): Boolean {
         return when (keyCode) {

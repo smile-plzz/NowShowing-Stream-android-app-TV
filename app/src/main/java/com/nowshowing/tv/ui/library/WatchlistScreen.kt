@@ -160,7 +160,8 @@ fun WatchlistScreen(
                                     } else {
                                         onTitleClick(movie.imdbID, movie.type)
                                     }
-                                }
+                                },
+                                onContextAction = { viewModel.removeItem(movie) }
                             )
                         }
                     }
