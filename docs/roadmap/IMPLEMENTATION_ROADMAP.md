@@ -94,10 +94,8 @@ Classification tags: **[CRIT]** critical fix, **[STRUCT]** structural refactor, 
 | D5 | Canonical repo name (`...Android-TV` vs `...android-app-TV`) | Match what the in-app updater and catalog URLs use today |
 | D6 | Is the shared public OMDb key acceptable long term? | Add Test key and onboarding prompt for personal keys |
 
-## Progress log
-- Phase 0.1 baseline (2026-12-12, local, JDK 21): 171 tests; `DatabaseMigrationAndBackupTest.resetData_keepWatchlistRespectsFlag` failed once with `SQLiteBusyException` and passed on rerun (flaky, Robolectric SQLite locking). Not yet root-caused.
-- Phase 1 partial: 1.2 `NsTextTertiary` alpha 0.40 -> 0.50 (>=4.5:1 on all surfaces, `ContrastTest`); 1.5 removed unused `tv-foundation`/`tv-material`.
-- Phase 2 partial: 2.1 `AppNavGraph` extracted with tab `saveState/restoreState`; 2.2 `tvKeys` modifier added (not yet wired to screens); 2.4 `TvTopBar` now delegates to `NsNavBar` (scrollable, focus restorer) on all 7 screens.
-- Follow-up: `FocusKey` helper (`{shelfId}:{imdbId}`) used by all card call sites; nav labels moved to `strings.xml`; `FocusKeyAndKeysTest` added; Robolectric `sqliteMode=NATIVE` fixes the flaky `DatabaseMigrationAndBackupTest` (legacy mode locked across `Dispatchers.IO` threads). Two clean full runs. `backup_rules.xml`/`data_extraction_rules.xml` verified to exclude `metadata.xml`.
-- Not done: 1.1 full contract PR, 1.3, 1.6, 1.7, 1.5 `network_security_config` (cleartext still allowed; needs provider audit), 2.3 scroll-index restore and `focusRestorer` per shelf, 2.5, focus-walk test; no device or emulator run.
-- Follow-up 2: per-shelf `focusRestorer` on `TvContentRow`. Source has no hardcoded `http://` URLs (only scheme stripping in `ContentBlockEngine`), but WebView providers may load HTTP subresources and `network_security_config` also governs WebView on API 28+, so cleartext stays on until an on-device provider check. `NsButton` move skipped: `TvPlayerActionButton` is `internal` in `PlayerScreen.kt` and moving it is best done with the Phase 3.6 file split.
+## Execution log
+### 2026-12-12 (Phase 0/1 subset; **no Android SDK in the work environment, nothing below was built or run**)
+Done by static change only: 1.2 (tertiary text raised 40% -> 54%, about 3.6:1 -> 5.5:1; card rating star uses `NsRatingStar`; `DesignSystemTest` now alpha-blends and checks all text tokens on all surfaces), 1.5 (removed `tv-foundation`, `tv-material`, `logging-interceptor`; `network_security_config` denies cleartext, no `http://` provider URL exists in source; backup rules already exclude `metadata.xml`, audit R4 verified), 0.4 (`.github/CODEOWNERS`), 6.2 partial (`ARCHITECTURE.md` schema v3, `KNOWN_LIMITATIONS.md` backup note).
+Verified by reading: R3, R4, A6 (appcompat is required by `Theme.AppCompat`; kept).
+Not done: everything else, notably 0.1/0.2 baselines, 1.1, 1.3, 1.4, 1.6, 1.7, Phases 2-6, owner decisions D1-D6. First action for the next session with an SDK: `./gradlew testDebugUnitTest assembleDebug assembleRelease`.
