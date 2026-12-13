@@ -27,7 +27,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.focusRestorer
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -290,6 +291,8 @@ fun NsNavBar(
             val idx = destinations.indexOfFirst { it.route == currentRoute }
             if (idx >= 0) tabState.scrollToItem(idx)
         }
+        val activeTab = remember { FocusRequester() }
+        val hasActive = destinations.any { it.route == currentRoute }
         LazyRow(
             state = tabState,
             horizontalArrangement = Arrangement.spacedBy(NsSpacing.md, Alignment.End),
@@ -297,7 +300,9 @@ fun NsNavBar(
             modifier = Modifier
                 .weight(1f)
                 .testTag("primary-navigation")
-                .focusRestorer()
+                // Entering the bar (Up from content) lands on the active tab, per UX spec section 2.
+                .focusProperties { enter = { if (hasActive) activeTab else FocusRequester.Default } }
+                .focusGroup()
         ) {
             items(destinations, key = { it.route }) { dest ->
                 val isSelected = dest.route == currentRoute
@@ -307,6 +312,7 @@ fun NsNavBar(
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
+                        .then(if (isSelected) Modifier.focusRequester(activeTab) else Modifier)
                         .clickable(
                             interactionSource = interaction,
                             indication = null,
