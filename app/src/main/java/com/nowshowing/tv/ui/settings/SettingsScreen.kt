@@ -111,8 +111,8 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
             title = { Text("Library Backup (JSON)", color = NsTextPrimary, fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Your library data has been copied to your clipboard.", color = NsTextSecondary, fontSize = 15.sp)
-                    Text("Characters: ${exportedBackupJson.length}", color = NsTextTertiary, fontSize = 13.sp)
+                    Text("Your library data has been copied to your clipboard.", color = NsTextSecondary, fontSize = 16.sp)
+                    Text("Characters: ${exportedBackupJson.length}", color = NsTextTertiary, fontSize = 16.sp)
                 }
             },
             confirmButton = {
@@ -127,7 +127,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
             title = { Text("Restore Library from JSON", color = NsTextPrimary, fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Paste or enter a valid NowShowing TV backup JSON below:", color = NsTextSecondary, fontSize = 15.sp)
+                    Text("Paste or enter a valid NowShowing TV backup JSON below:", color = NsTextSecondary, fontSize = 16.sp)
                     OutlinedTextField(
                         value = importJsonText,
                         onValueChange = { importJsonText = it },
@@ -162,12 +162,12 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                     Text(
                         "This will clear your browsing history, cached metadata, and watched episode records.",
                         color = NsTextPrimary,
-                        fontSize = 15.sp
+                        fontSize = 16.sp
                     )
                     Text(
                         "Choose whether you would like to keep your saved Watchlist or wipe everything completely.",
                         color = NsTextSecondary,
-                        fontSize = 13.sp
+                        fontSize = 16.sp
                     )
                 }
             },
@@ -206,13 +206,13 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                             Text(
                                 text = if (notes.length >= 300) "$notes…" else notes,
                                 color = NsTextSecondary,
-                                fontSize = 14.sp
+                                fontSize = 16.sp
                             )
                         }
                         Text(
                             text = "Visit the GitHub release page to view details and download the update.",
                             color = NsTextTertiary,
-                            fontSize = 13.sp
+                            fontSize = 16.sp
                         )
                     }
                 },
@@ -282,7 +282,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                                     Text(
                                         "Controls D-pad cursor velocity across web player controls: Precision (0.5x), Slow (0.75x), Normal (1.0x), Fast (1.35x).",
                                         color = NsTextSecondary,
-                                        fontSize = 15.sp,
+                                        fontSize = 16.sp,
                                         lineHeight = 22.sp
                                     )
                                 }
@@ -322,7 +322,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                                     Text(
                                         "Export your Watchlist and watched episodes history to standard JSON. The backup is automatically copied to your clipboard.",
                                         color = NsTextSecondary,
-                                        fontSize = 15.sp,
+                                        fontSize = 16.sp,
                                         lineHeight = 22.sp
                                     )
                                 }
@@ -360,7 +360,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                                     Text(
                                         "Restore a previously exported JSON backup. Restored titles and episode progress are merged into your current collection.",
                                         color = NsTextSecondary,
-                                        fontSize = 15.sp,
+                                        fontSize = 16.sp,
                                         lineHeight = 22.sp
                                     )
                                 }
@@ -389,7 +389,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                                     Text(
                                         "Clear downloaded OMDb title metadata and poster artwork to free storage. Watchlist, history, and watched episode records are preserved.",
                                         color = NsTextSecondary,
-                                        fontSize = 15.sp,
+                                        fontSize = 16.sp,
                                         lineHeight = 22.sp
                                     )
                                 }
@@ -418,7 +418,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                                     Text(
                                         "Wipe recently opened history, watched episode records, and cache. You will be prompted to choose whether to keep your Watchlist.",
                                         color = NsTextSecondary,
-                                        fontSize = 15.sp,
+                                        fontSize = 16.sp,
                                         lineHeight = 22.sp
                                     )
                                 }
@@ -482,7 +482,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                             Text(
                                 "Enter authorized keys separated by commas or spaces. Stored securely on this TV. Multiple keys rotate in order when daily limits are reached.",
                                 color = NsTextSecondary,
-                                fontSize = 15.sp,
+                                fontSize = 16.sp,
                                 lineHeight = 22.sp
                             )
                             Spacer(Modifier.height(10.dp))
@@ -524,7 +524,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                                 Text(
                                     text = feedback,
                                     color = if (feedback.startsWith("✓")) NsAccent else NsDestructive,
-                                    fontSize = 15.sp,
+                                    fontSize = 16.sp,
                                     fontWeight = FontWeight.Medium
                                 )
                             }
@@ -694,13 +694,13 @@ private fun InfoCard(title: String, text: String) {
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(title, color = NsTextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-        Text(text, color = NsTextSecondary, fontSize = 15.sp, lineHeight = 22.sp)
+        Text(text, color = NsTextSecondary, fontSize = 16.sp, lineHeight = 22.sp)
     }
 }
 
 @Composable
 private fun Feedback(message: String) {
-    Text(message, color = NsAccent, fontSize = 15.sp, lineHeight = 22.sp, modifier = Modifier.padding(vertical = 6.dp))
+    Text(message, color = NsAccent, fontSize = 16.sp, lineHeight = 22.sp, modifier = Modifier.padding(vertical = 6.dp))
 }
 
 @Composable
@@ -725,7 +725,7 @@ private fun SettingToggleItem(title: String, description: String, enabled: Boole
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(title, color = if (focused) NsAccent else NsTextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-            Text(description, color = NsTextSecondary, fontSize = 15.sp, lineHeight = 22.sp)
+            Text(description, color = NsTextSecondary, fontSize = 16.sp, lineHeight = 22.sp)
         }
         Spacer(Modifier.width(20.dp))
         Box(
@@ -742,7 +742,7 @@ private fun SettingToggleItem(title: String, description: String, enabled: Boole
             Text(
                 text = if (enabled) "ON" else "OFF",
                 color = if (enabled) NsAccent else NsTextSecondary,
-                fontSize = 14.sp,
+                fontSize = 16.sp,
                 fontWeight = FontWeight.Bold
             )
         }

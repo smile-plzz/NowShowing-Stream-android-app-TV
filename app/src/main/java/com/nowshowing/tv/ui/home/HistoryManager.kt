@@ -28,7 +28,7 @@ internal fun RecentlyOpenedRow(items: List<RecentItem>, onOpen: (RecentItem) -> 
     Column(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
         Text("Recently opened", color = TextPrimary, fontSize = 20.sp,
             modifier = Modifier.padding(horizontal = 48.dp))
-        Text("Return to your last episode and source", color = TextMuted, fontSize = 12.sp,
+        Text("Return to your last episode and source", color = TextMuted, fontSize = 16.sp,
             modifier = Modifier.padding(horizontal = 48.dp, vertical = 6.dp))
         LazyRow(state = rowState, contentPadding = PaddingValues(horizontal = 48.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -58,7 +58,7 @@ internal fun HistoryManager(
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Your viewing history", color = TextPrimary, fontSize = 22.sp)
             Text("Opened titles are saved on this TV. “Watched” is a manual label; web-player timestamps stay with the provider.",
-                color = TextMuted, fontSize = 13.sp)
+                color = TextMuted, fontSize = 16.sp)
             TvPlayerActionButton("Done", null, modifier = Modifier.focusRequester(closeFocus), onClick = onClose)
             LazyColumn(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 if (recent.isEmpty() && native.isEmpty()) {
@@ -67,7 +67,7 @@ internal fun HistoryManager(
                 items(recent, key = { "recent:${it.imdbID}" }) { item ->
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(item.title, color = TextPrimary, fontSize = 16.sp)
-                        Text(item.badge, color = TextMuted, fontSize = 12.sp)
+                        Text(item.badge, color = TextMuted, fontSize = 16.sp)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             TvPlayerActionButton(if (item.watched) "Mark unwatched" else "Mark watched", null) { onMarkWatched(item) }
                             TvPlayerActionButton("Remove", null) { onRemoveRecent(item.imdbID) }

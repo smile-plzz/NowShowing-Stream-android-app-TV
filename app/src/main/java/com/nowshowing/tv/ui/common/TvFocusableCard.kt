@@ -134,12 +134,12 @@ fun TvFocusableCard(
                         Text(
                             text = "No Poster",
                             color = TextMuted,
-                            fontSize = 12.sp,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.Medium
                         )
                     }
                 } else {
-                    Text("Loading…", color = TextMuted, fontSize = 13.sp)
+                    Text("Loading…", color = TextMuted, fontSize = 16.sp)
                     coil.compose.AsyncImage(
                         model = ImageRequest.Builder(LocalContext.current).data(posterUrl).size(300, 450).crossfade(false).build(),
                         contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize(),
@@ -159,7 +159,7 @@ fun TvFocusableCard(
                     Text(
                         text = badge,
                         color = Color.Black,
-                        fontSize = 10.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -198,7 +198,7 @@ fun TvFocusableCard(
         Text(
             text = title,
             color = if (isFocused) AccentCyan else TextPrimary,
-            fontSize = 13.sp,
+            fontSize = 16.sp,
             fontWeight = if (isFocused) FontWeight.Bold else FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -214,14 +214,14 @@ fun TvFocusableCard(
                     Text(
                         text = year,
                         color = TextMuted,
-                        fontSize = 11.sp
+                        fontSize = 16.sp
                     )
                 }
                 if (year.isNotBlank() && rating.isNotBlank()) {
                     Text(
                         text = " • ",
                         color = TextMuted,
-                        fontSize = 11.sp
+                        fontSize = 16.sp
                     )
                 }
                 if (rating.isNotBlank()) {
@@ -235,7 +235,7 @@ fun TvFocusableCard(
                     Text(
                         text = rating,
                         color = NsRatingStar,
-                        fontSize = 11.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold
                     )
                 }

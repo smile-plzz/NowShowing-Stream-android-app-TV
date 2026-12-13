@@ -137,7 +137,7 @@ fun HomeScreen(
                     Row(Modifier.fillMaxWidth().padding(horizontal = 48.dp, vertical = 12.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically) {
-                        Text("Find your next watch", color = TextMuted, fontSize = 14.sp)
+                        Text("Find your next watch", color = TextMuted, fontSize = 16.sp)
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             TvPlayerActionButton(if (uiState.isLoading) "Loading…" else "Refresh", null, enabled = !uiState.isLoading) { viewModel.retryMetadata() }
                             TvPlayerActionButton("Manage history", null, modifier = Modifier.focusRequester(historyFocus)) { manageHistory = true }
@@ -193,8 +193,8 @@ fun HomeScreen(
 
                 if (uiState.isLoading || uiState.message != null) item(key = "load_feedback") {
                     Column(Modifier.padding(horizontal = 48.dp, vertical = 8.dp)) {
-                        if (uiState.isLoading) Text("Loading more shelves…", color = TextMuted, fontSize = 13.sp)
-                        uiState.message?.let { Text(it, color = TextMuted, fontSize = 14.sp) }
+                        if (uiState.isLoading) Text("Loading more shelves…", color = TextMuted, fontSize = 16.sp)
+                        uiState.message?.let { Text(it, color = TextMuted, fontSize = 16.sp) }
                         if (!uiState.isLoading) {
                             TvPlayerActionButton("Retry metadata", null, modifier = Modifier.focusRequester(recoveryFocus)) { viewModel.retryMetadata() }
                             if (uiState.message != null) TvPlayerActionButton("Metadata settings", null) { onNavigate("settings") }
@@ -336,14 +336,14 @@ private fun HomeHeroBanner(
                     Text(
                         text = "FEATURED",
                         color = NsAccent,
-                        fontSize = 11.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
                 Text(
                     text = hero.year,
                     color = TextPrimary,
-                    fontSize = 13.sp,
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.Medium
                 )
                 if (!hero.imdbRating.isNullOrBlank() && hero.imdbRating != "N/A") {
@@ -351,13 +351,13 @@ private fun HomeHeroBanner(
                     Text(
                         text = "★ ${hero.imdbRating}",
                         color = AccentGold,
-                        fontSize = 13.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
                 if (!hero.runtime.isNullOrBlank() && hero.runtime != "N/A") {
                     Text(text = "•", color = TextMuted)
-                    Text(text = hero.runtime, color = TextMuted, fontSize = 13.sp)
+                    Text(text = hero.runtime, color = TextMuted, fontSize = 16.sp)
                 }
             }
 
@@ -379,7 +379,7 @@ private fun HomeHeroBanner(
             Text(
                 text = hero.plot ?: "",
                 color = TextMuted,
-                fontSize = 13.sp,
+                fontSize = 16.sp,
                 lineHeight = 18.sp,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -563,7 +563,7 @@ private fun MoodTeaserBanner(onClick: () -> Unit) {
                 Text(
                     text = "Tell us your mood and we'll find precise genre-verified matches →",
                     color = NsTextSecondary,
-                    fontSize = 14.sp
+                    fontSize = 16.sp
                 )
             }
         }

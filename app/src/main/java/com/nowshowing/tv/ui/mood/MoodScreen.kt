@@ -108,7 +108,7 @@ fun MoodScreen(
                     Text(
                         text = uiState.statusMessage,
                         color = TextMuted,
-                        fontSize = 13.sp,
+                        fontSize = 16.sp,
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis
                     )

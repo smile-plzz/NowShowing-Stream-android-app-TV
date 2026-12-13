@@ -119,7 +119,7 @@ fun BrowseScreen(
             item { com.nowshowing.tv.ui.player.TvPlayerActionButton("Clear filters", null) { viewModel.clearFilters() } }
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 48.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(if (uiState.isLoading) "Loading collection…" else (uiState.message ?: "${uiState.items.size}/${uiState.totalLoaded} loaded titles · curated collection; unknown values last."), color = TextMuted, fontSize = 14.sp, modifier = Modifier.weight(1f))
+            Text(if (uiState.isLoading) "Loading collection…" else (uiState.message ?: "${uiState.items.size}/${uiState.totalLoaded} loaded titles · curated collection; unknown values last."), color = TextMuted, fontSize = 16.sp, modifier = Modifier.weight(1f))
             com.nowshowing.tv.ui.player.TvPlayerActionButton("Refresh collection", null, enabled = !uiState.isLoading) { viewModel.retryBrowse(kind) }
         }
         if (uiState.isLoading && uiState.items.isEmpty()) {
@@ -209,7 +209,7 @@ private fun SortPill(
         Text(
             text = label,
             color = contentColor,
-            fontSize = 12.sp,
+            fontSize = 16.sp,
             fontWeight = if (isSelected || isFocused) FontWeight.Bold else FontWeight.Medium
         )
     }
