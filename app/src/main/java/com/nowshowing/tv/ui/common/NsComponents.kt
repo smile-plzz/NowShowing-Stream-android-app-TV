@@ -192,7 +192,7 @@ fun NsPosterCard(
                 text = year,
                 style = NsTypography.Micro,
                 color = NsTextTertiary,
-                fontSize = 13.sp,
+                fontSize = 16.sp,
                 maxLines = 1
             )
         }

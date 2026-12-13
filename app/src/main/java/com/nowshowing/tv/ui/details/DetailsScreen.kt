@@ -250,7 +250,7 @@ fun DetailsScreen(
                                                 Text(
                                                     text = detail.imdbRating,
                                                     color = AccentGold,
-                                                    fontSize = 11.sp,
+                                                    fontSize = 16.sp,
                                                     fontWeight = FontWeight.Bold
                                                 )
                                             }
@@ -266,7 +266,7 @@ fun DetailsScreen(
                                     Text(
                                         text = detail.plot ?: "",
                                         color = TextMuted,
-                                        fontSize = 13.sp,
+                                        fontSize = 16.sp,
                                         lineHeight = 18.sp,
                                         maxLines = 3,
                                         overflow = TextOverflow.Ellipsis
@@ -275,15 +275,15 @@ fun DetailsScreen(
                                     if (!detail.director.isNullOrBlank() && detail.director != "N/A") {
                                         Spacer(modifier = Modifier.height(4.dp))
                                         Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Text(text = "Director: ", color = TextMuted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                                            Text(text = detail.director, color = TextSecondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                            Text(text = "Director: ", color = TextMuted, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                            Text(text = detail.director, color = TextSecondary, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         }
                                     }
                                     if (!detail.actors.isNullOrBlank() && detail.actors != "N/A") {
                                         Spacer(modifier = Modifier.height(2.dp))
                                         Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Text(text = "Starring: ", color = TextMuted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                                            Text(text = detail.actors, color = TextSecondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                            Text(text = "Starring: ", color = TextMuted, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                            Text(text = detail.actors, color = TextSecondary, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         }
                                     }
 
@@ -347,7 +347,7 @@ fun DetailsScreen(
                                 Text(
                                     text = "Select Streaming Provider",
                                     color = TextPrimary,
-                                    fontSize = 15.sp,
+                                    fontSize = 16.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
@@ -401,7 +401,7 @@ fun DetailsScreen(
                             item(key = "episodes_status") {
                                 Column(Modifier.fillMaxWidth().padding(horizontal = 48.dp, vertical = 8.dp)) {
                                     Text(if (uiState.episodesLoading) "Loading season ${uiState.selectedSeason} episodes..."
-                                        else uiState.episodeError.orEmpty(), color = TextMuted, fontSize = 14.sp)
+                                        else uiState.episodeError.orEmpty(), color = TextMuted, fontSize = 16.sp)
                                     if (!uiState.episodesLoading) {
                                         com.nowshowing.tv.ui.player.TvPlayerActionButton("Retry episodes", null) {
                                             viewModel.retryEpisodes()
@@ -478,21 +478,21 @@ fun DetailsScreen(
                                 Text(
                                     text = "Director: ${detail.director}",
                                     color = TextMuted,
-                                    fontSize = 13.sp
+                                    fontSize = 16.sp
                                 )
                             }
                             if (!detail.actors.isNullOrBlank() && detail.actors != "N/A") {
                                 Text(
                                     text = "Cast: ${detail.actors}",
                                     color = TextMuted,
-                                    fontSize = 13.sp
+                                    fontSize = 16.sp
                                 )
                             }
                             if (!detail.country.isNullOrBlank() && detail.country != "N/A") {
                                 Text(
                                     text = "Country: ${detail.country}",
                                     color = TextMuted,
-                                    fontSize = 13.sp
+                                    fontSize = 16.sp
                                 )
                             }
                         }
@@ -527,7 +527,7 @@ private fun TagBadge(text: String) {
             .background(SurfaceVariant)
             .padding(horizontal = 6.dp, vertical = 2.dp)
     ) {
-        Text(text = text, color = TextMuted, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+        Text(text = text, color = TextMuted, fontSize = 16.sp, fontWeight = FontWeight.Medium)
     }
 }
 
@@ -583,7 +583,7 @@ private fun DetailActionButton(
     ) {
         Icon(imageVector = icon, contentDescription = label, tint = contentColor, modifier = Modifier.size(18.dp))
         Spacer(modifier = Modifier.width(8.dp))
-        Text(text = label, color = contentColor, fontSize = 15.sp, fontWeight = if (isPrimary || isFocused) FontWeight.SemiBold else FontWeight.Medium)
+        Text(text = label, color = contentColor, fontSize = 16.sp, fontWeight = if (isPrimary || isFocused) FontWeight.SemiBold else FontWeight.Medium)
     }
 }
 
@@ -623,7 +623,7 @@ private fun SourceChip(
         Text(
             text = source.name,
             color = textColor,
-            fontSize = 14.sp,
+            fontSize = 16.sp,
             fontWeight = FontWeight.SemiBold
         )
         Spacer(modifier = Modifier.width(6.dp))
@@ -632,7 +632,7 @@ private fun SourceChip(
         Text(
             text = "[$tagText]",
             color = tagColor,
-            fontSize = 11.sp,
+            fontSize = 16.sp,
             fontWeight = FontWeight.Bold
         )
     }
@@ -673,7 +673,7 @@ private fun SeasonPill(
         Text(
             text = "Season $season",
             color = if (isFocused) NsTextPrimary else if (isSelected) NsAccent else NsTextSecondary,
-            fontSize = 15.sp,
+            fontSize = 16.sp,
             fontWeight = if (isSelected || isFocused) FontWeight.Bold else FontWeight.Medium
         )
     }
@@ -725,7 +725,7 @@ private fun EpisodeCard(
                 Text(
                     text = "EPISODE ${episode.episode}",
                     color = if (isFocused) NsAccent else NsTextSecondary,
-                    fontSize = 12.sp,
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.Bold
                 )
                 if (isWatched) {
@@ -742,7 +742,7 @@ private fun EpisodeCard(
                 Text(
                     text = "★ ${episode.imdbRating}",
                     color = AccentGold,
-                    fontSize = 11.sp,
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -751,7 +751,7 @@ private fun EpisodeCard(
         Text(
             text = episode.title,
             color = if (isFocused) NsTextPrimary else NsTextPrimary.copy(alpha = 0.9f),
-            fontSize = 14.sp,
+            fontSize = 16.sp,
             fontWeight = FontWeight.Medium,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis

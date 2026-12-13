@@ -156,7 +156,7 @@ fun SearchScreen(
                     Text(
                         text = voiceError.orEmpty(),
                         color = com.nowshowing.tv.ui.theme.AccentGold,
-                        fontSize = 13.sp,
+                        fontSize = 16.sp,
                         modifier = Modifier.padding(top = 4.dp, bottom = 4.dp)
                     )
                 }
@@ -194,7 +194,7 @@ fun SearchScreen(
                     Text(
                         text = "Recent Searches",
                         color = TextMuted,
-                        fontSize = 12.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold
                     )
                     Spacer(modifier = Modifier.height(6.dp))
@@ -243,7 +243,7 @@ fun SearchScreen(
                 } else {
                     Column(Modifier.fillMaxSize()) {
                         uiState.errorMessage?.let {
-                            Text(it, color = NsTextSecondary, fontSize = 14.sp, modifier = Modifier.padding(bottom = 8.dp))
+                            Text(it, color = NsTextSecondary, fontSize = 16.sp, modifier = Modifier.padding(bottom = 8.dp))
                             com.nowshowing.tv.ui.player.TvPlayerActionButton("Retry search", null, enabled = !uiState.isLoading) { viewModel.retrySearch() }
                         }
                         Text(
@@ -307,7 +307,7 @@ private fun FilterChip(
         Text(
             text = label,
             color = if (isFocused || isSelected) NsTextPrimary else NsTextSecondary,
-            fontSize = 14.sp,
+            fontSize = 16.sp,
             fontWeight = if (isSelected || isFocused) FontWeight.Bold else FontWeight.Medium
         )
     }
@@ -394,7 +394,7 @@ private fun KeyButton(
         Text(
             text = text,
             color = if (isFocused) NsAccent else NsTextPrimary,
-            fontSize = 14.sp,
+            fontSize = 16.sp,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center
         )
@@ -437,7 +437,7 @@ private fun ActionKeyButton(
         Text(
             text = text,
             color = if (isFocused) NsAccent else NsTextPrimary,
-            fontSize = 12.sp,
+            fontSize = 16.sp,
             fontWeight = FontWeight.Bold
         )
     }
@@ -523,7 +523,7 @@ private fun RecentSearchChip(
         Text(
             text = query,
             color = if (isFocused) NsTextPrimary else NsTextSecondary,
-            fontSize = 13.sp
+            fontSize = 16.sp
         )
     }
 }

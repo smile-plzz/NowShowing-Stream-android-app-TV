@@ -27,7 +27,7 @@ fun HealthPhotoDialog(report: HealthReport, onClose: () -> Unit) {
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 14.dp)) {
                 Text("App health · Page ${index + 1} of ${report.pages.size}", color = TextPrimary,
                     fontSize = if (compact) 20.sp else 24.sp, fontWeight = FontWeight.Bold)
-                Text("Report ${report.id} · ${report.version}\n${report.capturedAt}", color = AccentCyan, fontSize = 14.sp, lineHeight = 19.sp)
+                Text("Report ${report.id} · ${report.version}\n${report.capturedAt}", color = AccentCyan, fontSize = 16.sp, lineHeight = 19.sp)
                 Text(report.pages[index].title, color = TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                 Text(report.pages[index].body, color = TextPrimary, fontSize = if (compact) 17.sp else 21.sp,
                     lineHeight = if (compact) 23.sp else 29.sp, modifier = Modifier.fillMaxWidth().weight(1f).testTag("health-photo-body"))
