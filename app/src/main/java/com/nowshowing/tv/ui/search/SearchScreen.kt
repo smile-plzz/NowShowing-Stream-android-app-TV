@@ -262,7 +262,7 @@ fun SearchScreen(
                         ) {
                             items(uiState.results, key = { it.imdbID }) { movie ->
                                 NsPosterCard(
-                                    focusKey = "search:${movie.imdbID}",
+                                    focusKey = FocusKey.of("search", movie.imdbID),
                                     title = movie.title,
                                     posterUrl = if (movie.poster != "N/A") movie.poster else "",
                                     year = movie.year,

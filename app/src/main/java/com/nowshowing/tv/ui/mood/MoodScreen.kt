@@ -175,7 +175,7 @@ fun MoodScreen(
                 ) {
                     items(uiState.recommendations, key = { it.imdbID }) { movie ->
                         NsPosterCard(
-                            focusKey = "mood:${movie.imdbID}",
+                            focusKey = FocusKey.of("mood", movie.imdbID),
                             title = movie.title,
                             posterUrl = movie.poster,
                             year = movie.year,

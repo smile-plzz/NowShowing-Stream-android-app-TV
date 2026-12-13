@@ -21,12 +21,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nowshowing.tv.data.model.OmdbTitleDetail
 import com.nowshowing.tv.ui.theme.TextPrimary
 
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 fun TvContentRow(
     title: String,
@@ -73,14 +75,14 @@ fun TvContentRow(
             state = listState,
             contentPadding = PaddingValues(horizontal = 48.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().focusRestorer()
         ) {
             if (items.isEmpty() && isLoading) {
                 items(6) { ShimmerBox(Modifier.width(150.dp).height(270.dp)) }
             }
             items(items, key = { it.imdbID }) { movie ->
                 TvFocusableCard(
-                    focusKey = "$title:${movie.imdbID}",
+                    focusKey = FocusKey.of(title, movie.imdbID),
                     title = movie.title,
                     posterUrl = if (movie.poster != "N/A") movie.poster ?: "" else "",
                     year = movie.year,
