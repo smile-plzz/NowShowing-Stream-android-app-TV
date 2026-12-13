@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -58,7 +59,9 @@ fun NsPosterCard(
     title: String,
     posterUrl: String,
     year: String = "",
+    rating: String = "",
     badge: String? = null,
+    progressFraction: Float? = null,
     width: Dp = 150.dp,
     height: Dp = 225.dp,
     focusKey: String = "$title:$posterUrl",
@@ -163,6 +166,15 @@ fun NsPosterCard(
                 )
             }
 
+            if (progressFraction != null && progressFraction > 0f) {
+                androidx.compose.material3.LinearProgressIndicator(
+                    progress = { progressFraction },
+                    modifier = Modifier.fillMaxWidth().height(4.dp).align(Alignment.BottomCenter),
+                    color = NsAccent,
+                    trackColor = NsSurface2
+                )
+            }
+
             if (!badge.isNullOrBlank()) {
                 Box(
                     modifier = Modifier
@@ -192,16 +204,39 @@ fun NsPosterCard(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
-        if (year.isNotBlank()) {
-            Text(
-                text = year,
-                style = NsTypography.Micro,
-                color = NsTextTertiary,
-                fontSize = 16.sp,
-                maxLines = 1
-            )
+        if (year.isNotBlank() || rating.isNotBlank()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (year.isNotBlank()) {
+                    Text(text = year, style = NsTypography.Micro, color = NsTextTertiary, fontSize = 16.sp, maxLines = 1)
+                }
+                if (year.isNotBlank() && rating.isNotBlank()) {
+                    Text(text = " \u2022 ", style = NsTypography.Micro, color = NsTextTertiary, fontSize = 16.sp)
+                }
+                if (rating.isNotBlank()) {
+                    Icon(
+                        imageVector = Icons.Default.Star,
+                        contentDescription = "Rating",
+                        tint = NsRatingStar,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Spacer(modifier = Modifier.width(2.dp))
+                    Text(text = rating, style = NsTypography.Micro, color = NsRatingStar, fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold, maxLines = 1)
+                }
+            }
         }
     }
+}
+
+/** Quiet placeholders avoid an animation clock for every poster on low-powered TVs. */
+@Composable
+fun ShimmerBox(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(12.dp))
+            .background(NsSurface2)
+            .border(1.dp, NsSeparator, RoundedCornerShape(12.dp))
+    )
 }
 
 /**

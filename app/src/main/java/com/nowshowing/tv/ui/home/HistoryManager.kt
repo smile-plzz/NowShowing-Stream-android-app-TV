@@ -1,5 +1,6 @@
 package com.nowshowing.tv.ui.home
 
+import com.nowshowing.tv.ui.common.NsPosterCard
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -18,7 +19,6 @@ import androidx.compose.ui.window.Dialog
 import com.nowshowing.tv.data.db.ContinueItem
 import com.nowshowing.tv.data.db.RecentItem
 import com.nowshowing.tv.ui.common.FocusKey
-import com.nowshowing.tv.ui.common.TvFocusableCard
 import com.nowshowing.tv.ui.player.TvPlayerActionButton
 import com.nowshowing.tv.ui.theme.*
 
@@ -33,7 +33,7 @@ internal fun RecentlyOpenedRow(items: List<RecentItem>, onOpen: (RecentItem) -> 
         LazyRow(state = rowState, contentPadding = PaddingValues(horizontal = 48.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             items(items, key = { it.imdbID }) { item ->
-                TvFocusableCard(title = item.title, posterUrl = item.poster, year = item.year,
+                NsPosterCard(title = item.title, posterUrl = item.poster, year = item.year,
                     badge = item.badge, focusKey = FocusKey.of("recent", item.imdbID),
                     onClick = { onOpen(item) })
             }

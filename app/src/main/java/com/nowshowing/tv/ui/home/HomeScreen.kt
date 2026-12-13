@@ -1,5 +1,6 @@
 package com.nowshowing.tv.ui.home
 
+import com.nowshowing.tv.ui.common.NsPosterCard
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -72,7 +73,6 @@ import com.nowshowing.tv.data.db.ContinueItem
 import com.nowshowing.tv.data.model.OmdbTitleDetail
 import com.nowshowing.tv.ui.common.TvContentRow
 import com.nowshowing.tv.ui.common.FocusKey
-import com.nowshowing.tv.ui.common.TvFocusableCard
 import com.nowshowing.tv.ui.common.TvTopBar
 import com.nowshowing.tv.ui.theme.*
 
@@ -500,7 +500,7 @@ private fun ContinueWatchingRow(
         ) {
             items(items, key = { it.imdbID }) { item ->
                 val epBadge = if (item.type == "series") "S${item.season}:E${item.episode}" else "Resume"
-                TvFocusableCard(
+                NsPosterCard(
                     focusKey = FocusKey.of("continue", item.imdbID),
                     title = item.title,
                     posterUrl = item.poster,

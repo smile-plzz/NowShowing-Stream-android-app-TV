@@ -1,5 +1,6 @@
 package com.nowshowing.tv.ui.browse
 
+import com.nowshowing.tv.ui.common.NsPosterCard
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -38,7 +39,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.nowshowing.tv.ui.common.TvFocusableCard
 import com.nowshowing.tv.ui.common.TvTopBar
 import com.nowshowing.tv.ui.theme.AccentCyan
 import com.nowshowing.tv.ui.theme.BgDark
@@ -150,7 +150,7 @@ fun BrowseScreen(
                 modifier = Modifier.fillMaxSize()
             ) {
                 items(uiState.items, key = { it.imdbID }) { movie ->
-                    TvFocusableCard(
+                    NsPosterCard(
                         title = movie.title,
                         posterUrl = if (movie.poster != "N/A") movie.poster ?: "" else "",
                         year = movie.year,
