@@ -314,8 +314,8 @@ internal fun YearPicker(selected: Int?, onDismiss: () -> Unit, onApply: (Int?) -
                 .border(1.dp, NsSeparator, RoundedCornerShape(NsShape.dialogRadius))
                 .padding(24.dp)
         ) {
-            Text("Release year", style = NsTypography.Title, color = NsTextPrimary)
-            Text("OK selects · Back cancels", style = NsTypography.Caption, color = NsTextSecondary)
+            Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.mood_release_year), style = NsTypography.Title, color = NsTextPrimary)
+            Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.mood_ok_selects_back_cancels), style = NsTypography.Caption, color = NsTextSecondary)
             Spacer(modifier = Modifier.height(12.dp))
             androidx.compose.foundation.lazy.LazyColumn(state = list, modifier = Modifier.height(260.dp)) {
                 items(years.size) { row ->

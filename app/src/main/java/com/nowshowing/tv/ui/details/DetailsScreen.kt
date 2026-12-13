@@ -115,7 +115,7 @@ fun DetailsScreen(
                     contentPadding = PaddingValues(bottom = 48.dp)
                 ) {
                     if (com.nowshowing.tv.data.repository.MetadataHealth.usedStaleCache) {
-                        item(key = "stale_notice") { Text("Some metadata this session uses expired cached results. Check Settings → Diagnostics for service status.",
+                        item(key = "stale_notice") { Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.details_some_metadata_this_session_uses),
                             color = TextMuted, fontSize = 16.sp, modifier = Modifier.padding(horizontal = 48.dp, vertical = 8.dp)) }
                     }
                     // Hero Backdrop & Main Metadata Row

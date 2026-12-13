@@ -107,10 +107,10 @@ fun SearchScreen(
     }
     if (yearDialog) androidx.compose.material3.AlertDialog(
         onDismissRequest = { yearDialog = false },
-        title = { Text("Release year") },
+        title = { Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.mood_release_year)) },
         text = { Column {
-            Text("OMDb title search; optional year 1888–2100.")
-            androidx.compose.material3.OutlinedTextField(yearText, { yearText = it.filter(Char::isDigit).take(4) }, label = { Text("Year") })
+            Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.search_omdb_title_search_optional_year))
+            androidx.compose.material3.OutlinedTextField(yearText, { yearText = it.filter(Char::isDigit).take(4) }, label = { Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.search_year)) })
         } },
         confirmButton = { NsActionButton("Apply year", null,
             enabled = yearText.toIntOrNull()?.let { it in 1888..2100 } == true) { viewModel.setYearFilter(yearText.toInt()); yearDialog = false } },
@@ -144,8 +144,8 @@ fun SearchScreen(
                 ) {
                     androidx.compose.material3.OutlinedTextField(
                         value = uiState.query, onValueChange = viewModel::setQuery,
-                        label = { Text("Movie or series title") },
-                        placeholder = { Text("Type or speak title") },
+                        label = { Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.search_movie_or_series_title)) },
+                        placeholder = { Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.search_type_or_speak_title)) },
                         singleLine = true, modifier = Modifier.weight(1f),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         keyboardActions = KeyboardActions(onSearch = { viewModel.executeSearch(reset = true) })

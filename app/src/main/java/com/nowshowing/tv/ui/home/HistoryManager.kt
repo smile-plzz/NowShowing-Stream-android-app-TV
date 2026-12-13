@@ -26,9 +26,9 @@ import com.nowshowing.tv.ui.theme.*
 internal fun RecentlyOpenedRow(items: List<RecentItem>, onOpen: (RecentItem) -> Unit) {
     val rowState = rememberLazyListState()
     Column(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
-        Text("Recently opened", color = TextPrimary, fontSize = 20.sp,
+        Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.history_recently_opened), color = TextPrimary, fontSize = 20.sp,
             modifier = Modifier.padding(horizontal = 48.dp))
-        Text("Return to your last episode and source", color = TextMuted, fontSize = 16.sp,
+        Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.history_return_to_your_last_episode), color = TextMuted, fontSize = 16.sp,
             modifier = Modifier.padding(horizontal = 48.dp, vertical = 6.dp))
         LazyRow(state = rowState, contentPadding = PaddingValues(horizontal = 48.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -56,13 +56,13 @@ internal fun HistoryManager(
         Column(Modifier.width(620.dp).heightIn(max = 520.dp)
             .background(SurfaceDark, RoundedCornerShape(20.dp)).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Your viewing history", color = TextPrimary, fontSize = 22.sp)
-            Text("Opened titles are saved on this TV. “Watched” is a manual label; web-player timestamps stay with the provider.",
+            Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.history_your_viewing_history), color = TextPrimary, fontSize = 22.sp)
+            Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.history_opened_titles_are_saved_on),
                 color = TextMuted, fontSize = 16.sp)
             NsActionButton("Done", null, modifier = Modifier.focusRequester(closeFocus), onClick = onClose)
             LazyColumn(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 if (recent.isEmpty() && native.isEmpty()) {
-                    item { Text("Nothing here yet. Open a movie or episode to get started.", color = TextMuted) }
+                    item { Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.history_nothing_here_yet_open_a), color = TextMuted) }
                 }
                 items(recent, key = { "recent:${it.imdbID}" }) { item ->
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
