@@ -271,12 +271,20 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                             var hiddenShelves by remember { mutableStateOf(shelfPrefs.hidden()) }
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.settings_home_shelves), color = NsTextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                                com.nowshowing.tv.ui.home.HomeShelves.options().forEach { opt ->
-                                    SettingToggleItem(
-                                        opt.label,
-                                        "Show this shelf on Home.",
-                                        opt.id !in hiddenShelves
-                                    ) { hiddenShelves = shelfPrefs.toggle(opt.id) }
+                                var order by remember { mutableStateOf(shelfPrefs.order()) }
+                                val labels = com.nowshowing.tv.ui.home.HomeShelves.options().associate { it.id to it.label }
+                                order.forEach { id ->
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        Box(Modifier.weight(1f)) {
+                                            SettingToggleItem(
+                                                labels[id].orEmpty(),
+                                                "Show this shelf on Home.",
+                                                id !in hiddenShelves
+                                            ) { hiddenShelves = shelfPrefs.toggle(id) }
+                                        }
+                                        NsActionButton("Up", null, enabled = id != order.first()) { order = shelfPrefs.move(id, -1) }
+                                        NsActionButton("Down", null, enabled = id != order.last()) { order = shelfPrefs.move(id, 1) }
+                                    }
                                 }
                             }
                         }

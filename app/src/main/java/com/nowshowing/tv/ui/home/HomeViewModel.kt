@@ -26,7 +26,8 @@ data class HomeUiState(
     val popularMovies: List<OmdbTitleDetail> = emptyList(),
     val popularTv: List<OmdbTitleDetail> = emptyList(),
     val message: String? = null,
-    val hiddenShelves: Set<String> = emptySet()
+    val hiddenShelves: Set<String> = emptySet(),
+    val shelfOrder: List<String> = emptyList()
 )
 
 /** Starts every shelf load at once and returns when all finish; total time is about the slowest shelf, not the sum. */
@@ -70,7 +71,8 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             (HomeShelves.POP_MOVIES !in hidden && s.popularMovies.isEmpty()) ||
             (HomeShelves.POP_TV !in hidden && s.popularTv.isEmpty()) ||
             s.genreRows.any { it.seed.id !in hidden && it.items.isEmpty() })
-        if (hidden != s.hiddenShelves) _uiState.update { it.copy(hiddenShelves = hidden) }
+        val order = shelfPrefs.order()
+        if (hidden != s.hiddenShelves || order != s.shelfOrder) _uiState.update { it.copy(hiddenShelves = hidden, shelfOrder = order) }
         if (needsLoad) loadHomeData()
     }
 
@@ -95,7 +97,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             // Each shelf publishes independently. Network concurrency is bounded in the repository.
             // Order = start priority; the repository limiter bounds real network concurrency.
             val hidden = shelfPrefs.hidden()
-            _uiState.update { it.copy(hiddenShelves = hidden) }
+            _uiState.update { it.copy(hiddenShelves = hidden, shelfOrder = shelfPrefs.order()) }
             runShelvesConcurrently(
                 {
                     if (HomeShelves.TRENDING in hidden) return@runShelvesConcurrently

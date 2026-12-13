@@ -206,48 +206,27 @@ fun HomeScreen(
                     MoodTeaserBanner(onClick = { onNavigate("mood") })
                 }
 
-                // Trending Now
-                if (HomeShelves.TRENDING !in uiState.hiddenShelves) item(key = "trending") {
-                    TvContentRow(
-                        title = "Featured picks",
-                        isLoading = uiState.isLoading,
-                        items = uiState.trending,
-                        onItemClick = { m ->
-                            onTitleClick(m.imdbID, if (m.type == "series") "series" else "movie")
-                        }
-                    )
-                }
-
-                // Genre Rows
-                items(uiState.genreRows.filter { it.seed.id !in uiState.hiddenShelves }, key = { it.seed.id }) { row ->
-                    TvContentRow(
-                        title = row.seed.label,
-                        isLoading = uiState.isLoading,
-                        items = row.items,
-                        onItemClick = { m ->
-                            onTitleClick(m.imdbID, if (m.type == "series") "series" else "movie")
-                        }
-                    )
-                }
-
-                // Popular Movies
-                if (HomeShelves.POP_MOVIES !in uiState.hiddenShelves) item(key = "pop_movies") {
-                    TvContentRow(
-                        title = "Curated Movies",
-                        isLoading = uiState.isLoading,
-                        items = uiState.popularMovies,
-                        onItemClick = { m -> onTitleClick(m.imdbID, "movie") }
-                    )
-                }
-
-                // Popular TV Shows
-                if (HomeShelves.POP_TV !in uiState.hiddenShelves) item(key = "pop_tv") {
-                    TvContentRow(
-                        title = "Curated TV Shows",
-                        isLoading = uiState.isLoading,
-                        items = uiState.popularTv,
-                        onItemClick = { m -> onTitleClick(m.imdbID, "series") }
-                    )
+                // Shelves in the user's saved order, minus hidden ones.
+                items(HomeShelves.visibleOrder(uiState.shelfOrder, uiState.hiddenShelves), key = { it }) { id ->
+                    val genre = uiState.genreRows.firstOrNull { it.seed.id == id }
+                    when {
+                        id == HomeShelves.TRENDING -> TvContentRow(
+                            title = "Featured picks", isLoading = uiState.isLoading, items = uiState.trending,
+                            onItemClick = { m -> onTitleClick(m.imdbID, if (m.type == "series") "series" else "movie") }
+                        )
+                        genre != null -> TvContentRow(
+                            title = genre.seed.label, isLoading = uiState.isLoading, items = genre.items,
+                            onItemClick = { m -> onTitleClick(m.imdbID, if (m.type == "series") "series" else "movie") }
+                        )
+                        id == HomeShelves.POP_MOVIES -> TvContentRow(
+                            title = "Curated Movies", isLoading = uiState.isLoading, items = uiState.popularMovies,
+                            onItemClick = { m -> onTitleClick(m.imdbID, "movie") }
+                        )
+                        id == HomeShelves.POP_TV -> TvContentRow(
+                            title = "Curated TV Shows", isLoading = uiState.isLoading, items = uiState.popularTv,
+                            onItemClick = { m -> onTitleClick(m.imdbID, "series") }
+                        )
+                    }
                 }
             }
         }
