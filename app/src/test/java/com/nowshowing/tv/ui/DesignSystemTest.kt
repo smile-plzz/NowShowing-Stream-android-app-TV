@@ -1,6 +1,7 @@
 package com.nowshowing.tv.ui
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.sp
 import com.nowshowing.tv.ui.theme.*
@@ -42,6 +43,31 @@ class DesignSystemTest {
         // Target: Secondary text at least 4.5:1 on Surface1
         val secondaryContrast = contrastRatio(NsTextSecondary, NsSurface1)
         assertTrue("Secondary text contrast on Surface1 must be >= 4.5:1, was $secondaryContrast", secondaryContrast >= 4.5f)
+    }
+
+    /** Composite a translucent foreground over an opaque background, then take the WCAG ratio. */
+    private fun blendedContrast(fg: Color, bg: Color): Float = contrastRatio(fg.compositeOver(bg), bg)
+
+    @Test
+    fun colorTokens_allTextTokensMeetAaOnEverySurface() {
+        val surfaces = listOf(NsBackground, NsSurface1, NsSurface2)
+        val texts = mapOf(
+            "primary" to NsTextPrimary,
+            "secondary" to NsTextSecondary,
+            "tertiary" to NsTextTertiary
+        )
+        for ((name, fg) in texts) {
+            for (bg in surfaces) {
+                val ratio = blendedContrast(fg, bg)
+                assertTrue("$name text on $bg must be >= 4.5:1, was $ratio", ratio >= 4.5f)
+            }
+        }
+    }
+
+    @Test
+    fun ratingStar_isGoldNotAccent() {
+        assertEquals(Color(0xFFFFD60A), NsRatingStar)
+        assertNotEquals(NsAccent, NsRatingStar)
     }
 
     @Test

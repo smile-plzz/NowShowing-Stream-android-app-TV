@@ -15,7 +15,7 @@ val NsSurface2 = Color(0xFF1F1F22)   // Elevated surface 2 / controls
 // Typography / Text Tokens
 val NsTextPrimary = Color(0xFFF5F5F7)               // High-contrast readable off-white
 val NsTextSecondary = Color(0xA3F5F5F7)             // rgba(245,245,247,0.64)
-val NsTextTertiary = Color(0x80F5F5F7)              // rgba(245,245,247,0.50); >=4.5:1 on Background/Surface1/Surface2
+val NsTextTertiary = Color(0x8AF5F5F7)              // rgba(245,245,247,0.54), about 5.5:1 on Surface1
 val NsSeparator = Color(0x14FFFFFF)                 // rgba(255,255,255,0.08)
 
 // Accents (Exactly one accent + system red for errors/destructive)
