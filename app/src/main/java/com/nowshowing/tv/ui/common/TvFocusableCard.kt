@@ -228,13 +228,13 @@ fun TvFocusableCard(
                     Icon(
                         imageVector = Icons.Default.Star,
                         contentDescription = "Rating",
-                        tint = AccentGold,
+                        tint = NsRatingStar,
                         modifier = Modifier.size(11.dp)
                     )
                     Spacer(modifier = Modifier.width(2.dp))
                     Text(
                         text = rating,
-                        color = AccentGold,
+                        color = NsRatingStar,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold
                     )

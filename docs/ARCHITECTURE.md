@@ -20,7 +20,7 @@ Compose lazy lists/grids retain saveable scroll state within their Navigation en
 - Home preserves existing shelf content if a refresh fails. Related titles use genre overlap among at most 100 fresh cached IMDb detail candidates; no network recommendations.
 
 ## Local storage
-`NowShowingDatabase` is **SQLiteOpenHelper**, database `nowshowing_tv.db`, schema version 2. It is not Room.
+`NowShowingDatabase` is **SQLiteOpenHelper**, database `nowshowing_tv.db`, schema version 3. It is not Room.
 
 | Table | Meaning and retention |
 |---|---|
@@ -28,6 +28,8 @@ Compose lazy lists/grids retain saveable scroll state within their Navigation en
 | recently_opened | Last 30 titles opened in a provider, episode/source, manual title-level watched label |
 | continue_watching | Measured native playback progress, separate from page history |
 | search_history | Last eight retained queries |
+| metadata_cache | Bounded OMDb detail cache (stale fallback up to 30 days) |
+| watched_episodes | Per-episode watched marks (added in schema v3) |
 | metadata_cache | Rebuildable JSON metadata payloads |
 
 Watchlist/history/progress/cache access occurs on IO through the repository. Cache clearing removes metadata and Coil image caches only; it preserves saved data and preferences. Screens can retain already-loaded models until reopened. No schema migration is required for these retention fixes.

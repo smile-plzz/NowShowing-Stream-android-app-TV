@@ -93,3 +93,9 @@ Classification tags: **[CRIT]** critical fix, **[STRUCT]** structural refactor, 
 | D4 | Approve DB v4 and Watch Next (N-7, N-8)? | Approve N-7 later; N-8 optional |
 | D5 | Canonical repo name (`...Android-TV` vs `...android-app-TV`) | Match what the in-app updater and catalog URLs use today |
 | D6 | Is the shared public OMDb key acceptable long term? | Add Test key and onboarding prompt for personal keys |
+
+## Execution log
+### 2026-12-12 (Phase 0/1 subset; **no Android SDK in the work environment, nothing below was built or run**)
+Done by static change only: 1.2 (tertiary text raised 40% -> 54%, about 3.6:1 -> 5.5:1; card rating star uses `NsRatingStar`; `DesignSystemTest` now alpha-blends and checks all text tokens on all surfaces), 1.5 (removed `tv-foundation`, `tv-material`, `logging-interceptor`; `network_security_config` denies cleartext, no `http://` provider URL exists in source; backup rules already exclude `metadata.xml`, audit R4 verified), 0.4 (`.github/CODEOWNERS`), 6.2 partial (`ARCHITECTURE.md` schema v3, `KNOWN_LIMITATIONS.md` backup note).
+Verified by reading: R3, R4, A6 (appcompat is required by `Theme.AppCompat`; kept).
+Not done: everything else, notably 0.1/0.2 baselines, 1.1, 1.3, 1.4, 1.6, 1.7, Phases 2-6, owner decisions D1-D6. First action for the next session with an SDK: `./gradlew testDebugUnitTest assembleDebug assembleRelease`.
