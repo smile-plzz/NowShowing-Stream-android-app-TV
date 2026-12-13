@@ -266,6 +266,20 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                                 viewModel::toggleAutoplay
                             )
                         }
+                        item(key = "home_shelves") {
+                            val shelfPrefs = remember { com.nowshowing.tv.ui.home.HomeShelfPrefs(context) }
+                            var hiddenShelves by remember { mutableStateOf(shelfPrefs.hidden()) }
+                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.settings_home_shelves), color = NsTextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                                com.nowshowing.tv.ui.home.HomeShelves.options().forEach { opt ->
+                                    SettingToggleItem(
+                                        opt.label,
+                                        "Show this shelf on Home.",
+                                        opt.id !in hiddenShelves
+                                    ) { hiddenShelves = shelfPrefs.toggle(opt.id) }
+                                }
+                            }
+                        }
                         item(key = "pointer_speed") {
                             Row(
                                 modifier = Modifier

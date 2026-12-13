@@ -207,7 +207,7 @@ fun HomeScreen(
                 }
 
                 // Trending Now
-                item(key = "trending") {
+                if (HomeShelves.TRENDING !in uiState.hiddenShelves) item(key = "trending") {
                     TvContentRow(
                         title = "Featured picks",
                         isLoading = uiState.isLoading,
@@ -219,7 +219,7 @@ fun HomeScreen(
                 }
 
                 // Genre Rows
-                items(uiState.genreRows, key = { it.seed.id }) { row ->
+                items(uiState.genreRows.filter { it.seed.id !in uiState.hiddenShelves }, key = { it.seed.id }) { row ->
                     TvContentRow(
                         title = row.seed.label,
                         isLoading = uiState.isLoading,
@@ -231,7 +231,7 @@ fun HomeScreen(
                 }
 
                 // Popular Movies
-                item(key = "pop_movies") {
+                if (HomeShelves.POP_MOVIES !in uiState.hiddenShelves) item(key = "pop_movies") {
                     TvContentRow(
                         title = "Curated Movies",
                         isLoading = uiState.isLoading,
@@ -241,7 +241,7 @@ fun HomeScreen(
                 }
 
                 // Popular TV Shows
-                item(key = "pop_tv") {
+                if (HomeShelves.POP_TV !in uiState.hiddenShelves) item(key = "pop_tv") {
                     TvContentRow(
                         title = "Curated TV Shows",
                         isLoading = uiState.isLoading,
