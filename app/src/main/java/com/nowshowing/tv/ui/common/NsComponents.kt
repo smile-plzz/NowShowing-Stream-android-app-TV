@@ -62,7 +62,8 @@ fun NsPosterCard(
     height: Dp = 225.dp,
     focusKey: String = "$title:$posterUrl",
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onContextAction: (() -> Unit)? = null
 ) {
     val (returnRequester, rememberSelection) = rememberReturnFocusRequester(focusKey)
     val interactionSource = remember { MutableInteractionSource() }
@@ -100,6 +101,9 @@ fun NsPosterCard(
                 )
                 .semantics { contentDescription = listOf(title, year, badge.orEmpty()).filter { it.isNotBlank() }.joinToString(", ") }
                 .focusRequester(returnRequester)
+                .then(if (onContextAction == null) Modifier else Modifier.tvKeys {
+                    if (it == TvKey.Menu || it == TvKey.LongSelect) { onContextAction(); true } else false
+                })
                 .clickable(
                     interactionSource = interactionSource,
                     indication = null,

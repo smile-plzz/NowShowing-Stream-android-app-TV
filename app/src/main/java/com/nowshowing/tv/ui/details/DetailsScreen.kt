@@ -293,7 +293,7 @@ fun DetailsScreen(
                                     Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                                         // Play / Resume Button
                                         DetailActionButton(
-                                            label = if (uiState.type == "series") "Play S${uiState.selectedSeason}:E${uiState.selectedEpisode}" else "Play",
+                                            label = playLabel(uiState.type, uiState.selectedSeason, uiState.selectedEpisode),
                                             icon = Icons.Default.PlayArrow,
                                             isPrimary = true,
                                             onClick = {

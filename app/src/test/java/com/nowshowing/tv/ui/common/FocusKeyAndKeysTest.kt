@@ -53,4 +53,20 @@ class FocusKeyAndKeysTest {
         compose.onNodeWithTag("box").performKeyInput { pressKey(Key.DirectionCenter) }
         assertEquals(emptyList<TvKey>(), seen)
     }
+
+    @Test fun quickSelectPressFiresNoContextIntent() {
+        val seen = mutableListOf<TvKey>()
+        var clicks = 0
+        compose.setContent {
+            Box(Modifier.size(40.dp).testTag("box")
+                .tvKeys { seen += it; true }
+                .focusable())
+        }
+        compose.onNodeWithTag("box").requestFocus()
+        compose.onNodeWithTag("box").performKeyInput {
+            keyDown(Key.DirectionCenter)
+            keyUp(Key.DirectionCenter)
+        }
+        assertEquals(emptyList<TvKey>(), seen)
+    }
 }
