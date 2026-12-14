@@ -108,10 +108,10 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
     if (showExportDialog) {
         AlertDialog(
             onDismissRequest = { showExportDialog = false },
-            title = { Text("Library Backup (JSON)", color = NsTextPrimary, fontWeight = FontWeight.Bold) },
+            title = { Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.settings_library_backup_json), color = NsTextPrimary, fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Your library data has been copied to your clipboard.", color = NsTextSecondary, fontSize = 16.sp)
+                    Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.settings_your_library_data_has_been), color = NsTextSecondary, fontSize = 16.sp)
                     Text("Characters: ${exportedBackupJson.length}", color = NsTextTertiary, fontSize = 16.sp)
                 }
             },
@@ -124,15 +124,15 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
     if (showImportDialog) {
         AlertDialog(
             onDismissRequest = { showImportDialog = false },
-            title = { Text("Restore Library from JSON", color = NsTextPrimary, fontWeight = FontWeight.Bold) },
+            title = { Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.settings_restore_library_from_json), color = NsTextPrimary, fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Paste or enter a valid NowShowing TV backup JSON below:", color = NsTextSecondary, fontSize = 16.sp)
+                    Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.settings_paste_or_enter_a_valid), color = NsTextSecondary, fontSize = 16.sp)
                     OutlinedTextField(
                         value = importJsonText,
                         onValueChange = { importJsonText = it },
                         modifier = Modifier.fillMaxWidth().height(140.dp),
-                        label = { Text("Backup JSON") },
+                        label = { Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.settings_backup_json)) },
                         placeholder = { Text("{\"version\":1,\"watchlist\":[...],\"watchedEpisodes\":[...]}") }
                     )
                 }
@@ -156,7 +156,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
     if (showResetDialog) {
         AlertDialog(
             onDismissRequest = { showResetDialog = false },
-            title = { Text("Reset Application Data", color = NsDestructive, fontWeight = FontWeight.Bold) },
+            title = { Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.settings_reset_application_data), color = NsDestructive, fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
@@ -236,7 +236,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
         TvTopBar("settings", onNavigate)
         Row(Modifier.fillMaxWidth().padding(horizontal = 40.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("Settings", color = NsTextPrimary, style = NsTypography.Title, fontWeight = FontWeight.Bold)
+            Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.settings_settings), color = NsTextPrimary, style = NsTypography.Title, fontWeight = FontWeight.Bold)
             Text("${BuildConfig.VERSION_NAME} · ${BuildConfig.VERSION_CODE}", color = NsTextSecondary, style = NsTypography.Caption)
         }
         LazyRow(contentPadding = PaddingValues(horizontal = 40.dp, vertical = 4.dp),
@@ -278,7 +278,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text("Remote Pointer Speed", color = NsTextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                    Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.settings_remote_pointer_speed), color = NsTextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                                     Text(
                                         "Controls D-pad cursor velocity across web player controls: Precision (0.5x), Slow (0.75x), Normal (1.0x), Fast (1.35x).",
                                         color = NsTextSecondary,
@@ -318,7 +318,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text("Export Library to JSON (Backup)", color = NsTextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                    Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.settings_export_library_to_json_backup), color = NsTextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                                     Text(
                                         "Export your Watchlist and watched episodes history to standard JSON. The backup is automatically copied to your clipboard.",
                                         color = NsTextSecondary,
@@ -356,7 +356,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text("Import Library from JSON (Restore)", color = NsTextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                    Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.settings_import_library_from_json_restore), color = NsTextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                                     Text(
                                         "Restore a previously exported JSON backup. Restored titles and episode progress are merged into your current collection.",
                                         color = NsTextSecondary,
@@ -385,7 +385,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text("Clear Metadata & Artwork Caches", color = NsTextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                    Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.settings_clear_metadata_artwork_caches), color = NsTextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                                     Text(
                                         "Clear downloaded OMDb title metadata and poster artwork to free storage. Watchlist, history, and watched episode records are preserved.",
                                         color = NsTextSecondary,
@@ -414,7 +414,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text("Reset Application Data", color = NsDestructive, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                    Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.settings_reset_application_data), color = NsDestructive, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                                     Text(
                                         "Wipe recently opened history, watched episode records, and cache. You will be prompted to choose whether to keep your Watchlist.",
                                         color = NsTextSecondary,
@@ -478,7 +478,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                             )
                         }
                         item(key = "metadata_keys") {
-                            Text("Personal OMDb API Keys", color = NsTextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                            Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.settings_personal_omdb_api_keys), color = NsTextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                             Text(
                                 "Enter authorized keys separated by commas or spaces. Stored securely on this TV. Multiple keys rotate in order when daily limits are reached.",
                                 color = NsTextSecondary,
@@ -490,7 +490,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                                 value = metadataKey,
                                 onValueChange = { metadataKey = it },
                                 singleLine = true,
-                                label = { Text("Enter OMDb keys") },
+                                label = { Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.settings_enter_omdb_keys)) },
                                 visualTransformation = PasswordVisualTransformation(),
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -538,7 +538,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                             NsActionButton("Reset Blocking Counts", null) { viewModel.resetStatistics() }
                         }
                         if (state.exemptSources.isNotEmpty()) {
-                            item(key = "exceptions_header") { Text("Source Protection Exceptions", color = NsTextPrimary, fontSize = 20.sp) }
+                            item(key = "exceptions_header") { Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.settings_source_protection_exceptions), color = NsTextPrimary, fontSize = 20.sp) }
                             items(state.exemptSources.sorted(), key = { "exception:$it" }) { source ->
                                 NsActionButton("Restore protection · $source", null) { viewModel.removeSourceExemption(source) }
                             }

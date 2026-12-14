@@ -137,7 +137,7 @@ fun HomeScreen(
                     Row(Modifier.fillMaxWidth().padding(horizontal = 48.dp, vertical = 12.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically) {
-                        Text("Find your next watch", color = TextMuted, fontSize = 16.sp)
+                        Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.home_find_your_next_watch), color = TextMuted, fontSize = 16.sp)
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             NsActionButton(if (uiState.isLoading) "Loading…" else "Refresh", null, enabled = !uiState.isLoading) { viewModel.retryMetadata() }
                             NsActionButton("Manage history", null, modifier = Modifier.focusRequester(historyFocus)) { manageHistory = true }
@@ -193,7 +193,7 @@ fun HomeScreen(
 
                 if (uiState.isLoading || uiState.message != null) item(key = "load_feedback") {
                     Column(Modifier.padding(horizontal = 48.dp, vertical = 8.dp)) {
-                        if (uiState.isLoading) Text("Loading more shelves…", color = TextMuted, fontSize = 16.sp)
+                        if (uiState.isLoading) Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.home_loading_more_shelves), color = TextMuted, fontSize = 16.sp)
                         uiState.message?.let { Text(it, color = TextMuted, fontSize = 16.sp) }
                         if (!uiState.isLoading) {
                             NsActionButton("Retry metadata", null, modifier = Modifier.focusRequester(recoveryFocus)) { viewModel.retryMetadata() }

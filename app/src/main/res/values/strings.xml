@@ -14,4 +14,44 @@
     <string name="watchlist_remove">✓ In Watchlist</string>
     <string name="source_switch">Switch Source</string>
     <string name="source_open_tab">Open in External Player</string>
+
+    <!-- UI copy extracted from Text("...") literals -->
+    <string name="details_some_metadata_this_session_uses">Some metadata this session uses expired cached results. Check Settings → Diagnostics for service status.</string>
+    <string name="history_recently_opened">Recently opened</string>
+    <string name="history_return_to_your_last_episode">Return to your last episode and source</string>
+    <string name="history_your_viewing_history">Your viewing history</string>
+    <string name="history_opened_titles_are_saved_on">Opened titles are saved on this TV. “Watched” is a manual label; web-player timestamps stay with the provider.</string>
+    <string name="history_nothing_here_yet_open_a">Nothing here yet. Open a movie or episode to get started.</string>
+    <string name="home_find_your_next_watch">Find your next watch</string>
+    <string name="home_loading_more_shelves">Loading more shelves…</string>
+    <string name="mood_release_year">Release year</string>
+    <string name="mood_ok_selects_back_cancels">OK selects · Back cancels</string>
+    <string name="player_opening_provider_page">Opening provider page…</string>
+    <string name="player_you_reached_the_last_known">You reached the last known episode. You can choose another season or title.</string>
+    <string name="player_arrows_move_the_pointer_ok">Arrows move the pointer · OK clicks · Hold an arrow to move faster. Back exits fullscreen, then opens these controls.</string>
+    <string name="player_automatic_advancement_is_unavailable_for">Automatic advancement is unavailable for this web provider. Use Next episode.</string>
+    <string name="player_choose_a_source">Choose a source</string>
+    <string name="player_a_checkmark_shows_your_chosen">A checkmark shows your chosen source. Availability depends on the provider.</string>
+    <string name="player_choose_a_season">Choose a season</string>
+    <string name="player_loading_episodes">Loading episodes…</string>
+    <string name="player_episode_details_are_unavailable_you">Episode details are unavailable. You can retry or use the next episode control.</string>
+    <string name="player_using_your_remote">Using your remote</string>
+    <string name="search_omdb_title_search_optional_year">OMDb title search; optional year 1888–2100.</string>
+    <string name="search_year">Year</string>
+    <string name="search_movie_or_series_title">Movie or series title</string>
+    <string name="search_type_or_speak_title">Type or speak title</string>
+    <string name="settings_library_backup_json">Library Backup (JSON)</string>
+    <string name="settings_your_library_data_has_been">Your library data has been copied to your clipboard.</string>
+    <string name="settings_restore_library_from_json">Restore Library from JSON</string>
+    <string name="settings_paste_or_enter_a_valid">Paste or enter a valid NowShowing TV backup JSON below:</string>
+    <string name="settings_backup_json">Backup JSON</string>
+    <string name="settings_reset_application_data">Reset Application Data</string>
+    <string name="settings_settings">Settings</string>
+    <string name="settings_remote_pointer_speed">Remote Pointer Speed</string>
+    <string name="settings_export_library_to_json_backup">Export Library to JSON (Backup)</string>
+    <string name="settings_import_library_from_json_restore">Import Library from JSON (Restore)</string>
+    <string name="settings_clear_metadata_artwork_caches">Clear Metadata &amp; Artwork Caches</string>
+    <string name="settings_personal_omdb_api_keys">Personal OMDb API Keys</string>
+    <string name="settings_enter_omdb_keys">Enter OMDb keys</string>
+    <string name="settings_source_protection_exceptions">Source Protection Exceptions</string>
 </resources>

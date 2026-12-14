@@ -314,7 +314,7 @@ internal fun WebEmbedScreen(state: PlayerUiState, viewModel: PlayerViewModel, on
                     if (state.episodeTitle.isNotBlank()) Text(state.episodeTitle, color = TextPrimary, fontSize = 16.sp)
                 }
                 Text(state.currentSource.name, color = AccentCyan, fontSize = 16.sp)
-                if (loading) Text("Opening provider page…", color = TextMuted, fontSize = 16.sp)
+                if (loading) Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.player_opening_provider_page), color = TextMuted, fontSize = 16.sp)
                 NsActionButton(
                     "Return to video", null, true,
                     Modifier.focusRequester(menuFocus)
@@ -332,11 +332,11 @@ internal fun WebEmbedScreen(state: PlayerUiState, viewModel: PlayerViewModel, on
                             item { Text(failure ?: state.errorMessage.orEmpty(), color = AccentGold, fontSize = 16.sp) }
                         }
                         if (state.showSeriesComplete) {
-                            item { Text("You reached the last known episode. You can choose another season or title.", color = TextSecondary, fontSize = 16.sp) }
+                            item { Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.player_you_reached_the_last_known), color = TextSecondary, fontSize = 16.sp) }
                         }
                         if (!seenHelp) {
                             item {
-                                Text("Arrows move the pointer · OK clicks · Hold an arrow to move faster. Back exits fullscreen, then opens these controls.",
+                                Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.player_arrows_move_the_pointer_ok),
                                     color = TextSecondary, fontSize = 16.sp)
                                 NsActionButton("Got it", null) {
                                     seenHelp = true
@@ -354,7 +354,7 @@ internal fun WebEmbedScreen(state: PlayerUiState, viewModel: PlayerViewModel, on
                         item { NsActionButton("Change source", null) { section = "sources" } }
                         if (state.type == "series") {
                             state.episodeMessage?.let { message -> item { Text(message, color = AccentGold, fontSize = 16.sp) } }
-                            item { Text("Automatic advancement is unavailable for this web provider. Use Next episode.", color = TextMuted, fontSize = 16.sp) }
+                            item { Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.player_automatic_advancement_is_unavailable_for), color = TextMuted, fontSize = 16.sp) }
                             item { NsActionButton("Episodes", null) { section = "episodes" } }
                         }
                         item { NsActionButton("Retry this source", null) {
@@ -369,8 +369,8 @@ internal fun WebEmbedScreen(state: PlayerUiState, viewModel: PlayerViewModel, on
                         item { NsActionButton("Back to controls", null) { section = "controls" } }
                         when (section) {
                             "sources" -> {
-                                item { Text("Choose a source", color = TextPrimary, fontSize = 20.sp) }
-                                item { Text("A checkmark shows your chosen source. Availability depends on the provider.", color = TextSecondary, fontSize = 16.sp) }
+                                item { Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.player_choose_a_source), color = TextPrimary, fontSize = 20.sp) }
+                                item { Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.player_a_checkmark_shows_your_chosen), color = TextSecondary, fontSize = 16.sp) }
                                 items(SourceRegistry.UNSUPPORTED_WEB_SOURCES, key = { it.id }) { source ->
                                     NsActionButton(
                                         (if (source.id == state.currentSource.id) "✓ " else "") + source.name,
@@ -380,7 +380,7 @@ internal fun WebEmbedScreen(state: PlayerUiState, viewModel: PlayerViewModel, on
                             }
                             "episodes" -> {
                                 item {
-                                    Text("Choose a season", color = TextPrimary, fontSize = 18.sp)
+                                    Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.player_choose_a_season), color = TextPrimary, fontSize = 18.sp)
                                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         items(state.totalSeasons) { index ->
                                             val season = index + 1
@@ -390,10 +390,10 @@ internal fun WebEmbedScreen(state: PlayerUiState, viewModel: PlayerViewModel, on
                                     }
                                 }
                                 if (state.episodesLoading) {
-                                    item { Text("Loading episodes…", color = TextSecondary, fontSize = 16.sp) }
+                                    item { Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.player_loading_episodes), color = TextSecondary, fontSize = 16.sp) }
                                 } else if (state.episodeList.isEmpty()) {
                                     item {
-                                        Text("Episode details are unavailable. You can retry or use the next episode control.",
+                                        Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.player_episode_details_are_unavailable_you),
                                             color = TextSecondary, fontSize = 16.sp)
                                         NsActionButton("Retry episode list", null) { viewModel.loadEpisodes(state.episodeListSeason) }
                                     }
@@ -409,7 +409,7 @@ internal fun WebEmbedScreen(state: PlayerUiState, viewModel: PlayerViewModel, on
                                 item { NsActionButton("Next episode", null) { viewModel.playNextEpisode() } }
                             }
                             "help" -> {
-                                item { Text("Using your remote", color = TextPrimary, fontSize = 20.sp) }
+                                item { Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.player_using_your_remote), color = TextPrimary, fontSize = 20.sp) }
                                 item { Text(
                                     "Arrows: move the pointer.\nOK: click the provider’s buttons.\nHold an arrow: move faster.\nPlay/Pause: toggle playback.\nFF/RW: seek ±10 seconds.\nBack: leave fullscreen first, open controls next, then return to the title.\nMenu: open app controls.\n\nPlayback, seeking, and subtitles inside the video are controlled by the provider. If a page stays blank, use Next source, Retry this source, or Change source.",
                                     color = TextSecondary, fontSize = 16.sp
