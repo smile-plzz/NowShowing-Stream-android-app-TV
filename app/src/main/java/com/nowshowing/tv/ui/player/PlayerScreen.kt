@@ -90,6 +90,7 @@ fun PlayerScreen(
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
+    com.nowshowing.tv.ui.common.KeepScreenOn()
     val uiState by viewModel.uiState.collectAsState()
 
     var showHud by remember { mutableStateOf(true) }

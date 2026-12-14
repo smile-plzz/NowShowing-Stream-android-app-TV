@@ -28,6 +28,11 @@ data class HomeUiState(
     val message: String? = null
 )
 
+/** Starts every shelf load at once and returns when all finish; total time is about the slowest shelf, not the sum. */
+internal suspend fun runShelvesConcurrently(vararg shelves: suspend () -> Unit) = coroutineScope {
+    shelves.forEach { shelf -> launch { shelf() } }
+}
+
 class HomeViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = MediaRepository(application)
     private val _uiState = MutableStateFlow(HomeUiState())
@@ -72,32 +77,34 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             refreshHistory()
             try {
             // Each shelf publishes independently. Network concurrency is bounded in the repository.
-            coroutineScope {
-                launch {
+            // Order = start priority; the repository limiter bounds real network concurrency.
+            runShelvesConcurrently(
+                {
                     repository.lookupTitlesProgressively(repository.catalogSeeds("featured", MediaRepository.TRENDING_SEED)) { titles ->
                         _uiState.update { it.copy(trending = titles.ifEmpty { it.trending }, heroTitle = titles.firstOrNull() ?: it.heroTitle) }
                     }
-                }.join()
-                MediaRepository.GENRE_ROWS.take(3).forEach { seed ->
-                    launch {
+                },
+                *MediaRepository.GENRE_ROWS.take(3).map { seed ->
+                    suspend {
                         repository.lookupTitlesProgressively(repository.catalogSeeds(seed.id, seed.seed)) { titles ->
-                        _uiState.update { s ->
-                            s.copy(genreRows = s.genreRows.map { if (it.seed.id == seed.id) GenreRowState(seed, titles.ifEmpty { it.items }) else it })
+                            _uiState.update { s ->
+                                s.copy(genreRows = s.genreRows.map { if (it.seed.id == seed.id) GenreRowState(seed, titles.ifEmpty { it.items }) else it })
+                            }
                         }
-                        }
-                    }.join()
-                }
-                launch {
+                        Unit
+                    }
+                }.toTypedArray(),
+                {
                     repository.lookupTitlesProgressively(repository.catalogSeeds("movies", MediaRepository.POPULAR_MOVIES).take(8), "movie") { titles ->
                         _uiState.update { it.copy(popularMovies = titles.ifEmpty { it.popularMovies }) }
                     }
-                }.join()
-                launch {
+                },
+                {
                     repository.lookupTitlesProgressively(repository.catalogSeeds("series", MediaRepository.POPULAR_TV).take(8), "series") { titles ->
                         _uiState.update { it.copy(popularTv = titles.ifEmpty { it.popularTv }) }
                     }
                 }
-            }
+            )
             } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled
             } catch (e: Exception) {
                 com.nowshowing.tv.diagnostics.CrashDiagnostics.record(getApplication(), "Home loading failed", e)
