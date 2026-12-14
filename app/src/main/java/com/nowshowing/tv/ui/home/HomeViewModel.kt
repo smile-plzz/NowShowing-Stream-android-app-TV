@@ -25,7 +25,9 @@ data class HomeUiState(
     val genreRows: List<GenreRowState> = MediaRepository.GENRE_ROWS.take(3).map { GenreRowState(it, emptyList()) },
     val popularMovies: List<OmdbTitleDetail> = emptyList(),
     val popularTv: List<OmdbTitleDetail> = emptyList(),
-    val message: String? = null
+    val message: String? = null,
+    val hiddenShelves: Set<String> = emptySet(),
+    val shelfOrder: List<String> = emptyList()
 )
 
 /** Starts every shelf load at once and returns when all finish; total time is about the slowest shelf, not the sum. */
@@ -35,6 +37,7 @@ internal suspend fun runShelvesConcurrently(vararg shelves: suspend () -> Unit) 
 
 class HomeViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = MediaRepository(application)
+    private val shelfPrefs = HomeShelfPrefs(application)
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
     private var loadJob: Job? = null
@@ -55,7 +58,22 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             val recent = repository.getRecentlyOpened()
             val native = repository.getContinueWatching()
             _uiState.update { it.copy(recentlyOpened = recent, continueWatching = native) }
+            syncShelfPrefs()
         }
+    }
+
+    /** Applies Settings > Home shelves. Newly shown shelves that never loaded trigger a load. */
+    private fun syncShelfPrefs() {
+        val hidden = shelfPrefs.hidden()
+        val s = _uiState.value
+        val needsLoad = !s.isLoading && loadJob?.isActive != true && (
+            (HomeShelves.TRENDING !in hidden && s.trending.isEmpty()) ||
+            (HomeShelves.POP_MOVIES !in hidden && s.popularMovies.isEmpty()) ||
+            (HomeShelves.POP_TV !in hidden && s.popularTv.isEmpty()) ||
+            s.genreRows.any { it.seed.id !in hidden && it.items.isEmpty() })
+        val order = shelfPrefs.order()
+        if (hidden != s.hiddenShelves || order != s.shelfOrder) _uiState.update { it.copy(hiddenShelves = hidden, shelfOrder = order) }
+        if (needsLoad) loadHomeData()
     }
 
     fun removeRecent(imdbId: String) {
@@ -78,14 +96,18 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             try {
             // Each shelf publishes independently. Network concurrency is bounded in the repository.
             // Order = start priority; the repository limiter bounds real network concurrency.
+            val hidden = shelfPrefs.hidden()
+            _uiState.update { it.copy(hiddenShelves = hidden, shelfOrder = shelfPrefs.order()) }
             runShelvesConcurrently(
                 {
+                    if (HomeShelves.TRENDING in hidden) return@runShelvesConcurrently
                     repository.lookupTitlesProgressively(repository.catalogSeeds("featured", MediaRepository.TRENDING_SEED)) { titles ->
                         _uiState.update { it.copy(trending = titles.ifEmpty { it.trending }, heroTitle = titles.firstOrNull() ?: it.heroTitle) }
                     }
                 },
                 *MediaRepository.GENRE_ROWS.take(3).map { seed ->
-                    suspend {
+                    suspend shelf@{
+                        if (seed.id in hidden) return@shelf
                         repository.lookupTitlesProgressively(repository.catalogSeeds(seed.id, seed.seed)) { titles ->
                             _uiState.update { s ->
                                 s.copy(genreRows = s.genreRows.map { if (it.seed.id == seed.id) GenreRowState(seed, titles.ifEmpty { it.items }) else it })
@@ -95,11 +117,13 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                     }
                 }.toTypedArray(),
                 {
+                    if (HomeShelves.POP_MOVIES in hidden) return@runShelvesConcurrently
                     repository.lookupTitlesProgressively(repository.catalogSeeds("movies", MediaRepository.POPULAR_MOVIES).take(8), "movie") { titles ->
                         _uiState.update { it.copy(popularMovies = titles.ifEmpty { it.popularMovies }) }
                     }
                 },
                 {
+                    if (HomeShelves.POP_TV in hidden) return@runShelvesConcurrently
                     repository.lookupTitlesProgressively(repository.catalogSeeds("series", MediaRepository.POPULAR_TV).take(8), "series") { titles ->
                         _uiState.update { it.copy(popularTv = titles.ifEmpty { it.popularTv }) }
                     }

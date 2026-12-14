@@ -54,4 +54,5 @@
     <string name="settings_personal_omdb_api_keys">Personal OMDb API Keys</string>
     <string name="settings_enter_omdb_keys">Enter OMDb keys</string>
     <string name="settings_source_protection_exceptions">Source Protection Exceptions</string>
+    <string name="settings_home_shelves">Home shelves</string>
 </resources>
