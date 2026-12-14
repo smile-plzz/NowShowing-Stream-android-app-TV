@@ -81,7 +81,7 @@ fun TvContentRow(
                 items(6) { ShimmerBox(Modifier.width(150.dp).height(270.dp)) }
             }
             items(items, key = { it.imdbID }) { movie ->
-                TvFocusableCard(
+                NsPosterCard(
                     focusKey = FocusKey.of(title, movie.imdbID),
                     title = movie.title,
                     posterUrl = if (movie.poster != "N/A") movie.poster ?: "" else "",

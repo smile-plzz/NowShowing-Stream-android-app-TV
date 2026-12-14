@@ -1,5 +1,7 @@
 package com.nowshowing.tv.ui.browse
 
+import com.nowshowing.tv.ui.common.NsActionButton
+import com.nowshowing.tv.ui.common.NsPosterCard
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -38,7 +40,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.nowshowing.tv.ui.common.TvFocusableCard
 import com.nowshowing.tv.ui.common.TvTopBar
 import com.nowshowing.tv.ui.theme.AccentCyan
 import com.nowshowing.tv.ui.theme.BgDark
@@ -61,17 +62,17 @@ fun BrowseScreen(
         onDismissRequest = { filterMenu = null },
         title = { Text(if (filterMenu == "genre") "Genre · loaded titles only" else "Start year · loaded titles only") },
         text = { androidx.compose.foundation.lazy.LazyColumn(Modifier.height(260.dp)) {
-            item { com.nowshowing.tv.ui.player.TvPlayerActionButton("All", null) {
+            item { NsActionButton("All", null) {
                 if (filterMenu == "genre") viewModel.setGenre(null) else viewModel.setYear(null)
                 filterMenu = null
             } }
             if (filterMenu == "genre") {
-                items(uiState.genres.size) { i -> com.nowshowing.tv.ui.player.TvPlayerActionButton(uiState.genres[i], null) { viewModel.setGenre(uiState.genres[i]); filterMenu = null } }
+                items(uiState.genres.size) { i -> NsActionButton(uiState.genres[i], null) { viewModel.setGenre(uiState.genres[i]); filterMenu = null } }
             } else {
-                items(uiState.years.size) { i -> com.nowshowing.tv.ui.player.TvPlayerActionButton(uiState.years[i].toString(), null) { viewModel.setYear(uiState.years[i]); filterMenu = null } }
+                items(uiState.years.size) { i -> NsActionButton(uiState.years[i].toString(), null) { viewModel.setYear(uiState.years[i]); filterMenu = null } }
             }
         } },
-        confirmButton = { com.nowshowing.tv.ui.player.TvPlayerActionButton("Done", null) { filterMenu = null } }
+        confirmButton = { NsActionButton("Done", null) { filterMenu = null } }
     )
     val failure by com.nowshowing.tv.data.repository.MetadataHealth.failure.collectAsStateWithLifecycle()
 
@@ -114,13 +115,13 @@ fun BrowseScreen(
         }
 
         androidx.compose.foundation.lazy.LazyRow(contentPadding = PaddingValues(horizontal = 48.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            item { com.nowshowing.tv.ui.player.TvPlayerActionButton("Genre: ${uiState.genre ?: "All"}", null) { filterMenu = "genre" } }
-            item { com.nowshowing.tv.ui.player.TvPlayerActionButton("Year: ${uiState.year ?: "All"}", null) { filterMenu = "year" } }
-            item { com.nowshowing.tv.ui.player.TvPlayerActionButton("Clear filters", null) { viewModel.clearFilters() } }
+            item { NsActionButton("Genre: ${uiState.genre ?: "All"}", null) { filterMenu = "genre" } }
+            item { NsActionButton("Year: ${uiState.year ?: "All"}", null) { filterMenu = "year" } }
+            item { NsActionButton("Clear filters", null) { viewModel.clearFilters() } }
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 48.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(if (uiState.isLoading) "Loading collection…" else (uiState.message ?: "${uiState.items.size}/${uiState.totalLoaded} loaded titles · curated collection; unknown values last."), color = TextMuted, fontSize = 16.sp, modifier = Modifier.weight(1f))
-            com.nowshowing.tv.ui.player.TvPlayerActionButton("Refresh collection", null, enabled = !uiState.isLoading) { viewModel.retryBrowse(kind) }
+            NsActionButton("Refresh collection", null, enabled = !uiState.isLoading) { viewModel.retryBrowse(kind) }
         }
         if (uiState.isLoading && uiState.items.isEmpty()) {
             Box(
@@ -135,10 +136,10 @@ fun BrowseScreen(
                 Text(if (uiState.totalLoaded > 0) "No loaded titles match these filters" else "Titles are unavailable", color = TextPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 Text(failure?.message ?: "Try loading this collection again.", color = TextMuted, fontSize = 16.sp)
                 Spacer(Modifier.height(16.dp))
-                com.nowshowing.tv.ui.player.TvPlayerActionButton("Clear filters", null) { viewModel.clearFilters() }
-                com.nowshowing.tv.ui.player.TvPlayerActionButton("Retry collection", null) { viewModel.retryBrowse(kind) }
+                NsActionButton("Clear filters", null) { viewModel.clearFilters() }
+                NsActionButton("Retry collection", null) { viewModel.retryBrowse(kind) }
                 Spacer(Modifier.height(8.dp))
-                com.nowshowing.tv.ui.player.TvPlayerActionButton("Metadata settings", null) { onNavigate("settings") }
+                NsActionButton("Metadata settings", null) { onNavigate("settings") }
             }
         } else {
             LazyVerticalGrid(
@@ -150,7 +151,7 @@ fun BrowseScreen(
                 modifier = Modifier.fillMaxSize()
             ) {
                 items(uiState.items, key = { it.imdbID }) { movie ->
-                    TvFocusableCard(
+                    NsPosterCard(
                         title = movie.title,
                         posterUrl = if (movie.poster != "N/A") movie.poster ?: "" else "",
                         year = movie.year,

@@ -1,5 +1,6 @@
 package com.nowshowing.tv.ui.player
 
+import com.nowshowing.tv.ui.common.NsActionButton
 import android.view.KeyEvent
 import android.view.ViewGroup
 import androidx.activity.compose.BackHandler
@@ -445,14 +446,14 @@ fun PlayerScreen(
                                 Text(
                                     text = sub,
                                     color = TextMuted,
-                                    fontSize = 13.sp
+                                    fontSize = 16.sp
                                 )
                             }
                         }
 
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             // Subtitles & Audio Drawer Button
-                            TvPlayerActionButton(
+                            NsActionButton(
                                 label = "Audio & Subs",
                                 icon = Icons.Default.Subtitles,
                                 isAccent = false,
@@ -460,7 +461,7 @@ fun PlayerScreen(
                             )
 
                             // Source Indicator & Switcher Button
-                            TvPlayerActionButton(
+                            NsActionButton(
                                 label = "Source: ${uiState.currentSource.name}",
                                 icon = Icons.Default.SwapHoriz,
                                 isAccent = true,
@@ -490,13 +491,13 @@ fun PlayerScreen(
                             Text(
                                 text = formatTimeSec(posSec),
                                 color = TextPrimary,
-                                fontSize = 13.sp,
+                                fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
                                 text = formatTimeSec(durSec),
                                 color = TextMuted,
-                                fontSize = 13.sp
+                                fontSize = 16.sp
                             )
                         }
 
@@ -611,25 +612,25 @@ fun PlayerScreen(
                         Text(
                             text = if (uiState.autoplay) "Next in ${nextEpCountdown}s" else "Episode finished · Autoplay off",
                             color = AccentCyan,
-                            fontSize = 12.sp,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
                             text = "Season ${uiState.season} Episode ${uiState.episode + 1}",
                             color = TextPrimary,
-                            fontSize = 15.sp,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Spacer(modifier = Modifier.height(10.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            TvPlayerActionButton(
+                            NsActionButton(
                                 label = "Next episode",
                                 modifier = Modifier.focusRequester(nextEpisodeFocus),
                                 icon = Icons.Default.PlayArrow,
                                 isAccent = true,
                                 onClick = { viewModel.playNextEpisode() }
                             )
-                            TvPlayerActionButton(
+                            NsActionButton(
                                 label = "Dismiss",
                                 icon = null,
                                 onClick = { viewModel.dismissNextEpisodePrompt() }
@@ -654,17 +655,17 @@ fun PlayerScreen(
                         Text(
                             text = "🎬 Finished!",
                             color = AccentGold,
-                            fontSize = 14.sp,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
                             text = uiState.title,
                             color = TextPrimary,
-                            fontSize = 13.sp,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Spacer(modifier = Modifier.height(10.dp))
-                        TvPlayerActionButton(
+                        NsActionButton(
                             label = "Back to Details",
                             icon = Icons.AutoMirrored.Filled.ArrowBack,
                             onClick = {
@@ -705,7 +706,7 @@ fun PlayerScreen(
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold
                             )
-                            TvPlayerActionButton(
+                            NsActionButton(
                                 label = "Close",
                                 icon = null,
                                 onClick = { showAudioSubDrawer = false }
@@ -717,12 +718,12 @@ fun PlayerScreen(
                         Text(
                             text = "Subtitles (WebVTT / Embedded)",
                             color = TextMuted,
-                            fontSize = 13.sp,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            TvPlayerActionButton(
+                            NsActionButton(
                                 label = if (subtitlesEnabled) "Subtitles: ON" else "Subtitles: OFF",
                                 icon = if (subtitlesEnabled) Icons.Default.Check else null,
                                 isAccent = subtitlesEnabled,
@@ -744,13 +745,13 @@ fun PlayerScreen(
                         Text(
                             text = "Audio Language Track",
                             color = TextMuted,
-                            fontSize = 13.sp,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             listOf("Auto", "English", "Original").forEach { lang ->
-                                TvPlayerActionButton(
+                                NsActionButton(
                                     label = lang,
                                     icon = if (selectedAudioLang == lang) Icons.Default.Check else null,
                                     isAccent = selectedAudioLang == lang,
@@ -815,7 +816,7 @@ fun PlayerScreen(
                     Text(
                         text = uiState.errorMessage ?: "Native playback is unavailable for this source. Try another source.",
                         color = TextMuted,
-                        fontSize = 14.sp,
+                        fontSize = 16.sp,
                         lineHeight = 20.sp,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center
                     )
@@ -827,20 +828,20 @@ fun PlayerScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        TvPlayerActionButton(
+                        NsActionButton(
                             label = "⚡ Switch to Compatible Native Source",
                             icon = Icons.Default.SwapHoriz,
                             isAccent = true,
                             onClick = { viewModel.switchToNextCompatibleSource() }
                         )
 
-                        TvPlayerActionButton(
+                        NsActionButton(
                             label = "Choose from Source List",
                             icon = null,
                             onClick = { viewModel.openSourceSelector() }
                         )
 
-                        TvPlayerActionButton(
+                        NsActionButton(
                             label = "Back to Details",
                             icon = Icons.AutoMirrored.Filled.ArrowBack,
                             onClick = onBack
@@ -854,7 +855,7 @@ fun PlayerScreen(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     CircularProgressIndicator(color = AccentCyan, modifier = Modifier.size(48.dp))
                     Spacer(modifier = Modifier.height(16.dp))
-                    Text(text = "Resolving native media stream...", color = TextMuted, fontSize = 14.sp)
+                    Text(text = "Resolving native media stream...", color = TextMuted, fontSize = 16.sp)
                 }
             }
         }
@@ -888,7 +889,7 @@ fun PlayerScreen(
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold
                         )
-                        TvPlayerActionButton(
+                        NsActionButton(
                             label = "Close",
                             icon = null,
                             onClick = { viewModel.closeSourceSelector() }
@@ -950,23 +951,23 @@ fun PlayerScreen(
                     Text(
                         text = "Network stream connection failed. Check your network or try another source.",
                         color = TextMuted,
-                        fontSize = 13.sp,
+                        fontSize = 16.sp,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center
                     )
                     Spacer(modifier = Modifier.height(24.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        TvPlayerActionButton(
+                        NsActionButton(
                             label = "Retry",
                             icon = Icons.Default.Refresh,
                             isAccent = true,
                             onClick = { viewModel.retryPlayback() }
                         )
-                        TvPlayerActionButton(
+                        NsActionButton(
                             label = "Next Source",
                             icon = Icons.Default.SwapHoriz,
                             onClick = { viewModel.switchToNextCompatibleSource() }
                         )
-                        TvPlayerActionButton(
+                        NsActionButton(
                             label = "Back",
                             icon = Icons.AutoMirrored.Filled.ArrowBack,
                             onClick = onBack
@@ -1014,14 +1015,14 @@ private fun SourceItemCard(
             Text(
                 text = source.name,
                 color = textColor,
-                fontSize = 14.sp,
+                fontSize = 16.sp,
                 fontWeight = FontWeight.Bold
             )
             if (source.description.isNotBlank()) {
                 Text(
                     text = source.description,
                     color = if (isFocused) Color.Black.copy(alpha = 0.7f) else TextMuted,
-                    fontSize = 11.sp
+                    fontSize = 16.sp
                 )
             }
         }
@@ -1039,7 +1040,7 @@ private fun SourceItemCard(
             Text(
                 text = tagText,
                 color = if (isFocused) Color.Black else tagColor,
-                fontSize = 10.sp,
+                fontSize = 16.sp,
                 fontWeight = FontWeight.Bold
             )
         }
@@ -1077,76 +1078,6 @@ private fun TvPlayerIconButton(
             contentDescription = contentDesc,
             tint = if (isFocused) Color.Black else if (isPrimary) Color.Black else TextPrimary,
             modifier = Modifier.size(iconSize)
-        )
-    }
-}
-
-@Composable
-internal fun TvPlayerActionButton(
-    label: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector?,
-    isAccent: Boolean = false,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    onClick: () -> Unit
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isFocused by interactionSource.collectIsFocusedAsState()
-
-    val scale by androidx.compose.animation.core.animateFloatAsState(
-        targetValue = if (isFocused && enabled) 1.04f else 1.0f,
-        animationSpec = androidx.compose.animation.core.tween(150, easing = androidx.compose.animation.core.FastOutSlowInEasing),
-        label = "player_action_btn_scale"
-    )
-
-    val bg = when {
-        !enabled -> SurfaceDark.copy(alpha = 0.5f)
-        isFocused -> if (isAccent) AccentCyan else SurfaceVariant
-        isAccent -> AccentCyan.copy(alpha = 0.25f)
-        else -> SurfaceDark
-    }
-
-    val textColor = when {
-        !enabled -> TextMuted
-        isFocused -> TextPrimary
-        isAccent -> AccentCyan
-        else -> TextPrimary
-    }
-
-    Row(
-        modifier = modifier
-            .scale(scale)
-            .heightIn(min = 48.dp)
-            .shadow(
-                elevation = if (isFocused && enabled) 10.dp else 0.dp,
-                shape = RoundedCornerShape(10.dp),
-                spotColor = NsFocusShadow
-            )
-            .clip(RoundedCornerShape(10.dp))
-            .background(bg)
-            .border(
-                width = if (isFocused && enabled) 3.dp else 1.dp,
-                color = if (isFocused && enabled) FocusBorder else if (isAccent) AccentCyan.copy(alpha = 0.4f) else CardBorder,
-                shape = RoundedCornerShape(10.dp)
-            )
-            .clickable(enabled = enabled, interactionSource = interactionSource, indication = null, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        if (icon != null) {
-            Icon(
-                imageVector = icon,
-                contentDescription = label,
-                tint = textColor,
-                modifier = Modifier.size(16.dp)
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-        }
-        Text(
-            text = label,
-            color = textColor,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Bold
         )
     }
 }

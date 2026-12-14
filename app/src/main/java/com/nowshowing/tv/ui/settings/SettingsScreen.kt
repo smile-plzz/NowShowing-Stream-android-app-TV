@@ -1,5 +1,6 @@
 package com.nowshowing.tv.ui.settings
 
+import com.nowshowing.tv.ui.common.NsActionButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -42,7 +43,6 @@ import com.nowshowing.tv.BuildConfig
 import com.nowshowing.tv.data.repository.MetadataHealth
 import com.nowshowing.tv.ui.common.TvSectionTab
 import com.nowshowing.tv.ui.common.TvTopBar
-import com.nowshowing.tv.ui.player.TvPlayerActionButton
 import com.nowshowing.tv.ui.theme.*
 import kotlinx.coroutines.launch
 
@@ -116,7 +116,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                 }
             },
             confirmButton = {
-                TvPlayerActionButton("Done", null) { showExportDialog = false }
+                NsActionButton("Done", null) { showExportDialog = false }
             }
         )
     }
@@ -138,7 +138,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                 }
             },
             confirmButton = {
-                TvPlayerActionButton("Import", null, enabled = importJsonText.isNotBlank()) {
+                NsActionButton("Import", null, enabled = importJsonText.isNotBlank()) {
                     viewModel.importLibrary(importJsonText) { success, _ ->
                         if (success) {
                             showImportDialog = false
@@ -148,7 +148,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                 }
             },
             dismissButton = {
-                TvPlayerActionButton("Cancel", null) { showImportDialog = false }
+                NsActionButton("Cancel", null) { showImportDialog = false }
             }
         )
     }
@@ -173,17 +173,17 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
             },
             confirmButton = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TvPlayerActionButton("Reset (Keep Watchlist)", null) {
+                    NsActionButton("Reset (Keep Watchlist)", null) {
                         viewModel.resetAppData(keepWatchlist = true) {
                             showResetDialog = false
                         }
                     }
-                    TvPlayerActionButton("Wipe All (Include Watchlist)", null) {
+                    NsActionButton("Wipe All (Include Watchlist)", null) {
                         viewModel.resetAppData(keepWatchlist = false) {
                             showResetDialog = false
                         }
                     }
-                    TvPlayerActionButton("Cancel", null) { showResetDialog = false }
+                    NsActionButton("Cancel", null) { showResetDialog = false }
                 }
             }
         )
@@ -217,7 +217,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                     }
                 },
                 confirmButton = {
-                    TvPlayerActionButton("Open release page", null) {
+                    NsActionButton("Open release page", null) {
                         showUpdateDialog = false
                         runCatching {
                             val url = release.htmlUrl.ifBlank { "https://github.com/smile-plzz/NowShowing-Stream-Android-TV/releases" }
@@ -226,7 +226,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                     }
                 },
                 dismissButton = {
-                    TvPlayerActionButton("Dismiss", null) { showUpdateDialog = false }
+                    NsActionButton("Dismiss", null) { showUpdateDialog = false }
                 }
             )
         }
@@ -287,7 +287,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                                     )
                                 }
                                 Spacer(Modifier.width(16.dp))
-                                TvPlayerActionButton(
+                                NsActionButton(
                                     "Speed: ${state.pointerSpeed}",
                                     null,
                                     onClick = { viewModel.cyclePointerSpeed() }
@@ -327,7 +327,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                                     )
                                 }
                                 Spacer(Modifier.width(16.dp))
-                                TvPlayerActionButton(
+                                NsActionButton(
                                     if (state.isExportingLibrary) "Exporting…" else "Export Backup",
                                     null,
                                     enabled = !state.isExportingLibrary,
@@ -365,7 +365,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                                     )
                                 }
                                 Spacer(Modifier.width(16.dp))
-                                TvPlayerActionButton(
+                                NsActionButton(
                                     if (state.isImportingLibrary) "Importing…" else "Import Backup",
                                     null,
                                     enabled = !state.isImportingLibrary,
@@ -394,7 +394,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                                     )
                                 }
                                 Spacer(Modifier.width(16.dp))
-                                TvPlayerActionButton(
+                                NsActionButton(
                                     if (state.isClearingCache) "Clearing…" else "Clear Caches",
                                     null,
                                     enabled = !state.isClearingCache,
@@ -423,7 +423,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                                     )
                                 }
                                 Spacer(Modifier.width(16.dp))
-                                TvPlayerActionButton(
+                                NsActionButton(
                                     "Reset Data…",
                                     null,
                                     onClick = { showResetDialog = true }
@@ -462,7 +462,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                             )
                         }
                         item(key = "filter_update") {
-                            TvPlayerActionButton(
+                            NsActionButton(
                                 if (state.isUpdatingFilters) "Updating filter lists…" else "Update filter lists online",
                                 null,
                                 enabled = !state.isUpdatingFilters,
@@ -496,10 +496,10 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                             )
                             Spacer(Modifier.height(10.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                TvPlayerActionButton("Save personal keys", null, enabled = metadataKey.isNotBlank()) {
+                                NsActionButton("Save personal keys", null, enabled = metadataKey.isNotBlank()) {
                                     if (viewModel.saveMetadataKey(metadataKey)) metadataKey = ""
                                 }
-                                TvPlayerActionButton(
+                                NsActionButton(
                                     if (isTestingKey) "Testing…" else "Test Key",
                                     null,
                                     enabled = !isTestingKey && (metadataKey.isNotBlank() || state.hasPersonalKey),
@@ -516,7 +516,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                                     }
                                 )
                                 if (state.hasPersonalKey) {
-                                    TvPlayerActionButton("Use Demo Key", null) { viewModel.saveMetadataKey("") }
+                                    NsActionButton("Use Demo Key", null) { viewModel.saveMetadataKey("") }
                                 }
                             }
                             testKeyFeedback?.let { feedback ->
@@ -535,14 +535,14 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                                 "Ads: ${state.totalThreatsBlocked}    Trackers: ${state.totalTrackersBlocked}    Redirects: ${state.totalRedirectsBlocked}"
                             )
                             Spacer(Modifier.height(8.dp))
-                            TvPlayerActionButton("Reset Blocking Counts", null) { viewModel.resetStatistics() }
+                            NsActionButton("Reset Blocking Counts", null) { viewModel.resetStatistics() }
                         }
                         if (state.exemptSources.isNotEmpty()) {
                             item(key = "exceptions_header") { Text("Source Protection Exceptions", color = NsTextPrimary, fontSize = 20.sp) }
                             items(state.exemptSources.sorted(), key = { "exception:$it" }) { source ->
-                                TvPlayerActionButton("Restore protection · $source", null) { viewModel.removeSourceExemption(source) }
+                                NsActionButton("Restore protection · $source", null) { viewModel.removeSourceExemption(source) }
                             }
-                            item(key = "clear_exceptions") { TvPlayerActionButton("Restore protection for all sources", null) { viewModel.clearSourceExceptions() } }
+                            item(key = "clear_exceptions") { NsActionButton("Restore protection for all sources", null) { viewModel.clearSourceExceptions() } }
                         }
                         state.maintenanceMessage?.let { message -> item(key = "metadata_feedback") { Feedback(message) } }
                     }
@@ -563,7 +563,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                         item(key = "update_check") {
                             InfoCard("Application Updates", "Check if a newer release candidate or release of NowShowing TV is available on GitHub.")
                             Spacer(Modifier.height(8.dp))
-                            TvPlayerActionButton(
+                            NsActionButton(
                                 if (checkingUpdate) "Checking for updates…" else "Check for updates",
                                 null,
                                 enabled = !checkingUpdate
@@ -601,7 +601,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                                 "Menu: Opens playback controls directly."
                             )
                             Spacer(Modifier.height(8.dp))
-                            TvPlayerActionButton(
+                            NsActionButton(
                                 if (tipsReset) "First-use tips will appear next time" else "Show first-use tips again",
                                 null
                             ) {
@@ -613,7 +613,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                             InfoCard("System Diagnostics & Memory", live)
                             Spacer(Modifier.height(8.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                TvPlayerActionButton(
+                                NsActionButton(
                                     if (recording) "Stop Recording" else "Record Browsing (FPS)",
                                     null
                                 ) {
@@ -626,7 +626,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                                         } else reportMessage = "Frame recording unavailable."
                                     }
                                 }
-                                TvPlayerActionButton(
+                                NsActionButton(
                                     if (state.isRefreshingDiagnostics) "Capturing…" else "Run Health Check",
                                     null,
                                     enabled = !state.isRefreshingDiagnostics
@@ -639,16 +639,16 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                         if (state.healthReport != null) {
                             item(key = "health_report_actions") {
                                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    TvPlayerActionButton("View Frozen Report", null, modifier = Modifier.focusRequester(reportFocus)) {
+                                    NsActionButton("View Frozen Report", null, modifier = Modifier.focusRequester(reportFocus)) {
                                         photoReport = state.healthReport
                                         showReport = true
                                     }
-                                    TvPlayerActionButton("Copy Report Text", null) {
+                                    NsActionButton("Copy Report Text", null) {
                                         (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
                                             .setPrimaryClip(ClipData.newPlainText("NowShowing diagnostics", state.diagnosticText))
                                         reportMessage = "Diagnostics copied to clipboard."
                                     }
-                                    TvPlayerActionButton("Delete Report", null) {
+                                    NsActionButton("Delete Report", null) {
                                         viewModel.deleteReport()
                                     }
                                 }
@@ -667,7 +667,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                             item(key = label) {
                                 InfoCard(label, url)
                                 Spacer(Modifier.height(4.dp))
-                                TvPlayerActionButton("Open $label", null) {
+                                NsActionButton("Open $label", null) {
                                     reportMessage = runCatching {
                                         context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)))
                                         "Opened $label."

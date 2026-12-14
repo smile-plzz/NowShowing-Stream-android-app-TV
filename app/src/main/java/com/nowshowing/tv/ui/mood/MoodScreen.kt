@@ -116,7 +116,7 @@ fun MoodScreen(
 
                 // Surprise Me Pill Button
                 Box(Modifier.focusRequester(yearFocus)) {
-                    com.nowshowing.tv.ui.player.TvPlayerActionButton("Year: ${uiState.selectedYear ?: "All Years"}", null) { showYears = true }
+                    NsActionButton("Year: ${uiState.selectedYear ?: "All Years"}", null) { showYears = true }
                 }
                 Spacer(Modifier.width(12.dp))
                 SurpriseMeButton(onClick = { viewModel.surpriseMe() })
@@ -325,7 +325,7 @@ internal fun YearPicker(selected: Int?, onDismiss: () -> Unit, onApply: (Int?) -
                             focus.requestFocus()
                         }
                     } else Modifier
-                    com.nowshowing.tv.ui.player.TvPlayerActionButton(
+                    NsActionButton(
                         years[row]?.toString() ?: "All Years", null, modifier = rowModifier
                     ) { onApply(years[row]) }
                 }
