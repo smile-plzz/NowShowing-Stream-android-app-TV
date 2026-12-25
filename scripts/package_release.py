@@ -55,7 +55,7 @@ def main():
     out = Path("dist")
     out.mkdir(exist_ok=True)
     sdk = Path(os.environ.get("ANDROID_HOME", os.environ.get("ANDROID_SDK_ROOT", "")))
-    signers = sorted(sdk.glob("build-tools/*/apksigner"))
+    signers = sorted(sdk.glob("build-tools/*/apksigner.bat" if os.name == "nt" else "build-tools/*/apksigner"))
     if not signers:
         raise RuntimeError("Android apksigner is required")
     reports = []
@@ -68,13 +68,13 @@ def main():
                                 check=True, capture_output=True, text=True)
         reports.append(f"## {dest.name}\n{result.stdout}")
         checksums.append(f"{hashlib.sha256(dest.read_bytes()).hexdigest()}  {dest.name}\n")
-    (out / "SHA256SUMS.txt").write_text("".join(checksums))
-    (out / "SIGNING-CERTIFICATES.txt").write_text("\n".join(reports))
+    (out / "SHA256SUMS.txt").write_text("".join(checksums), newline="\n")
+    (out / "SIGNING-CERTIFICATES.txt").write_text("\n".join(reports), newline="\n")
     (out / "build-info.json").write_text(json.dumps({
         "version": version, "versionCode": code, "commit": os.environ["GITHUB_SHA"],
         "signingMode": mode, "run": os.environ.get("GITHUB_RUN_ID"),
         "prerelease": "-" in version or mode != "permanent"
-    }, indent=2) + "\n")
+    }, indent=2) + "\n", newline="\n")
     verify_bundle(out, os.environ["GITHUB_SHA"])
 
 

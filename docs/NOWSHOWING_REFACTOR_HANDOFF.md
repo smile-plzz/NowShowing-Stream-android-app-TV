@@ -23,8 +23,8 @@ Kotlin 2.0, Compose with Material 3, Navigation Compose, Media3 1.4.1, Retrofit/
 | Movies and Series can request up to 300 and 200 titles on opening | Heavy use of the free OMDb quota | Unchanged; see section 10 |
 | Backup omitted `continue_watching`; import could lose watched labels and replace newer rows | Data loss on restore | Fixed |
 | The published rc.5 release APK writes backups with shortened keys (`a`, `b`, `c`), because the shrinker renamed the backup classes | Its backups could not be read by any other build | Fixed; rc.5 files are translated on import |
-| Published releases are signed with a new development key each time (the rc.2 and rc.5 certificates differ) | No release can update the one before it | Owner: add a permanent key, see [Releasing](#releasing) |
-| `UpdateChecker` compares pre-release names as text | rc.10 would sort below rc.9 | Unchanged; avoid rc.10 or fix first |
+| Published releases are signed with a new development key each time (the rc.2 and rc.5 certificates differ) | No release can update the one before it | Fixed in rc.7 with a permanent key |
+| `UpdateChecker` compares pre-release names as text | rc.10 would sort below rc.9 | Fixed in rc.7 |
 | A demo OMDb key is in the public source | Shared quota; anyone can use it up | Unchanged; personal keys are the remedy |
 
 ## 2. Airwave to NowShowing: UI and navigation
@@ -134,15 +134,4 @@ Phase 1 and 2 together, because they change every screen and carry no playback r
 
 ## Releasing
 
-**Signing comes first.** Releases so far carry throwaway development keys, so Android will refuse to install rc.6 over rc.5, and uninstalling rc.5 deletes its data. Export copies the library to the TV's clipboard, not to a file, so move it through the side-by-side Preview app:
-
-- In rc.5, open Settings, then Library & Data, and choose **Export Backup**.
-- Install the rc.6 `-debug.apk`. It appears as NowShowing Preview next to rc.5. Choose **Import Backup**, then **Paste**, then **Import**, and check that the watchlist is there.
-- Only then uninstall rc.5 and install the rc.6 `-release.apk`. Export from Preview and import in the same way.
-
-OMDb keys and settings have to be entered again.
-
-1. Create a permanent key and add the four secrets described in [RELEASE_SIGNING.md](RELEASE_SIGNING.md). Later releases can then update this one in place.
-2. Review and merge the branch into `main`. Leave `[publish]` out of the merge message unless you want to publish at once.
-3. In Actions, run **Build and Release Android TV** on `main` with **publish** selected.
-4. Check that `build-info.json` in the release says `"signingMode": "permanent"`.
+See [release signing and publishing](RELEASE_SIGNING.md). To move a library from a release before rc.7, follow the [rc.7 notes](releases/v1.6.0-rc.7.md#installing-over-an-earlier-version).

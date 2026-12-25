@@ -21,7 +21,7 @@ def main():
                               capture_output=True, text=True)
     if existing.returncode == 0:
         raise RuntimeError(f"{tag} already exists. Bump the version; release assets are immutable by policy.")
-    notes = Path(f"docs/releases/{tag}.md").read_text()
+    notes = Path(f"docs/releases/{tag}.md").read_text(encoding="utf-8")
     notes += "\n\nBuild commit: " + info["commit"] + "\n"
     if info["signingMode"] != "permanent":
         notes += ("\n**Signing status: development-signed sideload candidate.** "
@@ -29,7 +29,7 @@ def main():
                   "do not uninstall without considering loss of local history/watchlists. "
                   "See docs/RELEASE_SIGNING.md. This is a prerelease, not a production-signing claim.\n")
     notes_path = Path("dist/release-notes.md")
-    notes_path.write_text(notes)
+    notes_path.write_text(notes, encoding="utf-8")
     assets = sorted(str(p) for p in Path("dist").iterdir() if p.is_file() and p != notes_path)
     args = ["release", "create", tag, *assets, "--target", info["commit"], "--draft",
             "--title", f"NowShowing TV {info['version']}", "--notes-file", str(notes_path)]

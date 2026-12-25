@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -122,6 +123,10 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
     }
 
     if (showImportDialog) {
+        val pasteFocus = remember { FocusRequester() }
+        val importFocus = remember { FocusRequester() }
+        var importError by remember { mutableStateOf<String?>(null) }
+        var pastes by remember { mutableIntStateOf(0) }
         AlertDialog(
             onDismissRequest = { showImportDialog = false },
             title = { Text(stringResource(R.string.settings_restore_library_from_json), color = NsTextPrimary, fontWeight = FontWeight.Bold) },
@@ -135,19 +140,28 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                         label = { Text(stringResource(R.string.settings_backup_json)) },
                         placeholder = { Text("{\"version\":1,\"watchlist\":[...],\"watchedEpisodes\":[...]}") }
                     )
+                    importError?.let { Text(it, color = NsDestructive, fontSize = 16.sp) }
                 }
             },
             confirmButton = {
-                NsActionButton(stringResource(R.string.settings_paste), null) {
+                // Starting on the text field would open the keyboard over the buttons.
+                LaunchedEffect(pastes) {
+                    withFrameNanos { }
+                    runCatching { (if (pastes == 0) pasteFocus else importFocus).requestFocus() }
+                }
+                NsActionButton(stringResource(R.string.settings_paste), null, modifier = Modifier.focusRequester(pasteFocus)) {
+                    importError = null
                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                     importJsonText = clipboard.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString().orEmpty()
+                    if (importJsonText.isBlank()) importError = context.getString(R.string.settings_clipboard_empty) else pastes++
                 }
-                NsActionButton(stringResource(R.string.settings_import), null, enabled = importJsonText.isNotBlank()) {
-                    viewModel.importLibrary(importJsonText) { success, _ ->
+                NsActionButton(stringResource(R.string.settings_import), null,
+                    modifier = Modifier.focusRequester(importFocus), enabled = importJsonText.isNotBlank()) {
+                    viewModel.importLibrary(importJsonText) { success, message ->
                         if (success) {
                             showImportDialog = false
                             importJsonText = ""
-                        }
+                        } else importError = message
                     }
                 }
             },
@@ -242,7 +256,10 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
             Text(stringResource(R.string.settings_settings), color = NsTextPrimary, style = NsTypography.Title, fontWeight = FontWeight.Bold)
             Text("${BuildConfig.VERSION_NAME} · ${BuildConfig.VERSION_CODE}", color = NsTextSecondary, style = NsTypography.Caption)
         }
-        LazyRow(contentPadding = PaddingValues(horizontal = NsSpacing.pageMargin, vertical = 4.dp),
+        // Coming up from the page lands on the open section, not on the first one.
+        @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+        LazyRow(Modifier.focusProperties { enter = { entryFocus } },
+            contentPadding = PaddingValues(horizontal = NsSpacing.pageMargin, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             items(SettingsSection.entries, key = { it.name }) { tab ->
                 TvSectionTab(tab.label, tab == section,
@@ -408,6 +425,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                                 )
                             }
                         }
+                        state.maintenanceMessage?.let { message -> item(key = "library_feedback") { Feedback(message) } }
                         item(key = "cache_clear") {
                             Row(
                                 modifier = Modifier
@@ -465,7 +483,6 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                                 )
                             }
                         }
-                        state.maintenanceMessage?.let { message -> item(key = "library_feedback") { Feedback(message) } }
                     }
 
                     // =========================================================================
