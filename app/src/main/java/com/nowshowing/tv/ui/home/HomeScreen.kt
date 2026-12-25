@@ -1,5 +1,6 @@
 package com.nowshowing.tv.ui.home
 
+import com.nowshowing.tv.ui.common.keepWholeInView
 import com.nowshowing.tv.ui.common.returnFocus
 import com.nowshowing.tv.ui.common.NsActionButton
 import com.nowshowing.tv.ui.common.NsPosterCard
@@ -75,6 +76,7 @@ import com.nowshowing.tv.data.model.OmdbTitleDetail
 import com.nowshowing.tv.ui.common.TvContentRow
 import com.nowshowing.tv.ui.common.FocusKey
 import com.nowshowing.tv.ui.common.LibraryChanges
+import com.nowshowing.tv.ui.navigation.LocalShellFocus
 import com.nowshowing.tv.ui.common.LocalTitleActions
 import com.nowshowing.tv.ui.common.TitleRef
 import com.nowshowing.tv.ui.theme.*
@@ -116,6 +118,13 @@ fun HomeScreen(
         viewModel.refreshHistory()
         onDispose { lifecycle.removeObserver(observer) }
     }
+    // The list keeps its place when the featured title arrives late, which would leave it above the screen.
+    val shell = LocalShellFocus.current
+    val openedWithHero = remember { uiState.heroTitle != null }
+    LaunchedEffect(uiState.heroTitle != null) {
+        if (uiState.heroTitle != null && !openedWithHero && shell?.viewerMoved != true) listState.scrollToItem(0)
+    }
+
     if (manageHistory) {
         HistoryManager(
             recent = uiState.recentlyOpened, native = uiState.continueWatching,
@@ -244,6 +253,7 @@ private fun HomeHeroBanner(
 ) {
     Box(
         modifier = Modifier
+            .keepWholeInView()
             .fillMaxWidth()
             .height(340.dp)
             .padding(horizontal = 48.dp, vertical = 12.dp)

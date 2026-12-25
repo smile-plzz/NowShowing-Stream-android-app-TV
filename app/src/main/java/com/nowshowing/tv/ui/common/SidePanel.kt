@@ -1,5 +1,11 @@
 package com.nowshowing.tv.ui.common
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,6 +37,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.nowshowing.tv.ui.theme.NsMotion
 import com.nowshowing.tv.ui.theme.NsSpacing
 import com.nowshowing.tv.ui.theme.NsSurface1
 import com.nowshowing.tv.ui.theme.NsTextPrimary
@@ -50,7 +57,14 @@ data class PanelChoice(
  */
 @Composable
 fun SidePanel(title: String, onDismiss: () -> Unit, choices: List<PanelChoice>, subtitle: String? = null) {
-    Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false)) {
+    val shown = remember { MutableTransitionState(false).apply { targetState = true } }
+    var chosen by remember { mutableStateOf<PanelChoice?>(null) }
+    val close = { shown.targetState = false }
+    // The window goes once the panel has slid away, and then the choice acts on the screen behind it.
+    LaunchedEffect(shown.currentState, shown.isIdle) {
+        if (shown.isIdle && !shown.currentState) { onDismiss(); chosen?.onSelect?.invoke() }
+    }
+    Dialog(close, DialogProperties(usePlatformDefaultWidth = false)) {
         // The long press that opened the panel is still held. Ignore keys until a new press begins,
         // or its release would activate the first choice.
         var armed by remember { mutableStateOf(false) }
@@ -61,11 +75,15 @@ fun SidePanel(title: String, onDismiss: () -> Unit, choices: List<PanelChoice>, 
         Box(
             Modifier.fillMaxSize().onPreviewKeyEvent { event ->
                 if (event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount == 0) armed = true
-                !armed
+                !armed || !shown.targetState
             },
             contentAlignment = Alignment.CenterEnd
         ) {
-            Column(
+            AnimatedVisibility(
+                shown,
+                enter = slideInHorizontally(NsMotion.panel()) { it } + fadeIn(NsMotion.panel()),
+                exit = slideOutHorizontally(NsMotion.leave()) { it } + fadeOut(NsMotion.leave())
+            ) { Column(
                 Modifier.fillMaxHeight().width(400.dp).background(NsSurface1)
                     .padding(horizontal = 28.dp, vertical = NsSpacing.safeMarginVertical)
             ) {
@@ -79,11 +97,11 @@ fun SidePanel(title: String, onDismiss: () -> Unit, choices: List<PanelChoice>, 
                         NsActionButton(
                             label = choice.label, icon = choice.icon, isAccent = choice.selected,
                             modifier = Modifier.fillMaxWidth().then(if (index == start) Modifier.focusRequester(entry) else Modifier),
-                            onClick = { onDismiss(); choice.onSelect() }
+                            onClick = { chosen = choice; close() }
                         )
                     }
                 }
-            }
+            } }
         }
     }
 }

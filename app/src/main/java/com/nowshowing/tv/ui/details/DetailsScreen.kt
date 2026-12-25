@@ -1,5 +1,6 @@
 package com.nowshowing.tv.ui.details
 
+import com.nowshowing.tv.ui.common.keepWholeInView
 import com.nowshowing.tv.ui.browse.startYear
 import com.nowshowing.tv.library.TitleRequest
 import com.nowshowing.tv.library.runtimeMinutes
@@ -124,6 +125,7 @@ fun DetailsScreen(
                     item(key = "header_info") {
                         Box(
                             modifier = Modifier
+                                .keepWholeInView()
                                 .fillMaxWidth()
                                 .height(380.dp)
                         ) {

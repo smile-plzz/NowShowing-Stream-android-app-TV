@@ -3,6 +3,7 @@ package com.nowshowing.tv.ui.navigation
 import android.app.Application
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertContentDescriptionEquals
@@ -40,7 +41,7 @@ class FocusWalkTest {
     private fun setScreen() = compose.setContent {
         NowShowingTheme {
             AppShell(route = "movies", entryId = "1", onNavigate = { opened = it }) {
-                LazyRow {
+                LazyRow(Modifier.railInset()) {
                     items(titles, key = { it }) { t ->
                         NsPosterCard(title = t, posterUrl = "", focusKey = "shelf:$t", onClick = {})
                     }
@@ -110,7 +111,7 @@ class FocusWalkTest {
         compose.setContent {
             NowShowingTheme {
                 AppShell("discover", if (showNext.value) "2" else "1", {}) {
-                    androidx.compose.foundation.layout.Row {
+                    androidx.compose.foundation.layout.Row(Modifier.railInset()) {
                         if (!dropOld.value) NsPosterCard(title = "Old", posterUrl = "", focusKey = "old", onClick = {})
                         if (showNext.value) NsPosterCard(title = "New", posterUrl = "", focusKey = "new", onClick = {})
                     }
