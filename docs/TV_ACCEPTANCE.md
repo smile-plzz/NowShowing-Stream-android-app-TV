@@ -1,8 +1,8 @@
 # Checks on a real TV
 
-## 1.6.0-rc.7: before it becomes 1.6.0
+## 1.6.0
 
-1. Move your library over as described in the [release notes](releases/v1.6.0-rc.7.md#installing-over-an-earlier-version). The watchlist and history should be complete.
+1. Move your library over as described in the [release notes](releases/v1.6.0.md#installing-over-an-earlier-version). The watchlist and history should be complete.
 2. Open and close the rail on every section. Movement should be smooth and the highlight should follow.
 3. Open a title from the middle of a grid, press Back, and check that the same poster has focus. Do the same with an episode.
 4. In Discover, open a collection, change a filter, open a title and come back.

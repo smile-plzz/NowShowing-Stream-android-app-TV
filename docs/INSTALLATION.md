@@ -4,12 +4,12 @@ Android TV / Google TV, Android 8.0 (API 26) or later. Samsung Tizen and LG webO
 
 ## Choose the right download
 
-Open [v1.6.0-rc.7](https://github.com/smile-plzz/NowShowing-Stream-android-app-TV/releases/tag/v1.6.0-rc.7), then expand Assets.
+Open [v1.6.0](https://github.com/smile-plzz/NowShowing-Stream-android-app-TV/releases/tag/v1.6.0), then expand Assets.
 
 | Download | Use |
 | --- | --- |
-| NowShowing-TV-1.6.0-rc.7-debug.apk | Installs as **NowShowing Preview**, package `com.nowshowing.tv.preview`. Use this to test alongside your existing app. |
-| NowShowing-TV-1.6.0-rc.7-release.apk | Minified build, package `com.nowshowing.tv`. An existing installation requires a matching signing certificate to update. |
+| NowShowing-TV-1.6.0-debug.apk | Installs as **NowShowing Preview**, package `com.nowshowing.tv.preview`. Use this to test alongside your existing app. |
+| NowShowing-TV-1.6.0-release.apk | Minified build, package `com.nowshowing.tv`. An existing installation requires a matching signing certificate to update. |
 
 Preview has separate, initially empty watchlist/history/settings. It does not copy or migrate data from the installed app. Its debug performance is not a measurement of minified release performance. The release contains checksums, public certificate fingerprints and exact build metadata. Source ZIP/TAR downloads are not installable apps.
 
@@ -29,7 +29,7 @@ Enable the appropriate debugging option on your TV and authorize your computer. 
 
 ```sh
 adb connect TV_IP:5555
-adb install -r NowShowing-TV-1.6.0-rc.7-debug.apk
+adb install -r NowShowing-TV-1.6.0-debug.apk
 adb shell am start -n com.nowshowing.tv.preview/com.nowshowing.tv.ui.MainActivity
 ```
 
@@ -46,7 +46,7 @@ Use the ports displayed on your TV. Disable debugging when finished.
 
 From 1.6.0-rc.7 on, install the new `-release.apk` over the old one. Your data stays.
 
-Coming from an earlier version, follow the [steps in the rc.7 notes](releases/v1.6.0-rc.7.md#installing-over-an-earlier-version) first. If Android reports a certificate mismatch, do not uninstall the app before you have exported your library.
+Coming from an earlier version, follow the [steps in the 1.6.0 notes](releases/v1.6.0.md#installing-over-an-earlier-version) first. If Android reports a certificate mismatch, do not uninstall the app before you have exported your library.
 
 ## First use
 
