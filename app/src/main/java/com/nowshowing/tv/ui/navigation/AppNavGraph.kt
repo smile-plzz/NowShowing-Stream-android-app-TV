@@ -15,7 +15,6 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.navArgument
 import com.nowshowing.tv.ui.browse.BrowseScreen
 import com.nowshowing.tv.ui.browse.BrowseViewModel
-import com.nowshowing.tv.BuildConfig
 import com.nowshowing.tv.ui.common.ReturnFocusScope
 import com.nowshowing.tv.ui.common.TitleActionsHost
 import com.nowshowing.tv.ui.discover.CollectionScreen
@@ -80,8 +79,7 @@ private fun Screens(navController: NavHostController) {
                         navController.navigate(Screen.Details.createRoute(imdbId, type))
                     },
                     onPlayClick = { imdbId, season, episode, type ->
-                        if (BuildConfig.WEB_SOURCES) navController.navigate(Screen.Player.createRoute(imdbId, season, episode, type))
-                        else navController.navigate(Screen.Details.createRoute(imdbId, type))
+                        navController.navigate(Screen.Player.createRoute(imdbId, season, episode, type))
                     },
                     onResume = playLibrary
                 )
@@ -204,8 +202,7 @@ private fun Screens(navController: NavHostController) {
                     type = type,
                     viewModel = detailsVm,
                     onPlay = { id, season, ep, t ->
-                        if (BuildConfig.WEB_SOURCES) navController.navigate(Screen.Player.createRoute(id, season, ep, t))
-                        else playLibrary(id, season, ep, t)
+                        navController.navigate(Screen.Player.createRoute(id, season, ep, t))
                     },
                     onPlayLibrary = playLibrary,
                     onSelectRecommended = { recId, recType ->
@@ -233,7 +230,7 @@ private fun Screens(navController: NavHostController) {
             }
 
             // Player Screen
-            if (BuildConfig.WEB_SOURCES) composable(
+            composable(
                 route = Screen.Player.route,
                 arguments = listOf(
                     navArgument("imdbId") { type = NavType.StringType },
