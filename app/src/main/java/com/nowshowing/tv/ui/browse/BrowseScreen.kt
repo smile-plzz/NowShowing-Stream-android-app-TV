@@ -1,5 +1,8 @@
 package com.nowshowing.tv.ui.browse
 
+import com.nowshowing.tv.ui.common.FocusKey
+import com.nowshowing.tv.ui.common.TitleRef
+import com.nowshowing.tv.ui.common.LocalTitleActions
 import com.nowshowing.tv.ui.common.NsActionButton
 import com.nowshowing.tv.ui.common.NsPosterCard
 import androidx.compose.foundation.background
@@ -40,7 +43,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.nowshowing.tv.ui.common.TvTopBar
 import com.nowshowing.tv.ui.theme.AccentCyan
 import com.nowshowing.tv.ui.theme.BgDark
 import com.nowshowing.tv.ui.theme.FocusBorder
@@ -57,6 +59,7 @@ fun BrowseScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val gridState = rememberLazyGridState()
+    val actions = LocalTitleActions.current
     var filterMenu by remember { mutableStateOf<String?>(null) }
     if (filterMenu != null) androidx.compose.material3.AlertDialog(
         onDismissRequest = { filterMenu = null },
@@ -85,8 +88,6 @@ fun BrowseScreen(
             .fillMaxSize()
             .background(BgDark)
     ) {
-        TvTopBar(currentRoute = if (kind == "tv") "tv" else "movies", onNavigate = onNavigate)
-
         // Header and Sort Bar
         Row(
             modifier = Modifier
@@ -156,7 +157,9 @@ fun BrowseScreen(
                         posterUrl = if (movie.poster != "N/A") movie.poster ?: "" else "",
                         year = movie.year,
                         rating = if (movie.imdbRating != "N/A") movie.imdbRating ?: "" else "",
-                        onClick = { onTitleClick(movie.imdbID, if (kind == "tv") "series" else "movie") }
+                        focusKey = FocusKey.of(kind, movie.imdbID),
+                        onClick = { onTitleClick(movie.imdbID, if (kind == "tv") "series" else "movie") },
+                        onContextAction = { actions(TitleRef(movie.imdbID, movie.title, movie.year, if (kind == "tv") "series" else "movie", movie.poster?.takeIf { it != "N/A" }.orEmpty())) }
                     )
                 }
             }

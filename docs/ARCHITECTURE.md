@@ -1,9 +1,9 @@
-# Current architecture — 1.6.0-rc.5
+# Current architecture — 1.6.0-rc.6
 
 This describes implemented source behavior. It supersedes historical Room/native-only designs. Device performance and provider compatibility require separate TV validation.
 
 ## Application and navigation
-`NowShowingApp` creates a Coil loader and initializes filter rules and metadata pruning on IO. `MainActivity` hosts Compose Navigation routes for Home, Browse, Mood, Search, Watchlist, Settings, Details and Player. Screen ViewModels expose StateFlow. There is no metadata backend, account service or cloud synchronization.
+`NowShowingApp` creates a Coil loader and initializes filter rules and metadata pruning on IO. `MainActivity` hosts `AppShell` (navigation rail and focus hand-over) around Compose Navigation routes for Home, Discover, Browse, Mood, Search, Watchlist, Settings, Details, Player and LibraryPlayer. Screen ViewModels expose StateFlow. There is no metadata backend, account service or cloud synchronization.
 
 Compose lazy lists/grids retain saveable scroll state within their Navigation entries. `ReturnFocusScope` saves the selected card/action key and restores it on return/resume; Details defaults to the Play action once it exists. Restoration does not repeatedly request focus during ordinary recomposition. Removed items may fall back to normal Compose focus behavior. Physical remote testing remains necessary.
 
@@ -41,7 +41,10 @@ Web playback enters directly with pointer input focused. App controls are availa
 
 No current provider exposes a verified completion/progress contract to this app. Web opening history is recorded, but web timestamp resume and automatic next episode are not claimed. Series controls expose manual Next episode and season/episode selection. Next resolves actual episode numbers and known season boundaries; missing metadata yields an explanation. Source changes cancel pending advancement.
 
-`PlaybackPreferences` persists default-on autoplay. For supported native series, a genuine `STATE_ENDED` event bound to the current source instance prepares a ten-second cancelable countdown; OFF requires manual activation. Duplicate/stale events are ignored per session. No native sources are registered after demo removal, so this is not advertised as web autoplay. There is no post-movie recommendation overlay for web completion; related titles appear on Details.
+`PlaybackPreferences` persists default-on autoplay. For supported native series, a genuine `STATE_ENDED` event bound to the current source instance prepares a ten-second cancelable countdown; OFF requires manual activation. Duplicate/stale events are ignored per session. No native sources are registered in `SourceRegistry`, so this is not advertised as web autoplay. There is no post-movie recommendation overlay for web completion; related titles appear on Details.
+
+## Library playback
+Separate from `SourceRegistry`. `LibraryResolver` asks each `PlaybackProvider` (the viewer's Jellyfin servers, and the Internet Archive for public domain films) for candidates; `PlaybackRecovery` decides between retrying, switching and giving up. `LibraryPlayerViewModel` owns the Media3 player, writes `continue_watching` and starts the next episode. It never falls back to web sources. See [the handoff](NOWSHOWING_REFACTOR_HANDOFF.md).
 
 ## Performance bounds
 Coil decoded image memory is capped at 16 MiB, disk at 50 MiB. Poster requests remain 300×450; backdrops 1280×720. Poster crossfades and unfocused card shadows are removed. Lazy item keys remain stable. Home loads shelves sequentially, with metadata calls bounded to two, and displays three genre rows rather than five. These are engineering limits, not measured frame-rate claims. Navigation-heavy and long-session behavior needs the TV workload in TV_ACCEPTANCE.md.
@@ -52,7 +55,7 @@ Coil decoded image memory is capped at 16 MiB, disk at 50 MiB. Poster requests r
 Settings shows installed version/code/commit, build variant, device model, Android/API, WebView, public signing certificate SHA-256, cache payload/image sizes, heap snapshot and safe metadata error categories. Reports exclude viewing history, provider URLs, keys and device serials. Copy/share uses the Android clipboard/share chooser; TVs without targets can photograph the visible report. A heap snapshot is not a memory-leak diagnosis. Certificate permanence cannot be inferred from the APK; compare it with the previous install.
 
 ## Final TV UI pass
-Primary navigation is a bounded LazyRow rather than an overflowing fixed Row. Tabs expose selection semantics and one focus target. Settings keeps five section tabs above a keyed scrolling body; Metadata opens initially when a metadata failure is recorded. Busy actions are disabled and diagnostic exports require a completed report. The report dialog has focusable text chunks and restores focus on close.
+Primary navigation is a rail along the left edge (`ui/navigation/AppShell.kt`). Its items expose selection semantics and one focus target. Settings keeps five section tabs above a keyed scrolling body; Metadata opens initially when a metadata failure is recorded. Busy actions are disabled and diagnostic exports require a completed report. The report dialog has focusable text chunks and restores focus on close.
 
 Poster cards use AsyncImage with stable dimensions and static loading/error text instead of SubcomposeAsyncImage per lazy item. Browse has retry/settings recovery actions; Mood cancels superseded work and distinguishes service failure from no matching recommendations. First-use pointer hints hide after eight seconds; app controls/help remain available. These changes are covered by JVM Compose layout/interaction tests, not a claim of physical-TV profiling.
 

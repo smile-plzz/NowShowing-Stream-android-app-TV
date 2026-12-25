@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Audit R3: all metadata, catalog, update and provider URLs are HTTPS. Cleartext is denied. -->
+<!--
+  Home media servers are usually plain HTTP on a private address, and this file cannot express address ranges,
+  so the restriction lives in code: library/LibraryServers.kt (ServerAddress) accepts http only for private
+  addresses. Metadata, catalog, update and Internet Archive URLs are HTTPS constants, and the web player
+  rejects every request that is not HTTPS.
+-->
 <network-security-config>
-    <base-config cleartextTrafficPermitted="false" />
+    <base-config cleartextTrafficPermitted="true" />
 </network-security-config>

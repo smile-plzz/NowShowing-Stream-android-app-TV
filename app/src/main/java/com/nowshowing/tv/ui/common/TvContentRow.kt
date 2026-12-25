@@ -40,6 +40,7 @@ fun TvContentRow(
     if (items.isEmpty() && !isLoading) return
 
     val listState = rememberLazyListState()
+    val actions = LocalTitleActions.current
 
     Column(
         modifier = modifier
@@ -87,7 +88,8 @@ fun TvContentRow(
                     posterUrl = if (movie.poster != "N/A") movie.poster ?: "" else "",
                     year = movie.year,
                     rating = if (movie.imdbRating != "N/A") movie.imdbRating ?: "" else "",
-                    onClick = { onItemClick(movie) }
+                    onClick = { onItemClick(movie) },
+                    onContextAction = { actions(TitleRef(movie.imdbID, movie.title, movie.year, if (movie.type == "series") "series" else "movie", movie.poster?.takeIf { it != "N/A" }.orEmpty())) }
                 )
             }
         }

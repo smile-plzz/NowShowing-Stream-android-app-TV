@@ -1,6 +1,8 @@
 package com.nowshowing.tv.ui.home
 
+import com.nowshowing.tv.ui.common.LocalTitleActions
 import com.nowshowing.tv.ui.common.NsActionButton
+import com.nowshowing.tv.ui.common.TitleRef
 import com.nowshowing.tv.ui.common.NsPosterCard
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -25,6 +27,7 @@ import com.nowshowing.tv.ui.theme.*
 @Composable
 internal fun RecentlyOpenedRow(items: List<RecentItem>, onOpen: (RecentItem) -> Unit) {
     val rowState = rememberLazyListState()
+    val actions = LocalTitleActions.current
     Column(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
         Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.history_recently_opened), color = TextPrimary, fontSize = 20.sp,
             modifier = Modifier.padding(horizontal = 48.dp))
@@ -35,7 +38,8 @@ internal fun RecentlyOpenedRow(items: List<RecentItem>, onOpen: (RecentItem) -> 
             items(items, key = { it.imdbID }) { item ->
                 NsPosterCard(title = item.title, posterUrl = item.poster, year = item.year,
                     badge = item.badge, focusKey = FocusKey.of("recent", item.imdbID),
-                    onClick = { onOpen(item) })
+                    onClick = { onOpen(item) },
+                    onContextAction = { actions(TitleRef(item.imdbID, item.title, item.year, item.type, item.poster)) })
             }
         }
     }

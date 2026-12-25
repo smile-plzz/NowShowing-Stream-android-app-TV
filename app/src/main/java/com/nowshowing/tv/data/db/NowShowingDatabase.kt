@@ -42,7 +42,9 @@ data class LibraryBackup(
     val exportedAt: Long = System.currentTimeMillis(),
     val watchlist: List<WatchlistItem> = emptyList(),
     val recentlyOpened: List<RecentItem> = emptyList(),
-    val watchedEpisodes: List<WatchedEpisodeItem> = emptyList()
+    val watchedEpisodes: List<WatchedEpisodeItem> = emptyList(),
+    /** Added in 1.6.0-rc.6. Older backups lack it, and older app versions ignore it, so the version stays 1. */
+    val continueWatching: List<ContinueItem> = emptyList()
 )
 
 data class LibraryImportResult(
@@ -558,7 +560,8 @@ class NowShowingDatabase(context: Context) : SQLiteOpenHelper(context, DATABASE_
             exportedAt = System.currentTimeMillis(),
             watchlist = getWatchlist(),
             recentlyOpened = getRecentlyOpened(),
-            watchedEpisodes = getAllWatchedEpisodes()
+            watchedEpisodes = getAllWatchedEpisodes(),
+            continueWatching = getContinueWatching()
         )
     }
 
@@ -577,9 +580,12 @@ class NowShowingDatabase(context: Context) : SQLiteOpenHelper(context, DATABASE_
                 }
             }
             // Merge recently opened
+            val openedHere = getRecentlyOpened().associateBy { it.imdbID }
             for (item in backup.recentlyOpened) {
                 if (item.imdbID.matches(Regex("tt\\d+"))) {
-                    upsertRecentlyOpened(item)
+                    // Never replace what was opened more recently on this TV.
+                    if ((openedHere[item.imdbID]?.updatedAt ?: 0L) <= item.updatedAt) upsertRecentlyOpened(item)
+                    if (item.watched) setRecentlyWatched(item.imdbID, true)
                     rCount++
                 }
             }
@@ -588,6 +594,12 @@ class NowShowingDatabase(context: Context) : SQLiteOpenHelper(context, DATABASE_
                 if (item.imdbID.matches(Regex("tt\\d+"))) {
                     setEpisodeWatched(item.imdbID, item.season, item.episode, true)
                     eCount++
+                }
+            }
+            val resumableHere = getContinueWatching().associateBy { it.imdbID }
+            for (item in backup.continueWatching) {
+                if (item.imdbID.matches(Regex("tt\\d+")) && (resumableHere[item.imdbID]?.updatedAt ?: 0L) <= item.updatedAt) {
+                    upsertContinueWatching(item)
                 }
             }
             db.setTransactionSuccessful()

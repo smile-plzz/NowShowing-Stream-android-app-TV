@@ -38,7 +38,9 @@ fun WatchlistScreen(
         presentWatchlist(uiState.items, selectedType, selectedSort)
     }
 
-    LaunchedEffect(Unit) {
+    val actions = LocalTitleActions.current
+    val changes by LibraryChanges.version.collectAsStateWithLifecycle()
+    LaunchedEffect(changes) {
         viewModel.loadWatchlist()
     }
 
@@ -58,8 +60,6 @@ fun WatchlistScreen(
         Column(
             modifier = Modifier.fillMaxSize()
         ) {
-            TvTopBar(currentRoute = "watchlist", onNavigate = onNavigate)
-
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -68,55 +68,50 @@ fun WatchlistScreen(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.Bottom
                 ) {
-                    Column {
-                        Text(
-                            text = "Your Watchlist",
-                            style = NsTypography.Title,
-                            color = NsTextPrimary
-                        )
-                        Text(
-                            text = "${visibleItems.size} of ${uiState.items.size} saved titles",
-                            style = NsTypography.Caption,
-                            color = NsTextSecondary
+                    Text(text = "Your Watchlist", style = NsTypography.Title, color = NsTextPrimary)
+                    Text(
+                        text = "${visibleItems.size} of ${uiState.items.size} saved titles",
+                        style = NsTypography.Caption,
+                        color = NsTextSecondary
+                    )
+                }
+                Spacer(Modifier.height(10.dp))
+
+                // Action buttons: Filter, Sort, Mode, Find
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    item {
+                        NsButton(
+                            label = selectedType.label,
+                            variant = NsButtonVariant.Secondary,
+                            onClick = {
+                                selectedType = WatchlistType.entries[(selectedType.ordinal + 1) % WatchlistType.entries.size]
+                            }
                         )
                     }
-
-                    // Action buttons: Filter, Sort, Mode, Find
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        item {
-                            NsButton(
-                                label = selectedType.label,
-                                variant = NsButtonVariant.Secondary,
-                                onClick = {
-                                    selectedType = WatchlistType.entries[(selectedType.ordinal + 1) % WatchlistType.entries.size]
-                                }
-                            )
-                        }
-                        item {
-                            NsButton(
-                                label = selectedSort.label,
-                                variant = NsButtonVariant.Secondary,
-                                onClick = {
-                                    selectedSort = WatchlistSort.entries[(selectedSort.ordinal + 1) % WatchlistSort.entries.size]
-                                }
-                            )
-                        }
-                        item {
-                            NsButton(
-                                label = if (isRemoveMode) "Mode: Remove On Click" else "Mode: Open",
-                                variant = if (isRemoveMode) NsButtonVariant.Destructive else NsButtonVariant.Secondary,
-                                onClick = { isRemoveMode = !isRemoveMode }
-                            )
-                        }
-                        item {
-                            NsButton(
-                                label = "Find Titles",
-                                variant = NsButtonVariant.Secondary,
-                                onClick = { onNavigate("search") }
-                            )
-                        }
+                    item {
+                        NsButton(
+                            label = selectedSort.label,
+                            variant = NsButtonVariant.Secondary,
+                            onClick = {
+                                selectedSort = WatchlistSort.entries[(selectedSort.ordinal + 1) % WatchlistSort.entries.size]
+                            }
+                        )
+                    }
+                    item {
+                        NsButton(
+                            label = if (isRemoveMode) "Mode: Remove On Click" else "Mode: Open",
+                            variant = if (isRemoveMode) NsButtonVariant.Destructive else NsButtonVariant.Secondary,
+                            onClick = { isRemoveMode = !isRemoveMode }
+                        )
+                    }
+                    item {
+                        NsButton(
+                            label = "Find Titles",
+                            variant = NsButtonVariant.Secondary,
+                            onClick = { onNavigate("search") }
+                        )
                     }
                 }
 
@@ -161,7 +156,7 @@ fun WatchlistScreen(
                                         onTitleClick(movie.imdbID, movie.type)
                                     }
                                 },
-                                onContextAction = { viewModel.removeItem(movie) }
+                                onContextAction = { actions(TitleRef(movie.imdbID, movie.title, movie.year, movie.type, movie.poster)) }
                             )
                         }
                     }

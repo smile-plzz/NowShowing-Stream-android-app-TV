@@ -11,7 +11,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import com.nowshowing.tv.data.repository.MetadataHealth
-import com.nowshowing.tv.ui.common.TvTopBar
 import com.nowshowing.tv.ui.settings.SettingsScreen
 import com.nowshowing.tv.ui.settings.SettingsViewModel
 import com.nowshowing.tv.ui.theme.NowShowingTheme
@@ -29,14 +28,6 @@ class TvPolishTest {
     private val store = ViewModelStore()
     @Before fun setup() { MetadataHealth.retry() }
     @After fun teardown() { store.clear(); MetadataHealth.retry() }
-
-    @Test fun narrowNavigationKeepsSettingsReachable() {
-        var destination = ""
-        compose.setContent { NowShowingTheme { Box(Modifier.width(640.dp)) { TvTopBar("home", { destination = it }) } } }
-        compose.onNodeWithTag("primary-navigation").performScrollToNode(hasText("Settings"))
-        compose.onNodeWithText("Settings").assertIsDisplayed().performClick()
-        assertEquals("settings", destination)
-    }
 
     @Test fun busyActionIsDisabled() {
         compose.setContent { NowShowingTheme { NsActionButton("Updating…", null, enabled = false) {} } }

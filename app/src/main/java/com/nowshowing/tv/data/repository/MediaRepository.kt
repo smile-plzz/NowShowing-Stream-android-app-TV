@@ -442,7 +442,10 @@ class MediaRepository(
 
     suspend fun importLibraryJson(jsonString: String): com.nowshowing.tv.data.db.LibraryImportResult = withContext(Dispatchers.IO) {
         if (jsonString.length > 5 * 1024 * 1024) throw IllegalArgumentException("Backup file exceeds 5MB limit")
-        val backup = runCatching { gson.fromJson(jsonString, com.nowshowing.tv.data.db.LibraryBackup::class.java) }.getOrNull()
+        val backup = runCatching {
+            val json = com.google.gson.JsonParser.parseString(jsonString).asJsonObject
+            gson.fromJson(com.nowshowing.tv.data.db.ShrunkBackup.restoreKeys(json), com.nowshowing.tv.data.db.LibraryBackup::class.java)
+        }.getOrNull()
             ?: throw IllegalArgumentException("Malformed library backup JSON")
         if (backup.version != 1) throw IllegalArgumentException("Unsupported backup version: ${backup.version}")
         db.importLibrary(backup)

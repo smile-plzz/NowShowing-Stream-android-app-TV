@@ -104,7 +104,7 @@ fun NsPosterCard(
                     shape = RoundedCornerShape(NsShape.cardRadius)
                 )
                 .semantics { contentDescription = listOf(title, year, badge.orEmpty()).filter { it.isNotBlank() }.joinToString(", ") }
-                .focusRequester(returnRequester)
+                .returnFocus(returnRequester)
                 .then(if (onContextAction == null) Modifier else Modifier.tvKeys {
                     if (it == TvKey.Menu || it == TvKey.LongSelect) { onContextAction(); true } else false
                 })
@@ -276,111 +276,6 @@ fun <T> NsShelf(
             ) {
                 items(items) { item ->
                     itemContent(item)
-                }
-            }
-        }
-    }
-}
-
-/**
- * 3. NsNavBar: Text tabs with Apple-like restraint.
- * Selected: primary text + 2dp accent underline; others secondary text. No heavy pill backgrounds.
- */
-data class NsNavDestination(val route: String, val label: String, val icon: ImageVector? = null)
-
-@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
-@Composable
-fun NsNavBar(
-    destinations: List<NsNavDestination>,
-    currentRoute: String,
-    onNavigate: (String) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(72.dp)
-            .background(NsBackground)
-            .padding(horizontal = NsSpacing.safeMarginHorizontal),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        // App Wordmark
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .size(10.dp)
-                    .clip(RoundedCornerShape(3.dp))
-                    .background(NsAccent)
-            )
-            Spacer(modifier = Modifier.width(NsSpacing.xs))
-            Text(
-                text = "NOWSHOWING",
-                style = NsTypography.Headline,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 1.2.sp,
-                color = NsTextPrimary
-            )
-        }
-
-        // Navigation text tabs
-        val tabState = androidx.compose.foundation.lazy.rememberLazyListState()
-        LaunchedEffect(currentRoute) {
-            val idx = destinations.indexOfFirst { it.route == currentRoute }
-            if (idx >= 0) tabState.scrollToItem(idx)
-        }
-        val activeTab = remember { FocusRequester() }
-        val hasActive = destinations.any { it.route == currentRoute }
-        LazyRow(
-            state = tabState,
-            horizontalArrangement = Arrangement.spacedBy(NsSpacing.md, Alignment.End),
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .weight(1f)
-                .testTag("primary-navigation")
-                // Entering the bar (Up from content) lands on the active tab, per UX spec section 2.
-                .focusProperties { enter = { if (hasActive) activeTab else FocusRequester.Default } }
-                .focusGroup()
-        ) {
-            items(destinations, key = { it.route }) { dest ->
-                val isSelected = dest.route == currentRoute
-                val interaction = remember { MutableInteractionSource() }
-                val isFocused by interaction.collectIsFocusedAsState()
-
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier
-                        .then(if (isSelected) Modifier.focusRequester(activeTab) else Modifier)
-                        .clickable(
-                            interactionSource = interaction,
-                            indication = null,
-                            role = Role.Tab,
-                            onClick = { if (!isSelected) onNavigate(dest.route) }
-                        )
-                        .focusable(interactionSource = interaction)
-                        .padding(horizontal = NsSpacing.xs, vertical = NsSpacing.xs)
-                        .semantics { selected = isSelected }
-                ) {
-                    Text(
-                        text = dest.label,
-                        style = NsTypography.Caption,
-                        fontSize = 17.sp,
-                        fontWeight = if (isSelected || isFocused) FontWeight.SemiBold else FontWeight.Normal,
-                        color = when {
-                            isFocused -> NsAccent
-                            isSelected -> NsTextPrimary
-                            else -> NsTextSecondary
-                        }
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    // 2dp accent underline for selected or focused
-                    Box(
-                        modifier = Modifier
-                            .height(2.dp)
-                            .width(if (isSelected || isFocused) 24.dp else 0.dp)
-                            .background(if (isFocused) NsAccent else if (isSelected) NsTextPrimary else Color.Transparent)
-                    )
                 }
             }
         }

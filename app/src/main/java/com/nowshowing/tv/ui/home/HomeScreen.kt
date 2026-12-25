@@ -1,5 +1,6 @@
 package com.nowshowing.tv.ui.home
 
+import com.nowshowing.tv.ui.common.returnFocus
 import com.nowshowing.tv.ui.common.NsActionButton
 import com.nowshowing.tv.ui.common.NsPosterCard
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -73,7 +74,9 @@ import com.nowshowing.tv.data.db.ContinueItem
 import com.nowshowing.tv.data.model.OmdbTitleDetail
 import com.nowshowing.tv.ui.common.TvContentRow
 import com.nowshowing.tv.ui.common.FocusKey
-import com.nowshowing.tv.ui.common.TvTopBar
+import com.nowshowing.tv.ui.common.LibraryChanges
+import com.nowshowing.tv.ui.common.LocalTitleActions
+import com.nowshowing.tv.ui.common.TitleRef
 import com.nowshowing.tv.ui.theme.*
 
 @Composable
@@ -81,8 +84,11 @@ fun HomeScreen(
     viewModel: HomeViewModel,
     onNavigate: (String) -> Unit,
     onTitleClick: (String, String) -> Unit,
-    onPlayClick: (String, Int, Int, String) -> Unit
+    onPlayClick: (String, Int, Int, String) -> Unit,
+    onResume: (String, Int, Int, String) -> Unit
 ) {
+    val changes by LibraryChanges.version.collectAsStateWithLifecycle()
+    LaunchedEffect(changes) { if (changes > 0) viewModel.refreshHistory() }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
     val recoveryFocus = remember { androidx.compose.ui.focus.FocusRequester() }
@@ -92,7 +98,7 @@ fun HomeScreen(
         uiState.genreRows.all { it.items.isEmpty() }
     LaunchedEffect(emptyFailure) {
         if (emptyFailure && !focusedRecovery) {
-            listState.scrollToItem(1 + (if (uiState.recentlyOpened.isNotEmpty()) 1 else 0) + (if (uiState.continueWatching.isNotEmpty()) 1 else 0))
+            listState.scrollToItem((if (uiState.recentlyOpened.isNotEmpty()) 1 else 0) + (if (uiState.continueWatching.isNotEmpty()) 1 else 0))
             withFrameNanos { }
             focusedRecovery = runCatching { recoveryFocus.requestFocus(); true }.getOrDefault(false)
         }
@@ -124,33 +130,12 @@ fun HomeScreen(
             .fillMaxSize()
             .background(BgDark)
     ) {
-        // Sticky TV Top Bar
-        TvTopBar(currentRoute = "home", onNavigate = onNavigate)
-
         run {
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(bottom = 48.dp)
             ) {
-                item(key = "history_heading") {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 48.dp, vertical = 12.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.home_find_your_next_watch), color = TextMuted, fontSize = 16.sp)
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            NsActionButton(if (uiState.isLoading) "Loading…" else "Refresh", null, enabled = !uiState.isLoading) { viewModel.retryMetadata() }
-                            NsActionButton("Manage history", null, modifier = Modifier.focusRequester(historyFocus)) { manageHistory = true }
-                        }
-                    }
-                }
-                if (uiState.recentlyOpened.isNotEmpty()) {
-                    item(key = "recently_opened") {
-                        RecentlyOpenedRow(uiState.recentlyOpened) {
-                            onPlayClick(it.imdbID, it.season, it.episode, it.type)
-                        }
-                    }
-                }
                 // Hero Banner
                 uiState.heroTitle?.let { hero ->
                     item(key = "hero_banner") {
@@ -185,12 +170,19 @@ fun HomeScreen(
                         ContinueWatchingRow(
                             items = uiState.continueWatching,
                             onItemClick = { item ->
-                                onPlayClick(item.imdbID, item.season, item.episode, item.type)
+                                onResume(item.imdbID, item.season, item.episode, item.type)
                             }
                         )
                     }
                 }
 
+                if (uiState.recentlyOpened.isNotEmpty()) {
+                    item(key = "recently_opened") {
+                        RecentlyOpenedRow(uiState.recentlyOpened) {
+                            onPlayClick(it.imdbID, it.season, it.episode, it.type)
+                        }
+                    }
+                }
                 if (uiState.isLoading || uiState.message != null) item(key = "load_feedback") {
                     Column(Modifier.padding(horizontal = 48.dp, vertical = 8.dp)) {
                         if (uiState.isLoading) Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.home_loading_more_shelves), color = TextMuted, fontSize = 16.sp)
@@ -226,6 +218,17 @@ fun HomeScreen(
                             title = "Curated TV Shows", isLoading = uiState.isLoading, items = uiState.popularTv,
                             onItemClick = { m -> onTitleClick(m.imdbID, "series") }
                         )
+                    }
+                }
+                item(key = "history_heading") {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 48.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.home_find_your_next_watch), color = TextMuted, fontSize = 16.sp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            NsActionButton(if (uiState.isLoading) "Loading…" else "Refresh", null, enabled = !uiState.isLoading) { viewModel.retryMetadata() }
+                            NsActionButton("Manage history", null, modifier = Modifier.focusRequester(historyFocus)) { manageHistory = true }
+                        }
                     }
                 }
             }
@@ -429,7 +432,7 @@ fun TvActionButton(
                 color = if (isFocused) NsAccent else NsSeparator,
                 shape = RoundedCornerShape(NsShape.smallControlRadius)
             )
-            .focusRequester(actionFocus)
+            .returnFocus(actionFocus)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -459,13 +462,14 @@ private fun ContinueWatchingRow(
     items: List<ContinueItem>,
     onItemClick: (ContinueItem) -> Unit
 ) {
+    val actions = LocalTitleActions.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 12.dp)
     ) {
         Text(
-            text = "Continue Watching · Direct streams",
+            text = androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.home_continue),
             color = TextPrimary,
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
@@ -486,7 +490,8 @@ private fun ContinueWatchingRow(
                     year = item.year,
                     badge = epBadge,
                     progressFraction = item.progressFraction,
-                    onClick = { onItemClick(item) }
+                    onClick = { onItemClick(item) },
+                    onContextAction = { actions(TitleRef(item.imdbID, item.title, item.year, item.type, item.poster)) }
                 )
             }
         }

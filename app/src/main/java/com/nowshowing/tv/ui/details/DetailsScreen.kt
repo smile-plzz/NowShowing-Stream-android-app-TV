@@ -1,5 +1,10 @@
 package com.nowshowing.tv.ui.details
 
+import com.nowshowing.tv.ui.browse.startYear
+import com.nowshowing.tv.library.TitleRequest
+import com.nowshowing.tv.library.runtimeMinutes
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import com.nowshowing.tv.ui.common.NsActionButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -62,7 +67,6 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.nowshowing.tv.domain.source.SourceRegistry
 import com.nowshowing.tv.ui.common.TvContentRow
-import com.nowshowing.tv.ui.common.TvTopBar
 import com.nowshowing.tv.ui.theme.*
 
 @Composable
@@ -70,8 +74,8 @@ fun DetailsScreen(
     imdbId: String,
     type: String,
     viewModel: DetailsViewModel,
-    onNavigate: (String) -> Unit,
     onPlay: (String, Int, Int, String) -> Unit,
+    onPlayLibrary: (String, Int, Int, String) -> Unit,
     onSelectRecommended: (String, String) -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -87,8 +91,6 @@ fun DetailsScreen(
             .fillMaxSize()
             .background(BgDark)
     ) {
-        TvTopBar(currentRoute = "", onNavigate = onNavigate)
-
         if (uiState.isLoading) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = AccentCyan)
@@ -291,7 +293,10 @@ fun DetailsScreen(
                                     Spacer(modifier = Modifier.height(14.dp))
 
                                     // Primary Action Buttons Row
-                                    Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                                    Row(
+                                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                                        modifier = Modifier.horizontalScroll(rememberScrollState())
+                                    ) {
                                         // Play / Resume Button
                                         DetailActionButton(
                                             label = playLabel(uiState.type, uiState.selectedSeason, uiState.selectedEpisode),
@@ -306,6 +311,13 @@ fun DetailsScreen(
                                                 )
                                             }
                                         )
+
+                                        LibraryPlayButton(
+                                            TitleRequest(
+                                                detail.imdbID, detail.title, startYear(detail.year), uiState.type == "series",
+                                                uiState.selectedSeason, uiState.selectedEpisode, runtimeMinutes(detail.runtime)
+                                            )
+                                        ) { onPlayLibrary(detail.imdbID, uiState.selectedSeason, uiState.selectedEpisode, uiState.type) }
 
                                         // Watchlist Toggle
                                         DetailActionButton(
