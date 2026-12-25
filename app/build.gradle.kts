@@ -40,8 +40,9 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".preview"
-            // Published Preview builds must also update in place. Without a key this is the usual debug key.
-            signingConfig = signingConfigs.getByName("release")
+            // Published Preview builds must also update in place, so they use the permanent key when it is present.
+            signingConfigs.getByName("release").takeIf { it.storeFile != signingConfigs.getByName("debug").storeFile }
+                ?.let { signingConfig = it }
         }
         release {
             isMinifyEnabled = true
