@@ -132,10 +132,6 @@ On a real TV, check: rail and Back on every screen, long-press on a card, Discov
 
 Phase 1 and 2 together, because they change every screen and carry no playback risk. They are built here with the later phases, but can be accepted first by testing navigation and Discover without adding a server.
 
-## Library edition
-
-`./gradlew assembleRelease -PwebSources=false` builds an edition without the web sources and their player. It has its own package name (`com.nowshowing.tv.library`) and label, so it installs beside the standard app. The standard build is the default and the unit tests expect it.
-
 ## Releasing
 
 **Signing comes first.** Releases so far carry throwaway development keys, so Android will refuse to install rc.6 over rc.5, and uninstalling rc.5 deletes its data. Export copies the library to the TV's clipboard, not to a file, so move it through the side-by-side Preview app:
