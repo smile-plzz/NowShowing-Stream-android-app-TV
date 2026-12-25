@@ -2,9 +2,9 @@
 
 A film and series discovery app for Android TV and Google TV, by Ismail Hossain.
 
-**Current version: 1.6.0-rc.7 · Android version code 16006** · [Download](https://github.com/smile-plzz/NowShowing-Stream-android-app-TV/releases) · [What's new](docs/releases/v1.6.0-rc.7.md) · [How to install](docs/INSTALLATION.md)
+**Current version: 1.6.0 · Android version code 16007** · [Download](https://github.com/smile-plzz/NowShowing-Stream-android-app-TV/releases) · [What's new](docs/releases/v1.6.0.md) · [How to install](docs/INSTALLATION.md)
 
-**Updating from an earlier version?** Export your library first. The [release notes](docs/releases/v1.6.0-rc.7.md#installing-over-an-earlier-version) explain why and how.
+**Updating from a version before 1.6.0-rc.7?** Export your library first. The [release notes](docs/releases/v1.6.0.md#installing-over-an-earlier-version) explain why and how.
 
 ## What it does
 

@@ -1,3 +1,7 @@
+# 1.6.0 (16007): Discover, your own media servers and smoother navigation
+
+The same app as 1.6.0-rc.7, published as the stable version. The [release notes](docs/releases/v1.6.0.md) cover everything new since rc.5 and how to update.
+
 # 1.6.0-rc.7 (16006): smoother navigation, one look, smaller app
 
 - **Navigation.** The rail opens and closes as one smooth movement, and its highlight glides between sections. Sections, title pages and the player each have their own short transition, and side panels slide in and out. Choosing a section always opens that section, even from a title page.
