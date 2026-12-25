@@ -258,4 +258,5 @@
     <string name="history_remove_from_continue_watching">Remove from Continue Watching</string>
     <string name="history_mark_unwatched">Mark unwatched</string>
     <string name="history_mark_watched">Mark watched</string>
+    <string name="settings_clipboard_empty">Nothing to paste. Export a backup first, then come straight back here.</string>
 </resources>

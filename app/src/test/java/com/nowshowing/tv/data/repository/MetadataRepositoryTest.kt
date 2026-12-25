@@ -1,5 +1,6 @@
 package com.nowshowing.tv.data.repository
 
+import okhttp3.ResponseBody.Companion.toResponseBody
 import com.nowshowing.tv.data.api.OmdbApiService
 import com.nowshowing.tv.data.db.NowShowingDatabase
 import com.nowshowing.tv.data.model.*
@@ -172,7 +173,17 @@ class MetadataRepositoryTest {
         assertEquals(beforeCalls + 1, api.calls)
         assertTrue(com.nowshowing.tv.diagnostics.MetadataMetrics.diskHits.get() > diskBefore)
     }
+    @Test fun aSpentDailyLimitIsNotReportedAsABadKey() = runBlocking {
+        api.httpError = "{\"Response\":\"False\",\"Error\":\"Request limit reached!\"}"
+        repository.search("limit")
+        assertEquals(MetadataFailure.QUOTA, MetadataHealth.failure.value)
+        MetadataHealth.retry()
+        api.httpError = "{\"Response\":\"False\",\"Error\":\"Invalid API key!\"}"
+        repository.search("bad key")
+        assertEquals(MetadataFailure.KEY, MetadataHealth.failure.value)
+    }
     private class FakeApi : OmdbApiService {
+        var httpError: String? = null
         val rejectedKeys = mutableSetOf<String>()
         val usedKeys = mutableListOf<String>()
         val years = mutableListOf<Int?>()
@@ -182,6 +193,7 @@ class MetadataRepositoryTest {
         var networkFailure = false
         override suspend fun searchTitles(apiKey: String, query: String, page: Int, type: String?, year: Int?): OmdbSearchResponse {
             calls++; usedKeys.add(apiKey); years.add(year); delay(5)
+            httpError?.let { throw retrofit2.HttpException(retrofit2.Response.error<Any>(401, it.toResponseBody())) }
             if (networkFailure) throw java.io.IOException("URL with secret must never reach diagnostics")
             val responseError = if (apiKey in rejectedKeys) "Invalid API key!" else error
             return OmdbSearchResponse(emptyList(), "0", if (responseError == null) "True" else "False", responseError)

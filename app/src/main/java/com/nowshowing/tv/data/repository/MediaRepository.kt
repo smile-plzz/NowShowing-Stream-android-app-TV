@@ -103,6 +103,17 @@ class MediaRepository(
         )
     }
 
+    private fun failureOf(e: Exception): MetadataFailure = when {
+        e is MetadataUnavailable -> e.failure
+        e is java.io.IOException -> MetadataFailure.NETWORK
+        // OMDb answers 401 both for a bad key and for a good key that is out of requests for the day.
+        e is retrofit2.HttpException && e.code() == 401 -> classifyMetadataError(
+            runCatching { e.response()?.errorBody()?.string() }.getOrNull()
+        ).takeIf { it == MetadataFailure.QUOTA } ?: MetadataFailure.KEY
+        e is retrofit2.HttpException && e.code() == 429 -> MetadataFailure.QUOTA
+        else -> MetadataFailure.SERVICE
+    }
+
     private suspend fun <T> request(fetch: suspend (String) -> T, error: (T) -> String?): T =
         networkSlots.withPermit {
             MetadataHealth.check()
@@ -126,13 +137,7 @@ class MediaRepository(
                     return@withPermit result
                 } catch (cancelled: CancellationException) { throw cancelled
                 } catch (e: Exception) {
-                    val failure = when {
-                        e is MetadataUnavailable -> e.failure
-                        e is java.io.IOException -> MetadataFailure.NETWORK
-                        e is retrofit2.HttpException && e.code() == 401 -> MetadataFailure.KEY
-                        e is retrofit2.HttpException && e.code() == 429 -> MetadataFailure.QUOTA
-                        else -> MetadataFailure.SERVICE
-                    }
+                    val failure = failureOf(e)
                     if (failure == MetadataFailure.KEY && MetadataHealth.generation == generation) {
                         keySelection.reject(key, keys, generation)
                     } else {
@@ -469,8 +474,14 @@ class MediaRepository(
             } else {
                 Result.failure(IllegalStateException("OMDb rejected key: title not returned"))
             }
+        } catch (cancelled: CancellationException) { throw cancelled
         } catch (e: Exception) {
-            Result.failure(e)
+            val message = when (val failure = failureOf(e)) {
+                MetadataFailure.KEY -> "OMDb does not accept this key."
+                MetadataFailure.QUOTA -> "This key has no requests left today. Try again tomorrow."
+                else -> failure.message
+            }
+            Result.failure(IllegalStateException(message))
         }
     }
 }

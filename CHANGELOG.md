@@ -11,6 +11,8 @@ Fixed:
 - Updates to the online catalogue take effect again. The app had been rejecting them because one section holds more than 100 titles.
 - "Mark earlier episodes watched" uses the real length of each season. It used to assume 24 episodes.
 - Buttons that turn busy, such as Refresh and Check for updates, keep focus. The navigation rail used to open by itself.
+- When the shared OMDb key has no requests left for the day, the app says so. It used to call the key invalid.
+- Importing a library starts on **Paste**, not behind the keyboard, and says what went wrong if it fails.
 - The update check recognises rc.10 as newer than rc.9, and offers pre-releases only to people already on one.
 
 The web sources, Discover's index, the library backup format and the database are unchanged.

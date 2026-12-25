@@ -73,6 +73,15 @@ class TvPolishTest {
         compose.onNodeWithText("Privacy & Metadata").assertIsSelected()
     }
 
+    @OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
+    @Test fun goingUpFromAPageLandsOnItsOwnTab() {
+        settings()
+        compose.onNodeWithText("Library & Data").performClick()
+        val export = compose.onNodeWithText("Export Backup")
+        export.requestFocus()
+        export.performKeyInput { pressKey(androidx.compose.ui.input.key.Key.DirectionUp) }
+        compose.onNodeWithText("Library & Data").assertIsFocused()
+    }
     @Test fun blankKeyCannotAccidentallyReplaceSavedCredential() {
         settings()
         compose.onNodeWithText("Privacy & Metadata").performClick()
