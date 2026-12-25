@@ -165,19 +165,6 @@ class DetailsViewModel(application: Application, private val repository: MediaRe
         }
     }
 
-    fun toggleEpisodeWatched(season: Int, episode: Int) {
-        val id = _uiState.value.imdbId
-        if (id.isBlank()) return
-        val pair = Pair(season, episode)
-        val isCurrentlyWatched = _uiState.value.watchedEpisodes.contains(pair)
-        viewModelScope.launch {
-            repository.setEpisodeWatched(id, season, episode, !isCurrentlyWatched)
-            val updated = repository.getWatchedEpisodes(id)
-            if (_uiState.value.imdbId == id) {
-                _uiState.value = _uiState.value.copy(watchedEpisodes = updated)
-            }
-        }
-    }
 
     fun markPreviousEpisodesWatched(
         season: Int = _uiState.value.selectedSeason,
@@ -186,7 +173,9 @@ class DetailsViewModel(application: Application, private val repository: MediaRe
         val id = _uiState.value.imdbId
         if (id.isBlank()) return
         viewModelScope.launch {
-            repository.markPreviousEpisodesWatched(id, season, episode)
+            // Only episodes that exist are marked, so earlier seasons need their real length.
+            val counts = (1 until season).associateWith { repository.getSeason(id, it)?.episodes.orEmpty().size }
+            repository.markPreviousEpisodesWatched(id, season, episode, counts)
             val updated = repository.getWatchedEpisodes(id)
             if (_uiState.value.imdbId == id) {
                 _uiState.value = _uiState.value.copy(watchedEpisodes = updated)

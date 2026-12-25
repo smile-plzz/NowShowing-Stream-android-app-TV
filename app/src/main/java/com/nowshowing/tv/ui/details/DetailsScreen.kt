@@ -90,7 +90,7 @@ fun DetailsScreen(
 
     if (showSourceSelector) SidePanel(
         stringResource(R.string.player_choose_a_source), { showSourceSelector = false },
-        SourceRegistry.UNSUPPORTED_WEB_SOURCES.map { source ->
+        SourceRegistry.SOURCES.map { source ->
             PanelChoice(source.name, selected = source.name == uiState.selectedSource.name) { viewModel.setSource(source) }
         }
     )

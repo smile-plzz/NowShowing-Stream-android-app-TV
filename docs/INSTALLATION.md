@@ -4,7 +4,7 @@ Android TV / Google TV, Android 8.0 (API 26) or later. Samsung Tizen and LG webO
 
 ## Choose the right download
 
-Open [v1.6.0-rc.2](https://github.com/smile-plzz/NowShowing-Stream-Android-TV/releases/tag/v1.6.0-rc.2), then expand Assets.
+Open [v1.6.0-rc.2](https://github.com/smile-plzz/NowShowing-Stream-android-app-TV/releases/tag/v1.6.0-rc.2), then expand Assets.
 
 | Download | Use |
 | --- | --- |

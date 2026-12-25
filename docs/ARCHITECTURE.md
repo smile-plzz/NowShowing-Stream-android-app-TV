@@ -13,9 +13,9 @@ Compose lazy lists/grids retain saveable scroll state within their Navigation en
 - At most two concurrent metadata requests across repository instances.
 - 64 striped mutexes bound synchronization memory and coalesce matching detail/search/season requests.
 - Successful details are aliased by IMDb ID. Memory cache: access ordered, 128 entries, 24-hour TTL.
-- SQLite payload TTLs: details 24 hours, seasons seven days, searches one hour.
+- SQLite payload TTLs: details seven days, seasons seven days, searches one hour.
 - Service/key/network failures may fall back to payloads no older than 30 days after expiry. No-results does not use stale fallback. Stale metadata is identified in the session status.
-- Persistent metadata: maximum 500 payloads, maximum 64 KiB each; expiry-based pruning on app initialization and writes. This bounds logical payloads to roughly 32 MiB; SQLite file pages/overhead may remain allocated after deletion.
+- Persistent metadata: maximum 500 payloads, maximum 64 KiB each; expiry-based pruning when the app starts and on every fiftieth write. This bounds logical payloads to roughly 32 MiB; SQLite file pages/overhead may remain allocated after deletion.
 - `MetadataHealth` publishes safe error categories and retains at most 12 timestamp/category records in memory. Quota/key failures pause new calls for 15 minutes; network/service failures for ten seconds. Explicit Retry resets the circuit. No-results never opens it. Already-running requests may finish. No raw exception messages, URLs, keys or title history enter this log.
 - Home preserves existing shelf content if a refresh fails. Related titles use genre overlap among at most 100 fresh cached IMDb detail candidates; no network recommendations.
 
@@ -35,13 +35,13 @@ Compose lazy lists/grids retain saveable scroll state within their Navigation en
 Watchlist/history/progress/cache access occurs on IO through the repository. Cache clearing removes metadata and Coil image caches only; it preserves saved data and preferences. Screens can retain already-loaded models until reopened. No schema migration is required for these retention fixes.
 
 ## Playback
-`SourceRegistry` builds existing provider URLs for IMDb title/season/episode. Web sources use `WebEmbedScreen` and `PointerWebView`; direct streams use `PlayerScreen` and Media3. The legacy `UNSUPPORTED_WEB_EMBED` name means unsupported by the native resolver, not by the app.
+`SourceRegistry` lists the web providers and builds their addresses for an IMDb title, season and episode. `PlayerScreen` hands them to `WebEmbedScreen` and `PointerWebView`. Direct streams exist only in library playback, described below.
 
 Web playback enters directly with pointer input focused. App controls are available through Back/Menu. HTTPS child frames are permitted; main-frame confinement, filtering, popup denial, certificate validation and lifecycle cleanup remain in place. No privileged JavaScript bridge, DOM click simulation or stream extraction is added.
 
 No current provider exposes a verified completion/progress contract to this app. Web opening history is recorded, but web timestamp resume and automatic next episode are not claimed. Series controls expose manual Next episode and season/episode selection. Next resolves actual episode numbers and known season boundaries; missing metadata yields an explanation. Source changes cancel pending advancement.
 
-`PlaybackPreferences` persists default-on autoplay. For supported native series, a genuine `STATE_ENDED` event bound to the current source instance prepares a ten-second cancelable countdown; OFF requires manual activation. Duplicate/stale events are ignored per session. No native sources are registered in `SourceRegistry`, so this is not advertised as web autoplay. There is no post-movie recommendation overlay for web completion; related titles appear on Details.
+`PlaybackPreferences` stores the autoplay setting. It applies to library playback, which knows when an episode has ended. Web providers give no such signal, so their next episode is always a manual choice.
 
 ## Library playback
 Separate from `SourceRegistry`. `LibraryResolver` asks each `PlaybackProvider` (the viewer's Jellyfin servers, and the Internet Archive for public domain films) for candidates; `PlaybackRecovery` decides between retrying, switching and giving up. `LibraryPlayerViewModel` owns the Media3 player, writes `continue_watching` and starts the next episode. It never falls back to web sources. See [the handoff](NOWSHOWING_REFACTOR_HANDOFF.md).

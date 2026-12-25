@@ -43,7 +43,10 @@ class MediaRepository(
 
 
     companion object {
+        /** Details rarely change, and the free OMDb quota is small. */
+        internal const val DETAIL_CACHE_TTL_MS = 7L * 24 * 60 * 60 * 1000L
         private val memoryCache = MetadataCache<OmdbTitleDetail>()
+        internal fun clearMemoryCache() = memoryCache.clear()
         private val requestLocks = Array(64) { Mutex() }
         private val networkSlots = Semaphore(2)
         private val keySelection = com.nowshowing.tv.data.api.MetadataKeySelection()
@@ -184,11 +187,11 @@ class MediaRepository(
                 try {
                     val detail = request(fetch) { if (it.response == "False") it.error ?: "Service error" else null }
                     if (!detail.isUsable()) return@withContext null
-                    db.setCachedPayload(key, gson.toJson(detail))
+                    db.setCachedPayload(key, gson.toJson(detail), DETAIL_CACHE_TTL_MS)
                     memoryCache.put(key, detail)
                     if (detail.imdbID.isNotBlank()) {
                         val idKey = "details_${detail.imdbID}"
-                        db.setCachedPayload(idKey, gson.toJson(detail))
+                        db.setCachedPayload(idKey, gson.toJson(detail), DETAIL_CACHE_TTL_MS)
                         memoryCache.put(idKey, detail)
                     }
                     detail

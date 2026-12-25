@@ -23,7 +23,7 @@ object BrowsingRecorder {
     private var missingCallbacks = 0
     private val durations = DoubleArray(12000)
     private val screens = linkedSetOf<String>()
-    private val browseScreens = setOf("Home", "Movies", "TV", "Search", "Watchlist", "Mood", "Details")
+    private val browseScreens = setOf("Home", "Movies", "TV", "Search", "Watchlist", "Mood", "Discover", "Collection", "Details")
     var lastSummary: String = "Not recorded. Select Record browsing performance, then navigate for up to 60 seconds."
         private set
     private val timeout = Runnable { stop("60 second limit") }
@@ -43,7 +43,8 @@ object BrowsingRecorder {
     fun setScreen(route: String?) {
         screen = when (route?.substringBefore('/')) {
             "home" -> "Home"; "movies" -> "Movies"; "tv" -> "TV"; "search" -> "Search"
-            "watchlist" -> "Watchlist"; "mood" -> "Mood"; "details" -> "Details"; else -> "Settings / playback (excluded)"
+            "watchlist" -> "Watchlist"; "mood" -> "Mood"; "details" -> "Details"
+            "discover" -> "Discover"; "collection" -> "Collection"; else -> "Settings / playback (excluded)"
         }
     }
 

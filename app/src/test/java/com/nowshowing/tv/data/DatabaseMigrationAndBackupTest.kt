@@ -253,4 +253,10 @@ class DatabaseMigrationAndBackupTest {
         repository.resetAppData(keepWatchlist = false)
         assertEquals(0, db.getWatchlist().size)
     }
+
+    @Test
+    fun markingEarlierEpisodesNeverInventsEpisodesOfASeasonOfUnknownLength() {
+        db.markPreviousEpisodesWatched("tt0903747", 3, 2, mapOf(1 to 3))
+        assertEquals(setOf(1 to 1, 1 to 2, 1 to 3, 3 to 1, 3 to 2), db.getWatchedEpisodes("tt0903747").toSet())
+    }
 }

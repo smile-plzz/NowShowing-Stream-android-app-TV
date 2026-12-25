@@ -26,20 +26,6 @@ class ContentBlockEngine {
     private val whitelistDomains = mutableSetOf<String>()
     private val trackerDomains = mutableSetOf<String>()
 
-    // Safety override: confirmed hostile redirect and verified QR-CAPTCHA delivery
-    // hosts. This is intentionally independent of downloadable filter lists and user
-    // ad-block preferences. Generic push services and broader ad networks remain in
-    // user-configurable filter lists rather than hard-blocks.
-    private val hardBlockedDomains = setOf(
-        // Confirmed hostile redirect / QR-CAPTCHA landing hosts
-        "unswung.gurlleviter.cyou",
-        "gurlleviter.cyou",
-        // Verified Monetag and in-page push delivery networks
-        "monetag.com",
-        "inpageads.com",
-        "ad-stir.com"
-    )
-
     // Bounded LRU Cache for sub-millisecond decision lookups on Android TV
     private val decisionCache: MutableMap<String, BlockDecision> = Collections.synchronizedMap(
         object : LinkedHashMap<String, BlockDecision>(500, 0.75f, true) {
@@ -138,16 +124,13 @@ class ContentBlockEngine {
     ): BlockDecision {
         val host = extractHost(url)
 
-        // Hard safety block is evaluated before preferences/whitelists. A confirmed
-        val hardBlocked = hardBlockedDomains.any { host == it || host.endsWith(".$it") }
-        if (hardBlocked) {
-            val decision = BlockDecision(
+        // Hard safety block is evaluated before preferences and whitelists.
+        if (HardBlockedHosts.matches(host)) {
+            return BlockDecision(
                 isBlocked = true,
                 type = BlockType.AD,
                 matchedRule = "hard-blocked-host:$host"
             )
-            decisionCache["hard:$url"] = decision
-            return decision
         }
 
         if (!isAdBlockEnabled && !isTrackerBlockEnabled) {

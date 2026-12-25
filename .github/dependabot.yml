@@ -1,0 +1,22 @@
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: "/"
+    schedule:
+      interval: monthly
+    groups:
+      androidx-compose-media:
+        patterns:
+          - "androidx.*"
+          - "com.google.*"
+          - "com.squareup.*"
+          - "io.coil-kt:*"
+          - "org.jetbrains.*"
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns:
+          - "*"

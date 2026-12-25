@@ -4,23 +4,21 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class SourceRegistryTest {
-    @Test fun productionRegistryContainsOnlyWebProviders() {
-        assertEquals(11, SourceRegistry.SOURCES.size)
-        assertTrue(SourceRegistry.getNativeCompatibleSources().isEmpty())
-        assertTrue(SourceRegistry.SOURCES.all { !it.isNativeCompatible && it.directStreamUrl == null })
-        assertFalse(SourceRegistry.SOURCES.any { it.id.startsWith("native_") })
+    @Test fun everyProviderHasMovieAndSeriesPlayersOverHttps() {
+        assertEquals(11, SourceRegistry.SOURCES.map { it.id }.distinct().size)
+        assertTrue(SourceRegistry.SOURCES.all { it.url.startsWith("https://") && it.tvUrl.startsWith("https://") })
     }
-    @Test fun webProvidersNeverResolveToNativeMedia() {
-        SourceRegistry.SOURCES.forEach { assertNull(SourceRegistry.buildNativeMediaUrl(it, "tt1375666")) }
+    @Test fun providerSpecificEpisodeAddresses() {
+        fun episode(id: String) = SourceRegistry.buildVideoUrl(SourceRegistry.SOURCES.first { it.id == id }, "tt0903747", 2, 5, true)
+        assertEquals("https://v2.vidsrc.me/embed/tt0903747/2-5/", episode("vidsrc_me"))
+        assertEquals("https://multiembed.mov/?video_id=tt0903747&s=2&e=5", episode("multiembed"))
+        assertEquals("https://www.2embed.cc/embedtv/tt0903747&s=2&e=5", episode("twoembed"))
+        assertEquals("https://www.2embed.stream/embed/tv/tt0903747/2/5", episode("twoembed_stream"))
     }
     @Test fun movieAndSeriesRoutesRemainIntact() {
         val source = SourceRegistry.SOURCES.first { it.id == "vidsrc_to" }
         assertEquals("https://vidsrc.to/embed/movie/tt1375666", SourceRegistry.buildVideoUrl(source, "tt1375666"))
         assertEquals("https://vidsrc.to/embed/tv/tt0903747/2/5", SourceRegistry.buildVideoUrl(source, "tt0903747", 2, 5, true))
-    }
-    @Test fun noCompatibleFallbackLeavesOriginalSource() {
-        val source = SourceRegistry.SOURCES.first()
-        assertEquals(source, SourceRegistry.getNextCompatibleSource(source))
     }
     @Test fun getNextSourceCyclesThroughAllProvidersInOrder() {
         var current = SourceRegistry.SOURCES.first()
@@ -38,12 +36,7 @@ class SourceRegistryTest {
         assertEquals(SourceRegistry.SOURCES.first(), wrapped)
     }
     @Test fun getNextSourceWithUnknownSourceDefaultsToFirst() {
-        val unknown = VideoSource(
-            id = "non_existent_source",
-            name = "NonExistent",
-            type = SourceType.UNSUPPORTED_WEB_EMBED,
-            url = "https://example.com/movie/"
-        )
+        val unknown = VideoSource("non_existent_source", "NonExistent", "https://example.com/movie/", "https://example.com/tv/")
         val result = SourceRegistry.getNextSource(unknown)
         assertEquals(SourceRegistry.SOURCES.first(), result)
     }
@@ -51,8 +44,7 @@ class SourceRegistryTest {
         val first = SourceRegistry.SOURCES.first()
         val next = SourceRegistry.getNextSource(first)
         val url = SourceRegistry.buildVideoUrl(next, "tt1375666", 3, 7, isSeries = true)
-        assertNotNull(url)
-        assertTrue(url!!.contains("tt1375666"))
+        assertTrue(url.contains("tt1375666"))
         assertTrue(url.contains("3") && url.contains("7"))
     }
 }

@@ -114,11 +114,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         refreshState()
     }
 
-    fun toggleHttpsEnforcement() {
-        val newVal = !preferences.isHttpsEnforced
-        preferences.isHttpsEnforced = newVal
-        refreshState()
-    }
 
     fun resetStatistics() {
         statistics.clearStats()

@@ -6,7 +6,7 @@ A standalone movie and series discovery app for Android TV / Google TV, by Ismai
 
 Version 1.6.0-rc.6 adds a navigation rail, the Discover section, playback from your own Jellyfin servers and public domain films, and quick actions on every poster. Download availability and successful build status are listed on the release and Actions pages below. See [App health and TV measurements](docs/APP_HEALTH.md).
 
-[Published APK releases](https://github.com/smile-plzz/NowShowing-Stream-Android-TV/releases) · [Build runs and candidate artifacts](https://github.com/smile-plzz/NowShowing-Stream-Android-TV/actions/workflows/build-apk.yml) · [Installation](docs/INSTALLATION.md)
+[Published APK releases](https://github.com/smile-plzz/NowShowing-Stream-android-app-TV/releases) · [Build runs and candidate artifacts](https://github.com/smile-plzz/NowShowing-Stream-android-app-TV/actions/workflows/build-apk.yml) · [Installation](docs/INSTALLATION.md)
 
 Download the APK from the versioned GitHub Release. Releases include both APK variants, checksums, public certificate details and exact build information. Development-signed downloads are explicitly marked as prereleases; they are usable sideload builds, not a claim of permanent signing.
 
@@ -56,12 +56,12 @@ python3 -m unittest discover -s scripts -p 'test_*.py'
 Kotlin, Compose, ViewModels/StateFlow, Retrofit/OkHttp, Coil, SQLiteOpenHelper, WebView and Media3. JVM tests include Robolectric storage/repository/filter recovery tests. CI packages both APKs, checksums, public certificate information and exact build commit. PR builds use development signing and do not publish releases.
 
 ## Documentation
-- [Next development handoff](docs/FINAL-PRODUCT-REFINEMENT-HANDOFF.md) — owner feedback and the original refinement plan; implementation was subsequently authorized and merged.
+- [Next development handoff](docs/archive/FINAL-PRODUCT-REFINEMENT-HANDOFF.md) — owner feedback and the original refinement plan; implementation was subsequently authorized and merged.
 - [Architecture](docs/ARCHITECTURE.md) · [Web playback](docs/WEB_PLAYBACK.md)
 - [Remote controls](docs/REMOTE_NAVIGATION.md) · [Troubleshooting](docs/TROUBLESHOOTING.md)
 - [Known limitations](docs/KNOWN_LIMITATIONS.md) · [Privacy and blocking](docs/PRIVACY_AND_BLOCKING.md)
 - [Candidate release notes](docs/releases/v1.6.0-rc.6.md) · [Signing](docs/RELEASE_SIGNING.md)
-- [Release checklist](docs/RELEASE_CHECKLIST.md) · [Real-TV acceptance](docs/TV_ACCEPTANCE.md)
+- [Release checklist](docs/archive/RELEASE_CHECKLIST.md) · [Real-TV acceptance](docs/TV_ACCEPTANCE.md)
 
 Historical design documents are retained for context and are not the current implementation specification.
 
@@ -70,10 +70,10 @@ The `-debug.apk` download installs as **NowShowing Preview** (`com.nowshowing.tv
 
 ## Refinement and reliability
 
-The current source targets **1.6.0-rc.6 / 16005**. See [daily-use assessment and candidate checks](docs/DAILY_USE_ASSESSMENT.md). The versioned release and CI pages above are authoritative for downloadable artifacts. See [implementation status](docs/REFINEMENT_IMPLEMENTATION_STATUS.md) and [candidate release notes](docs/releases/v1.6.0-rc.6.md). Use only artifacts from successful builds; physical-TV acceptance remains pending.
+The current source targets **1.6.0-rc.6 / 16005**. See [daily-use assessment and candidate checks](docs/archive/DAILY_USE_ASSESSMENT.md). The versioned release and CI pages above are authoritative for downloadable artifacts. See [implementation status](docs/archive/REFINEMENT_IMPLEMENTATION_STATUS.md) and [candidate release notes](docs/releases/v1.6.0-rc.6.md). Use only artifacts from successful builds; physical-TV acceptance remains pending.
 
 
 
 ## Cloud catalog and crash recovery candidate
 
-See [cloud catalog editing](docs/CLOUD_CATALOG.md) and [crash audit](docs/CRASH_AUDIT.md). The candidate adds remote IMDb-ID collections, curated mood evidence, renderer recovery and local crash diagnostics. Physical-TV crash confirmation remains pending.
+See [cloud catalog editing](docs/CLOUD_CATALOG.md) and [crash audit](docs/archive/CRASH_AUDIT.md). The candidate adds remote IMDb-ID collections, curated mood evidence, renderer recovery and local crash diagnostics. Physical-TV crash confirmation remains pending.

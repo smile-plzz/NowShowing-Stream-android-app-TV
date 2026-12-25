@@ -2,6 +2,9 @@ package com.nowshowing.tv.privacy
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.Handler
+import android.os.Looper
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 
 class BlockingStatistics(context: Context) {
@@ -9,7 +12,11 @@ class BlockingStatistics(context: Context) {
     private val prefs: SharedPreferences =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
+    private val handler = Handler(Looper.getMainLooper())
+    private val savePending = AtomicBoolean(false)
+
     companion object {
+        private const val SAVE_DELAY_MS = 2_000L
         private const val PREFS_NAME = "nowshowing_blocking_stats"
         private const val KEY_THREATS_BLOCKED = "stat_threats_blocked"
         private const val KEY_TRACKERS_BLOCKED = "stat_trackers_blocked"
@@ -33,18 +40,32 @@ class BlockingStatistics(context: Context) {
         get() = totalThreatsBlocked + totalTrackersBlocked + totalRedirectsBlocked
 
     fun recordThreatBlocked() {
-        val newVal = threatsCount.incrementAndGet()
-        prefs.edit().putLong(KEY_THREATS_BLOCKED, newVal).apply()
+        threatsCount.incrementAndGet()
+        saveSoon()
     }
 
     fun recordTrackerBlocked() {
-        val newVal = trackersCount.incrementAndGet()
-        prefs.edit().putLong(KEY_TRACKERS_BLOCKED, newVal).apply()
+        trackersCount.incrementAndGet()
+        saveSoon()
     }
 
     fun recordRedirectBlocked() {
-        val newVal = redirectsCount.incrementAndGet()
-        prefs.edit().putLong(KEY_REDIRECTS_BLOCKED, newVal).apply()
+        redirectsCount.incrementAndGet()
+        saveSoon()
+    }
+
+    /** A page can block hundreds of requests, so the counts are written once per burst. */
+    private fun saveSoon() {
+        if (savePending.compareAndSet(false, true)) handler.postDelayed(::save, SAVE_DELAY_MS)
+    }
+
+    private fun save() {
+        savePending.set(false)
+        prefs.edit()
+            .putLong(KEY_THREATS_BLOCKED, threatsCount.get())
+            .putLong(KEY_TRACKERS_BLOCKED, trackersCount.get())
+            .putLong(KEY_REDIRECTS_BLOCKED, redirectsCount.get())
+            .apply()
     }
 
     fun clearStats() {

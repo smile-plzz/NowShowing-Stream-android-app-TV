@@ -2,6 +2,7 @@ package com.nowshowing.tv.data.repository
 
 import android.content.Context
 import com.google.gson.JsonParser
+import com.nowshowing.tv.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -12,8 +13,10 @@ import java.util.concurrent.TimeUnit
 
 /** Small, data-only manifest. A bad update never replaces the last valid catalog. */
 object CloudCatalog {
-    const val URL = "https://raw.githubusercontent.com/smile-plzz/NowShowing-Stream-Android-TV/main/catalog/catalog.json"
-    private const val MAX_BYTES = 128 * 1024L
+    const val URL = "https://raw.githubusercontent.com/${BuildConfig.REPO_SLUG}/main/catalog/catalog.json"
+    internal const val MAX_BYTES = 1024 * 1024L
+    internal const val MAX_SECTIONS = 128
+    internal const val MAX_SECTION_ITEMS = 2000
     private val client = OkHttpClient.Builder().callTimeout(8, TimeUnit.SECONDS)
         .followRedirects(false).followSslRedirects(false).build()
     private val cache = CatalogSnapshotCache { download() }
@@ -23,11 +26,11 @@ object CloudCatalog {
         val root = JsonParser.parseString(json).asJsonObject
         require(root.get("version")?.toString() == "1") { "Unsupported catalog version" }
         val sections = root.getAsJsonObject("sections")
-        require(sections.size() in 1..64)
+        require(sections.size() in 1..MAX_SECTIONS)
         return sections.entrySet().associate { (name, value) ->
             require(name.matches(Regex("[A-Za-z_]+")))
             val array = value.asJsonArray
-            require(array.size() in 1..100)
+            require(array.size() in 1..MAX_SECTION_ITEMS)
             name to array.map { entry ->
                 require(entry.isJsonPrimitive && entry.asJsonPrimitive.isString)
                 entry.asString.also { require(it.matches(Regex("tt[0-9]{7,10}"))) }
