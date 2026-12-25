@@ -1,17 +1,19 @@
 package com.nowshowing.tv.ui.navigation
 
 import androidx.annotation.StringRes
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,7 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bookmarks
 import androidx.compose.material.icons.rounded.Explore
@@ -35,6 +37,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,13 +46,18 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
@@ -57,7 +65,6 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -70,6 +77,7 @@ import androidx.compose.ui.unit.dp
 import com.nowshowing.tv.R
 import com.nowshowing.tv.ui.theme.NsAccent
 import com.nowshowing.tv.ui.theme.NsBackground
+import com.nowshowing.tv.ui.theme.NsMotion
 import com.nowshowing.tv.ui.theme.NsShape
 import com.nowshowing.tv.ui.theme.NsSurface1
 import com.nowshowing.tv.ui.theme.NsSurface2
@@ -120,15 +128,27 @@ val LocalShellFocus = staticCompositionLocalOf<ShellFocus?> { null }
 fun showsRail(route: String?): Boolean =
     route != null && route != Screen.Player.route && route != Screen.LibraryPlayer.route
 
+/** Keeps a screen clear of the rail. Each screen owns its inset, so one that is fading out never shifts sideways. */
+fun Modifier.railInset(): Modifier = padding(start = RailMetrics.ContentInset)
+
 /** The frame around every screen: content, with the navigation rail along the left edge. */
 @Composable
-fun AppShell(route: String?, entryId: String?, onNavigate: (String) -> Unit, content: @Composable () -> Unit) {
+fun AppShell(
+    route: String?, entryId: String?, onNavigate: (String) -> Unit,
+    section: RailSection? = RailSection.of(route), content: @Composable () -> Unit
+) {
     val rail = remember { FocusRequester() }
     val contentFocus = remember { FocusRequester() }
     val shell = remember { ShellFocus() }
     var contentFocused by remember { mutableStateOf(false) }
     var railFocused by remember { mutableStateOf(false) }
     val hasRail = showsRail(route)
+    // Opening a section hands focus on to its content, so the rail closes at once instead of waiting for it.
+    val expanded = hasRail && railFocused && shell.viewerMoved
+    val openness = animateFloatAsState(if (expanded) 1f else 0f, NsMotion.panel(), label = "rail")
+    // The rail fades out with the section it last showed when a player opens.
+    var shownSection by remember { mutableStateOf(section) }
+    if (hasRail) shownSection = section
     val returnToContent = {
         shell.lastFocused?.let { runCatching { it.requestFocus() } }
         contentFocused
@@ -160,7 +180,6 @@ fun AppShell(route: String?, entryId: String?, onNavigate: (String) -> Unit, con
         Box(Modifier.fillMaxSize().background(NsBackground)) {
             Box(
                 Modifier.fillMaxSize()
-                    .padding(start = if (hasRail) RailMetrics.ContentInset else 0.dp)
                     .onFocusChanged { contentFocused = it.hasFocus }
                     // Runs before the focused element's own handler, which records itself; see returnFocus().
                     .onPreviewKeyEvent {
@@ -171,12 +190,21 @@ fun AppShell(route: String?, entryId: String?, onNavigate: (String) -> Unit, con
                     .focusRequester(contentFocus)
                     .focusGroup()
             ) { content() }
-            if (hasRail) {
+            // Content dims behind the open rail, darkest beside it.
+            Box(Modifier.fillMaxSize().drawBehind {
+                if (openness.value > 0f) drawRect(ScrimBrush, alpha = openness.value)
+            })
+            AnimatedVisibility(hasRail, enter = fadeIn(NsMotion.enter()), exit = fadeOut(NsMotion.leave())) {
                 NavigationRail(
-                    current = RailSection.of(route),
+                    current = shownSection,
                     entry = rail,
-                    onOpen = onNavigate,
-                    onReturn = { returnToContent() },
+                    enabled = hasRail,
+                    expanded = expanded,
+                    openness = { openness.value },
+                    onOpen = {
+                        if (it.route != route) onNavigate(it.route)
+                        else if (!returnToContent()) runCatching { contentFocus.requestFocus() }
+                    },
                     modifier = Modifier
                         .onFocusChanged { railFocused = it.hasFocus }
                         .onPreviewKeyEvent {
@@ -189,91 +217,120 @@ fun AppShell(route: String?, entryId: String?, onNavigate: (String) -> Unit, con
     }
 }
 
+private val ScrimBrush = Brush.horizontalGradient(listOf(Color.Black.copy(alpha = 0.75f), Color.Black.copy(alpha = 0.3f)))
+
 private fun KeyEvent.isDirectionPress() = type == KeyEventType.KeyDown &&
     (key == Key.DirectionUp || key == Key.DirectionDown || key == Key.DirectionLeft || key == Key.DirectionRight)
 
 private const val ENTRY_ATTEMPTS = 40
 private const val ENTRY_INTERVAL_MS = 100L
 
-/** Icons at rest; labels appear while the rail has focus. It opens over the content, so nothing reflows. */
+private val ItemHeight = 48.dp
+private val ItemGap = 6.dp
+private val RailPadding = 10.dp
+
+/**
+ * Icons at rest; labels appear while the rail is open. It opens over the content, so nothing reflows: the
+ * layout keeps the closed width, and the surface, highlight and labels are only drawn wider.
+ */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-fun NavigationRail(
+private fun NavigationRail(
     current: RailSection?,
-    onOpen: (String) -> Unit,
-    onReturn: () -> Boolean,
-    modifier: Modifier = Modifier,
-    entry: FocusRequester = remember { FocusRequester() }
+    entry: FocusRequester,
+    enabled: Boolean,
+    expanded: Boolean,
+    openness: () -> Float,
+    onOpen: (RailSection) -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    var expanded by remember { mutableStateOf(false) }
-    val width by animateDpAsState(if (expanded) RailMetrics.Expanded else RailMetrics.Collapsed, tween(160), label = "rail")
-    val focusManager = LocalFocusManager.current
     // Screens outside every section still need somewhere for the rail to be entered.
     val entrySection = current ?: RailSection.HOME
+    var focused by remember { mutableStateOf<RailSection?>(null) }
+    val position = remember { Animatable(entrySection.ordinal.toFloat()) }
+    // Fades in step with the label colours, so a label is never dark on dark while the rail closes.
+    val highlight = animateFloatAsState(if (focused != null) 1f else 0f, NsMotion.quick(), label = "highlight")
+    // The highlight glides between items, but appears in place when the rail is entered.
+    LaunchedEffect(focused) {
+        val target = focused?.ordinal?.toFloat() ?: return@LaunchedEffect
+        if (highlight.value > 0.5f) position.animateTo(target, NsMotion.quick()) else position.snapTo(target)
+    }
 
     Column(
         modifier
             .fillMaxHeight()
-            .width(width)
-            .background(if (expanded) NsSurface1 else NsBackground)
+            .width(RailMetrics.Collapsed)
+            .drawBehind {
+                val open = openness()
+                val width = RailMetrics.Collapsed.toPx() + (RailMetrics.Expanded - RailMetrics.Collapsed).toPx() * open
+                drawRect(lerp(NsBackground, NsSurface1, open), size = Size(width, size.height))
+                val step = (ItemHeight + ItemGap).toPx()
+                val top = (size.height - step * RailSection.entries.size + ItemGap.toPx()) / 2
+                fun pill(index: Float, color: Color) = drawRoundRect(
+                    color, Offset(RailPadding.toPx(), top + step * index),
+                    Size(width - RailPadding.toPx() * 2, ItemHeight.toPx()), CornerRadius(NsShape.smallControlRadius.toPx())
+                )
+                current?.let { pill(it.ordinal.toFloat(), NsSurface2) }
+                // Focus is the one light surface on screen, readable from across the room on any panel.
+                if (highlight.value > 0f) pill(position.value, NsTextPrimary.copy(alpha = highlight.value))
+            }
             .testTag("primary-navigation")
-            .onFocusChanged { expanded = it.hasFocus }
             .focusProperties { enter = { entry } }
             .focusGroup()
-            .padding(horizontal = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically)
+            .padding(horizontal = RailPadding),
+        verticalArrangement = Arrangement.spacedBy(ItemGap, Alignment.CenterVertically)
     ) {
         RailSection.entries.forEach { section ->
             RailItem(
                 section = section,
                 isCurrent = section == current,
+                enabled = enabled,
                 expanded = expanded,
+                openness = openness,
                 modifier = if (section == entrySection) Modifier.focusRequester(entry) else Modifier,
-                onClick = {
-                    when {
-                        section != current -> onOpen(section.route)
-                        !onReturn() -> focusManager.moveFocus(FocusDirection.Right)
-                    }
-                }
+                onFocus = { if (it) focused = section else if (focused == section) focused = null },
+                onClick = { onOpen(section) }
             )
         }
     }
 }
 
 @Composable
-private fun RailItem(section: RailSection, isCurrent: Boolean, expanded: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val interaction = remember { MutableInteractionSource() }
-    val focused by interaction.collectIsFocusedAsState()
+private fun RailItem(
+    section: RailSection, isCurrent: Boolean, enabled: Boolean, expanded: Boolean, openness: () -> Float,
+    modifier: Modifier, onFocus: (Boolean) -> Unit, onClick: () -> Unit
+) {
+    var focused by remember { mutableStateOf(false) }
     val label = stringResource(section.label)
-    val tint = when {
-        focused -> NsBackground
-        isCurrent -> NsTextPrimary
-        else -> NsTextSecondary
-    }
+    val text by animateColorAsState(
+        if (focused) NsBackground else if (isCurrent) NsTextPrimary else NsTextSecondary, NsMotion.quick(), label = "text")
+    val icon by animateColorAsState(
+        if (focused) NsBackground else if (isCurrent) NsAccent else NsTextSecondary, NsMotion.quick(), label = "icon")
+    // Kept until the closing animation ends, then dropped so the closed rail costs nothing to draw.
+    val showLabel by remember { derivedStateOf { openness() > 0f } }
+    // The item is only as wide as the closed rail. If it grew with the open rail, pressing Right would
+    // skip the first card, which the rail covers.
     Box(
-        Modifier
+        modifier
             .fillMaxWidth()
-            .height(48.dp)
-            .clip(RoundedCornerShape(NsShape.smallControlRadius))
-            // Focus is the one light surface on screen, readable from across the room on any panel.
-            .background(if (focused) NsTextPrimary else if (isCurrent) NsSurface2 else Color.Transparent)
+            .height(ItemHeight)
+            .onFocusChanged { focused = it.isFocused; onFocus(it.isFocused) }
+            .focusProperties { canFocus = enabled }
+            .semantics { contentDescription = label; selected = isCurrent }
+            .clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Tab, onClick = onClick),
+        contentAlignment = Alignment.CenterStart
     ) {
-        Row(
-            Modifier.fillMaxSize().padding(horizontal = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(18.dp)
-        ) {
-            Icon(section.icon, null, Modifier.size(24.dp), tint = if (isCurrent && !focused) NsAccent else tint)
-            if (expanded) Text(label, Modifier.clearAndSetSemantics { }, color = tint, style = NsTypography.Micro,
-                fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
-        }
-        // The focus target stays as narrow as the closed rail. If it grew with the open rail, pressing Right
-        // would skip the first card, which the rail covers.
-        Box(
-            modifier
-                .size(RailMetrics.Collapsed - 20.dp, 48.dp)
-                .semantics { contentDescription = label; selected = isCurrent }
-                .clickable(interactionSource = interaction, indication = null, role = Role.Tab, onClick = onClick)
+        Icon(section.icon, null, Modifier.padding(start = 14.dp).size(24.dp), tint = icon)
+        if (expanded || showLabel) Text(
+            label,
+            Modifier.clearAndSetSemantics { }.wrapContentWidth(Alignment.Start, unbounded = true).padding(start = 56.dp)
+                .graphicsLayer {
+                    // Labels follow the opening edge instead of being uncovered by it.
+                    val shown = ((openness() - 0.25f) / 0.75f).coerceIn(0f, 1f)
+                    alpha = shown
+                    translationX = (shown - 1f) * 14.dp.toPx()
+                },
+            color = text, style = NsTypography.Micro, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false
         )
     }
 }

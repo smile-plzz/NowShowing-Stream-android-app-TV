@@ -1,12 +1,20 @@
 package com.nowshowing.tv.ui.navigation
 
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NamedNavArgument
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -36,26 +44,60 @@ import com.nowshowing.tv.ui.search.SearchScreen
 import com.nowshowing.tv.ui.search.SearchViewModel
 import com.nowshowing.tv.ui.settings.SettingsScreen
 import com.nowshowing.tv.ui.settings.SettingsViewModel
+import com.nowshowing.tv.ui.theme.NsMotion
+
+/** The section the viewer is in, including on pages opened from it. At most one section sits above Home. */
+internal fun NavController.currentSection(): RailSection =
+    RailSection.entries.firstOrNull { it != RailSection.HOME && runCatching { getBackStackEntry(it.route) }.isSuccess }
+        ?: RailSection.HOME
 
 /**
- * Top-level tab switch. Saves and restores each tab's back-stack entry (scroll, focus, ViewModel)
- * so switching tabs never discards state. Back from any tab returns to Home.
+ * Opens a section from the rail. The section the viewer is already in returns to its first page, and so does
+ * Home from anywhere. Other sections come back as they were left. Back from any section returns to Home.
  */
-fun NavController.navigateTopLevel(route: String) {
+internal fun NavController.openSection(route: String) {
+    if (currentSection().route == route) {
+        popBackStack(route, inclusive = false)
+        return
+    }
     navigate(route) {
         popUpTo(Screen.Home.route) { saveState = true }
         launchSingleTop = true
-        restoreState = true
+        restoreState = route != Screen.Home.route
     }
 }
 
 @Composable
 fun AppNavGraph(navController: NavHostController) {
     val entry by navController.currentBackStackEntryAsState()
+    val section = remember(entry) { if (entry == null) RailSection.HOME else navController.currentSection() }
     TitleActionsHost(onOpen = { navController.navigate(Screen.Details.createRoute(it.imdbId, it.type)) }) {
-        AppShell(entry?.destination?.route, entry?.id, navController::navigateTopLevel) { Screens(navController) }
+        AppShell(entry?.destination?.route, entry?.id, navController::openSection, section) { Screens(navController) }
     }
 }
+
+private typealias Page = @Composable AnimatedContentScope.(NavBackStackEntry) -> Unit
+
+/** A screen beside the rail. Sections crossfade in place. */
+private fun NavGraphBuilder.section(route: String, content: Page) =
+    composable(route) { Box(Modifier.railInset()) { content(it) } }
+
+/** A page opened from another one: it comes forward, and Back sends it away again. */
+private fun NavGraphBuilder.page(route: String, arguments: List<NamedNavArgument>, content: Page) = composable(
+    route, arguments,
+    enterTransition = { fadeIn(NsMotion.enter()) + scaleIn(NsMotion.enter(), NsMotion.FORWARD_SCALE) },
+    popExitTransition = { fadeOut(NsMotion.leave()) + scaleOut(NsMotion.leave(), NsMotion.FORWARD_SCALE) }
+) { Box(Modifier.railInset()) { content(it) } }
+
+/** A player fills the screen and appears once the page behind it has faded to black. */
+private fun NavGraphBuilder.player(route: String, arguments: List<NamedNavArgument>, content: Page) = composable(
+    route, arguments,
+    enterTransition = { fadeIn(NsMotion.enter(delayMs = NsMotion.QUICK_MS)) },
+    popExitTransition = { fadeOut(NsMotion.leave()) },
+    content = content
+)
+
+private fun NavBackStackEntry.isPlayer() = !showsRail(destination.route)
 
 @Composable
 private fun Screens(navController: NavHostController) {
@@ -65,16 +107,18 @@ private fun Screens(navController: NavHostController) {
     NavHost(
             navController = navController,
             startDestination = Screen.Home.route,
-            enterTransition = { fadeIn(tween(160)) },
-            exitTransition = { fadeOut(tween(120)) }
+            enterTransition = { fadeIn(NsMotion.enter()) },
+            exitTransition = { fadeOut(NsMotion.leave()) },
+            popEnterTransition = { fadeIn(NsMotion.enter(delayMs = if (initialState.isPlayer()) NsMotion.QUICK_MS else 0)) },
+            popExitTransition = { fadeOut(NsMotion.leave()) }
         ) {
             // Home Screen
-            composable(Screen.Home.route) {
+            section(Screen.Home.route) {
                 val homeVm: HomeViewModel = viewModel()
                 ReturnFocusScope(initialKey = "home-action:Play") {
                 HomeScreen(
                     viewModel = homeVm,
-                    onNavigate = { route -> navController.navigateTopLevel(route) },
+                    onNavigate = { route -> navController.openSection(route) },
                     onTitleClick = { imdbId, type ->
                         navController.navigate(Screen.Details.createRoute(imdbId, type))
                     },
@@ -87,13 +131,13 @@ private fun Screens(navController: NavHostController) {
             }
     
             // Movies Browse
-            composable(Screen.Movies.route) {
+            section(Screen.Movies.route) {
                 val browseVm: BrowseViewModel = viewModel()
                 ReturnFocusScope {
                 BrowseScreen(
                     kind = "movies",
                     viewModel = browseVm,
-                    onNavigate = { route -> navController.navigateTopLevel(route) },
+                    onNavigate = { route -> navController.openSection(route) },
                     onTitleClick = { imdbId, type ->
                         navController.navigate(Screen.Details.createRoute(imdbId, type))
                     }
@@ -102,13 +146,13 @@ private fun Screens(navController: NavHostController) {
             }
     
             // TV Browse
-            composable(Screen.TV.route) {
+            section(Screen.TV.route) {
                 val browseVm: BrowseViewModel = viewModel()
                 ReturnFocusScope {
                 BrowseScreen(
                     kind = "tv",
                     viewModel = browseVm,
-                    onNavigate = { route -> navController.navigateTopLevel(route) },
+                    onNavigate = { route -> navController.openSection(route) },
                     onTitleClick = { imdbId, type ->
                         navController.navigate(Screen.Details.createRoute(imdbId, type))
                     }
@@ -117,14 +161,14 @@ private fun Screens(navController: NavHostController) {
             }
     
             // Discover: collections, genres and world cinema
-            composable(Screen.Discover.route) {
+            section(Screen.Discover.route) {
                 val discoverVm: DiscoverViewModel = viewModel()
                 ReturnFocusScope {
                     DiscoverScreen(discoverVm, onOpen = { navController.navigate(Screen.Collection.createRoute(it)) })
                 }
             }
 
-            composable(Screen.Collection.route, arguments = listOf(navArgument("key") { type = NavType.StringType })) { backStackEntry ->
+            page(Screen.Collection.route, arguments = listOf(navArgument("key") { type = NavType.StringType })) { backStackEntry ->
                 val collectionVm: DiscoverViewModel = viewModel()
                 ReturnFocusScope {
                     CollectionScreen(backStackEntry.arguments?.getString("key").orEmpty(), collectionVm, onTitleClick = { imdbId, type ->
@@ -134,12 +178,12 @@ private fun Screens(navController: NavHostController) {
             }
 
             // Mood Screen
-            composable(Screen.Mood.route) {
+            section(Screen.Mood.route) {
                 val moodVm: MoodViewModel = viewModel()
                 ReturnFocusScope {
                 MoodScreen(
                     viewModel = moodVm,
-                    onNavigate = { route -> navController.navigateTopLevel(route) },
+                    onNavigate = { route -> navController.openSection(route) },
                     onTitleClick = { imdbId, type ->
                         navController.navigate(Screen.Details.createRoute(imdbId, type))
                     }
@@ -148,12 +192,12 @@ private fun Screens(navController: NavHostController) {
             }
     
             // Search Screen
-            composable(Screen.Search.route) {
+            section(Screen.Search.route) {
                 val searchVm: SearchViewModel = viewModel()
                 ReturnFocusScope {
                 SearchScreen(
                     viewModel = searchVm,
-                    onNavigate = { route -> navController.navigateTopLevel(route) },
+                    onNavigate = { route -> navController.openSection(route) },
                     onTitleClick = { imdbId, type ->
                         navController.navigate(Screen.Details.createRoute(imdbId, type))
                     }
@@ -162,12 +206,12 @@ private fun Screens(navController: NavHostController) {
             }
     
             // Watchlist Screen
-            composable(Screen.Watchlist.route) {
+            section(Screen.Watchlist.route) {
                 val watchlistVm: WatchlistViewModel = viewModel()
                 ReturnFocusScope {
                 WatchlistScreen(
                     viewModel = watchlistVm,
-                    onNavigate = { route -> navController.navigateTopLevel(route) },
+                    onNavigate = { route -> navController.openSection(route) },
                     onTitleClick = { imdbId, type ->
                         navController.navigate(Screen.Details.createRoute(imdbId, type))
                     }
@@ -176,16 +220,16 @@ private fun Screens(navController: NavHostController) {
             }
     
             // Privacy & Content Blocking Settings Screen
-            composable(Screen.Settings.route) {
+            section(Screen.Settings.route) {
                 val settingsVm: SettingsViewModel = viewModel()
                 SettingsScreen(
                     viewModel = settingsVm,
-                    onNavigate = { route -> navController.navigateTopLevel(route) }
+                    onNavigate = { route -> navController.openSection(route) }
                 )
             }
     
             // Title Details Screen
-            composable(
+            page(
                 route = Screen.Details.route,
                 arguments = listOf(
                     navArgument("imdbId") { type = NavType.StringType },
@@ -212,7 +256,7 @@ private fun Screens(navController: NavHostController) {
                 }
             }
     
-            composable(
+            player(
                 route = Screen.LibraryPlayer.route,
                 arguments = listOf(
                     navArgument("imdbId") { type = NavType.StringType },
@@ -230,7 +274,7 @@ private fun Screens(navController: NavHostController) {
             }
 
             // Player Screen
-            composable(
+            player(
                 route = Screen.Player.route,
                 arguments = listOf(
                     navArgument("imdbId") { type = NavType.StringType },

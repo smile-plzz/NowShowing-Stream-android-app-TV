@@ -1,5 +1,6 @@
 package com.nowshowing.tv.ui.home
 
+import com.nowshowing.tv.ui.common.keepWholeInView
 import com.nowshowing.tv.ui.common.returnFocus
 import com.nowshowing.tv.ui.common.NsActionButton
 import com.nowshowing.tv.ui.common.NsPosterCard
@@ -252,6 +253,7 @@ private fun HomeHeroBanner(
 ) {
     Box(
         modifier = Modifier
+            .keepWholeInView()
             .fillMaxWidth()
             .height(340.dp)
             .padding(horizontal = 48.dp, vertical = 12.dp)
