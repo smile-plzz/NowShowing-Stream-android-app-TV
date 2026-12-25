@@ -23,8 +23,8 @@ These controls apply within the app's supported WebView request surface. The app
 ## Filter lists and updates
 Bundled rules live in `app/src/main/assets/filters`. Manual online updates retrieve the maintained Android repository's raw files:
 
-- `https://raw.githubusercontent.com/smile-plzz/NowShowing-Stream-Android-TV/main/app/src/main/assets/filters/filters_adblock.txt`
-- `https://raw.githubusercontent.com/smile-plzz/NowShowing-Stream-Android-TV/main/app/src/main/assets/filters/filters_tracking.txt`
+- `https://raw.githubusercontent.com/smile-plzz/NowShowing-Stream-android-app-TV/main/app/src/main/assets/filters/filters_adblock.txt`
+- `https://raw.githubusercontent.com/smile-plzz/NowShowing-Stream-android-app-TV/main/app/src/main/assets/filters/filters_tracking.txt`
 
 Both URLs were retrieved successfully during this development pass. Each response is closed and capped at 512 KiB. Validation rejects HTML, empty/short lists and unsupported line shapes before writing. AtomicFile replacement and read-back validation detect failures; initialization also validates downloaded files and can recover interrupted replacements or fall back to bundled rules. Initialization/update serialize; the engine replaces its rule snapshot safely.
 

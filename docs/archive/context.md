@@ -1,5 +1,5 @@
 > **Historical planning & reference document.**  
-> Current implemented architecture is specified in [README](README.md), [Architecture](docs/ARCHITECTURE.md), [Product State](docs/PRODUCT_STATE.md), and [Web playback](docs/WEB_PLAYBACK.md).  
+> Current implemented architecture is specified in [README](README.md), [Architecture](../ARCHITECTURE.md), [Product State](PRODUCT_STATE.md), and [Web playback](../WEB_PLAYBACK.md).  
 > The original exploratory claims below regarding Room, exclusive native-only playback without WebViews, automatic iframe completion, and demo streams have been superseded:
 > 1. Storage is **SQLiteOpenHelper** (`NowShowingDatabase.kt`), not Room.
 > 2. Provider playback uses **Android System WebView** (`PointerWebView`) with remote-emulated pointer navigation; no native stream providers are currently registered.

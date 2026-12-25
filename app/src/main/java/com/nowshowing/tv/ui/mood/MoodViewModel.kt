@@ -86,10 +86,4 @@ class MoodViewModel @JvmOverloads constructor(
         selectMood(random)
     }
 
-    fun searchMoodByText(text: String) {
-        val guessedName = MoodRecommendationEngine.guessMoodFromText(text)
-        val found = MoodRecommendationEngine.MOODS.firstOrNull { it.name == guessedName }
-            ?: MoodRecommendationEngine.MOODS.first()
-        selectMood(found)
-    }
 }

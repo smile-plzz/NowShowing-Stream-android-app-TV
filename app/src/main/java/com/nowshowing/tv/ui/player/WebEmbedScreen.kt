@@ -373,7 +373,7 @@ internal fun WebEmbedScreen(state: PlayerUiState, viewModel: PlayerViewModel, on
                             "sources" -> {
                                 item { Text(stringResource(R.string.player_choose_a_source), color = NsTextPrimary, fontSize = 20.sp) }
                                 item { Text(stringResource(R.string.player_a_checkmark_shows_your_chosen), color = NsTextSecondary, fontSize = 16.sp) }
-                                items(SourceRegistry.UNSUPPORTED_WEB_SOURCES, key = { it.id }) { source ->
+                                items(SourceRegistry.SOURCES, key = { it.id }) { source ->
                                     NsActionButton(
                                         (if (source.id == state.currentSource.id) "✓ " else "") + source.name,
                                         null, isAccent = source.id == state.currentSource.id

@@ -1,6 +1,6 @@
-# Current playback contract — 1.6.0-rc.5
+# Web playback
 
-Selected movies and series use existing provider HTML/iframe players in Android System WebView. Demo streams and launch routes are removed. Media3/resolver code remains internally tested but has no registered native source.
+Selected movies and series use existing provider HTML/iframe players in Android System WebView. Media3 is used only for [library playback](ARCHITECTURE.md#library-playback).
 
 ## Startup and remote input
 Pressing Play enters the provider page immediately, with pointer focus. There is no app-owned Enter Player/Start gate. Some providers still require an OK click on their own play button. `mediaPlaybackRequiresUserGesture=false` does not guarantee provider autoplay; no arbitrary DOM/pixel clicks or unverified autoplay URL parameters are injected.
@@ -11,8 +11,6 @@ Arrows move the pointer; held arrows accelerate; OK performs one pointer click. 
 Autoplay is ON by default and persists in Settings. **Current web providers have no verified completion event integration. Automatic advancement is unavailable for them.** Neither iframe existence, page finished, elapsed time nor an apparently paused image proves video completion. There is no JavaScript-to-native bridge or accepted cross-origin message protocol.
 
 Use manual Next episode. The app resolves known episode numbers, fetches the next season at a known boundary and recognizes the last known episode. Missing metadata yields a recovery message rather than selecting invented episode numbers. Metadata can lag the provider catalog; use explicit season/episode selection when necessary. Automatic post-movie recommendations likewise require a completion signal, so cached related titles appear on Details instead.
-
-Native playback uses actual player events. A supported native series completion can show a ten-second countdown, Next episode and Dismiss; OFF leaves advancement manual. Events are tied to the current native source/session. There are no registered native catalog entries; this infrastructure does not establish feature support for web providers.
 
 ## Protection and lifecycle
 HTTPS only; no mixed content, file/content access, downloads, permissions, external navigation intents or privileged JavaScript bridges. Popup windows are denied. Main-frame host isolation and request filtering follow settings/source exceptions. Default SSL rejection is preserved. HTTPS provider child frames remain possible.

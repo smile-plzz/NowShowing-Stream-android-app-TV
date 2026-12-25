@@ -62,6 +62,8 @@ class TitleIndex(val genres: List<String>, val titles: List<IndexedTitle>) {
     val languages: List<String> by lazy { common { it.languages } }
     val countries: List<String> by lazy { common { it.countries } }
 
+    val genreCounts: Map<String, Int> by lazy { titles.flatMap { it.genres }.groupingBy { it }.eachCount() }
+
     private fun common(values: (IndexedTitle) -> List<String>): List<String> =
         titles.flatMap(values).groupingBy { it }.eachCount()
             .filterValues { it >= MIN_FACET_SIZE }.entries
@@ -131,8 +133,7 @@ data class BrowseCollection(val key: String, val title: String, val subtitle: St
 object BrowseCollections {
 
     fun genres(index: TitleIndex): List<BrowseCollection> = index.genres.map { genre ->
-        val count = index.titles.count { genre in it.genres }
-        BrowseCollection("genre-$genre", genre, "$count titles", TitleFilter(genre = genre))
+        BrowseCollection("genre-$genre", genre, "${index.genreCounts[genre] ?: 0} titles", TitleFilter(genre = genre))
     }
 
     val worlds = listOf(

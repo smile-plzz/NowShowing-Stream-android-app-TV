@@ -60,6 +60,7 @@ class NowShowingDatabase(context: Context) : SQLiteOpenHelper(context, DATABASE_
         const val DATABASE_VERSION = 3
 
         private const val STALE_RETENTION_MS = 30L * 24 * 60 * 60 * 1000
+        private const val PRUNE_EVERY = 50
         private const val TABLE_WATCHLIST = "watchlist"
         private const val TABLE_CONTINUE = "continue_watching"
         private const val TABLE_CACHE = "metadata_cache"
@@ -301,7 +302,7 @@ class NowShowingDatabase(context: Context) : SQLiteOpenHelper(context, DATABASE_
         try {
             val now = System.currentTimeMillis()
             for (s in 1 until upToSeason) {
-                val maxEp = seasonEpisodeCounts[s] ?: 24
+                val maxEp = seasonEpisodeCounts[s] ?: continue
                 for (e in 1..maxEp) {
                     val values = ContentValues().apply {
                         put("imdb_id", imdbId)
@@ -534,6 +535,8 @@ class NowShowingDatabase(context: Context) : SQLiteOpenHelper(context, DATABASE_
         return null
     }
 
+    private var cacheWrites = 0
+
     fun setCachedPayload(key: String, payload: String, ttlMs: Long = 24 * 60 * 60 * 1000L) {
         if (payload.toByteArray(Charsets.UTF_8).size > 65536) return
         val db = writableDatabase
@@ -545,7 +548,8 @@ class NowShowingDatabase(context: Context) : SQLiteOpenHelper(context, DATABASE_
         db.beginTransaction()
         try {
             db.insertWithOnConflict(TABLE_CACHE, null, values, SQLiteDatabase.CONFLICT_REPLACE)
-            pruneMetadata(db)
+            // The app also prunes when it starts; sorting the whole table for every title would slow browsing.
+            if (++cacheWrites % PRUNE_EVERY == 0) pruneMetadata(db)
             db.setTransactionSuccessful()
         } finally { db.endTransaction() }
     }

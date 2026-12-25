@@ -2,6 +2,7 @@ package com.nowshowing.tv.privacy
 
 import android.content.Context
 import android.util.AtomicFile
+import com.nowshowing.tv.BuildConfig
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.Dispatchers
@@ -67,8 +68,8 @@ object FilterListManager {
 
     suspend fun updateRulesOnline(
         context: Context,
-        adRulesUrl: String = "https://raw.githubusercontent.com/smile-plzz/NowShowing-Stream-Android-TV/main/app/src/main/assets/filters/filters_adblock.txt",
-        trackerRulesUrl: String = "https://raw.githubusercontent.com/smile-plzz/NowShowing-Stream-Android-TV/main/app/src/main/assets/filters/filters_tracking.txt"
+        adRulesUrl: String = "https://raw.githubusercontent.com/${BuildConfig.REPO_SLUG}/main/app/src/main/assets/filters/filters_adblock.txt",
+        trackerRulesUrl: String = "https://raw.githubusercontent.com/${BuildConfig.REPO_SLUG}/main/app/src/main/assets/filters/filters_tracking.txt"
     ): FilterUpdateResult = withContext(Dispatchers.IO) { updateMutex.withLock {
         val filterDir = File(context.filesDir, "filters")
         if (!filterDir.isDirectory && !filterDir.mkdirs()) return@withLock FilterUpdateResult.FAILED

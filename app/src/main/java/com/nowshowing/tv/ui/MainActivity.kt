@@ -31,15 +31,4 @@ class MainActivity : ComponentActivity() {
         com.nowshowing.tv.diagnostics.BrowsingRecorder.stop("app backgrounded")
         super.onPause()
     }
-
-
-    override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent?): Boolean {
-        return when (keyCode) {
-            android.view.KeyEvent.KEYCODE_MEDIA_STOP -> {
-                super.onKeyDown(keyCode, event)
-            }
-            else -> super.onKeyDown(keyCode, event)
-        }
-    }
 }
-

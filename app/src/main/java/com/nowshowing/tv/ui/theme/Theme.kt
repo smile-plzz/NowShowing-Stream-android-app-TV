@@ -14,7 +14,6 @@ import androidx.compose.ui.unit.sp
  * 10-foot TV Spacing & Overscan tokens (Section E3).
  */
 object NsSpacing {
-    val xxs: Dp = 4.dp
     val xs: Dp = 8.dp
     val sm: Dp = 16.dp
     val md: Dp = 24.dp
@@ -27,7 +26,6 @@ object NsSpacing {
     val pageMargin: Dp = 48.dp
 
     // 5% TV Overscan Safe Margins for 1080p
-    val safeMarginHorizontal: Dp = 56.dp
     val safeMarginVertical: Dp = 36.dp
 }
 
