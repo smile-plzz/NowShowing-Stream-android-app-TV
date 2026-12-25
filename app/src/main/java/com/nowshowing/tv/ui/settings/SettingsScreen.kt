@@ -1,6 +1,5 @@
 package com.nowshowing.tv.ui.settings
 
-import com.nowshowing.tv.ui.common.NsActionButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -8,7 +7,6 @@ import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.*
@@ -24,24 +22,27 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.nowshowing.tv.BuildConfig
+import com.nowshowing.tv.R
 import com.nowshowing.tv.data.repository.MetadataHealth
+import com.nowshowing.tv.ui.common.CardShape
+import com.nowshowing.tv.ui.common.NsActionButton
 import com.nowshowing.tv.ui.common.TvSectionTab
+import com.nowshowing.tv.ui.common.focusSurface
 import com.nowshowing.tv.ui.theme.*
 import kotlinx.coroutines.launch
 
@@ -107,15 +108,15 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
     if (showExportDialog) {
         AlertDialog(
             onDismissRequest = { showExportDialog = false },
-            title = { Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.settings_library_backup_json), color = NsTextPrimary, fontWeight = FontWeight.Bold) },
+            title = { Text(stringResource(R.string.settings_library_backup_json), color = NsTextPrimary, fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.settings_your_library_data_has_been), color = NsTextSecondary, fontSize = 16.sp)
+                    Text(stringResource(R.string.settings_your_library_data_has_been), color = NsTextSecondary, fontSize = 16.sp)
                     Text("Characters: ${exportedBackupJson.length}", color = NsTextTertiary, fontSize = 16.sp)
                 }
             },
             confirmButton = {
-                NsActionButton("Done", null) { showExportDialog = false }
+                NsActionButton(stringResource(R.string.settings_done), null) { showExportDialog = false }
             }
         )
     }
@@ -123,25 +124,25 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
     if (showImportDialog) {
         AlertDialog(
             onDismissRequest = { showImportDialog = false },
-            title = { Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.settings_restore_library_from_json), color = NsTextPrimary, fontWeight = FontWeight.Bold) },
+            title = { Text(stringResource(R.string.settings_restore_library_from_json), color = NsTextPrimary, fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.settings_paste_or_enter_a_valid), color = NsTextSecondary, fontSize = 16.sp)
+                    Text(stringResource(R.string.settings_paste_or_enter_a_valid), color = NsTextSecondary, fontSize = 16.sp)
                     OutlinedTextField(
                         value = importJsonText,
                         onValueChange = { importJsonText = it },
                         modifier = Modifier.fillMaxWidth().height(140.dp),
-                        label = { Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.settings_backup_json)) },
+                        label = { Text(stringResource(R.string.settings_backup_json)) },
                         placeholder = { Text("{\"version\":1,\"watchlist\":[...],\"watchedEpisodes\":[...]}") }
                     )
                 }
             },
             confirmButton = {
-                NsActionButton(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.settings_paste), null) {
+                NsActionButton(stringResource(R.string.settings_paste), null) {
                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                     importJsonText = clipboard.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString().orEmpty()
                 }
-                NsActionButton("Import", null, enabled = importJsonText.isNotBlank()) {
+                NsActionButton(stringResource(R.string.settings_import), null, enabled = importJsonText.isNotBlank()) {
                     viewModel.importLibrary(importJsonText) { success, _ ->
                         if (success) {
                             showImportDialog = false
@@ -151,7 +152,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                 }
             },
             dismissButton = {
-                NsActionButton("Cancel", null) { showImportDialog = false }
+                NsActionButton(stringResource(R.string.servers_cancel), null) { showImportDialog = false }
             }
         )
     }
@@ -159,16 +160,16 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
     if (showResetDialog) {
         AlertDialog(
             onDismissRequest = { showResetDialog = false },
-            title = { Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.settings_reset_application_data), color = NsDestructive, fontWeight = FontWeight.Bold) },
+            title = { Text(stringResource(R.string.settings_reset_application_data), color = NsDestructive, fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        "This will clear your browsing history, cached metadata, and watched episode records.",
+                        stringResource(R.string.settings_this_will_clear_your_browsing),
                         color = NsTextPrimary,
                         fontSize = 16.sp
                     )
                     Text(
-                        "Choose whether you would like to keep your saved Watchlist or wipe everything completely.",
+                        stringResource(R.string.settings_choose_whether_you_would_like),
                         color = NsTextSecondary,
                         fontSize = 16.sp
                     )
@@ -176,17 +177,17 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
             },
             confirmButton = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    NsActionButton("Reset (Keep Watchlist)", null) {
+                    NsActionButton(stringResource(R.string.settings_reset_keep_watchlist), null) {
                         viewModel.resetAppData(keepWatchlist = true) {
                             showResetDialog = false
                         }
                     }
-                    NsActionButton("Wipe All (Include Watchlist)", null) {
+                    NsActionButton(stringResource(R.string.settings_wipe_all_include_watchlist), null) {
                         viewModel.resetAppData(keepWatchlist = false) {
                             showResetDialog = false
                         }
                     }
-                    NsActionButton("Cancel", null) { showResetDialog = false }
+                    NsActionButton(stringResource(R.string.servers_cancel), null) { showResetDialog = false }
                 }
             }
         )
@@ -213,14 +214,14 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                             )
                         }
                         Text(
-                            text = "Visit the GitHub release page to view details and download the update.",
+                            text = stringResource(R.string.settings_visit_the_github_release_page),
                             color = NsTextTertiary,
                             fontSize = 16.sp
                         )
                     }
                 },
                 confirmButton = {
-                    NsActionButton("Open release page", null) {
+                    NsActionButton(stringResource(R.string.settings_open_release_page), null) {
                         showUpdateDialog = false
                         runCatching {
                             val url = release.htmlUrl.ifBlank { "https://github.com/smile-plzz/NowShowing-Stream-Android-TV/releases" }
@@ -229,19 +230,19 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                     }
                 },
                 dismissButton = {
-                    NsActionButton("Dismiss", null) { showUpdateDialog = false }
+                    NsActionButton(stringResource(R.string.settings_dismiss), null) { showUpdateDialog = false }
                 }
             )
         }
     }
 
     Column(Modifier.fillMaxSize().background(NsBackground)) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 40.dp, vertical = 12.dp),
+        Row(Modifier.fillMaxWidth().padding(start = NsSpacing.pageMargin, end = NsSpacing.pageMargin, top = NsSpacing.safeMarginVertical, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.settings_settings), color = NsTextPrimary, style = NsTypography.Title, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.settings_settings), color = NsTextPrimary, style = NsTypography.Title, fontWeight = FontWeight.Bold)
             Text("${BuildConfig.VERSION_NAME} · ${BuildConfig.VERSION_CODE}", color = NsTextSecondary, style = NsTypography.Caption)
         }
-        LazyRow(contentPadding = PaddingValues(horizontal = 40.dp, vertical = 4.dp),
+        LazyRow(contentPadding = PaddingValues(horizontal = NsSpacing.pageMargin, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             items(SettingsSection.entries, key = { it.name }) { tab ->
                 TvSectionTab(tab.label, tab == section,
@@ -251,7 +252,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
         key(section) {
             val scroll = rememberLazyListState()
             LazyColumn(state = scroll, modifier = Modifier.weight(1f).testTag("settings-column"),
-                contentPadding = PaddingValues(horizontal = 40.dp, vertical = 20.dp),
+                contentPadding = PaddingValues(horizontal = NsSpacing.pageMargin, vertical = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 item(key = "intro") { Text(section.description, color = NsTextSecondary, fontSize = 16.sp) }
 
@@ -262,8 +263,8 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                     SettingsSection.PLAYBACK -> {
                         item(key = "autoplay") {
                             SettingToggleItem(
-                                "Autoplay next episode",
-                                "Continue automatically when the source supports verified completion. Web players currently use manual Next episode.",
+                                stringResource(R.string.settings_autoplay_next_episode),
+                                stringResource(R.string.settings_continue_automatically_when_the_source),
                                 state.autoplay,
                                 viewModel::toggleAutoplay
                             )
@@ -273,8 +274,8 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                             val servers = remember { com.nowshowing.tv.library.LibraryServerStore(context) }
                             var autoSwitch by remember { mutableStateOf(servers.autoSwitch) }
                             SettingToggleItem(
-                                androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.servers_auto_title),
-                                androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.servers_auto_body),
+                                stringResource(R.string.servers_auto_title),
+                                stringResource(R.string.servers_auto_body),
                                 autoSwitch
                             ) { servers.autoSwitch = !autoSwitch; autoSwitch = !autoSwitch }
                         }
@@ -282,7 +283,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                             val shelfPrefs = remember { com.nowshowing.tv.ui.home.HomeShelfPrefs(context) }
                             var hiddenShelves by remember { mutableStateOf(shelfPrefs.hidden()) }
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.settings_home_shelves), color = NsTextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.settings_home_shelves), color = NsTextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                                 var order by remember { mutableStateOf(shelfPrefs.order()) }
                                 val labels = com.nowshowing.tv.ui.home.HomeShelves.options().associate { it.id to it.label }
                                 order.forEach { id ->
@@ -290,12 +291,12 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                                         Box(Modifier.weight(1f)) {
                                             SettingToggleItem(
                                                 labels[id].orEmpty(),
-                                                "Show this shelf on Home.",
+                                                stringResource(R.string.settings_show_this_shelf_on_home),
                                                 id !in hiddenShelves
                                             ) { hiddenShelves = shelfPrefs.toggle(id) }
                                         }
-                                        NsActionButton("Up", null, enabled = id != order.first()) { order = shelfPrefs.move(id, -1) }
-                                        NsActionButton("Down", null, enabled = id != order.last()) { order = shelfPrefs.move(id, 1) }
+                                        NsActionButton(stringResource(R.string.settings_up), null, enabled = id != order.first()) { order = shelfPrefs.move(id, -1) }
+                                        NsActionButton(stringResource(R.string.settings_down), null, enabled = id != order.last()) { order = shelfPrefs.move(id, 1) }
                                     }
                                 }
                             }
@@ -312,9 +313,9 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.settings_remote_pointer_speed), color = NsTextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                    Text(stringResource(R.string.settings_remote_pointer_speed), color = NsTextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                                     Text(
-                                        "Controls D-pad cursor velocity across web player controls: Precision (0.5x), Slow (0.75x), Normal (1.0x), Fast (1.35x).",
+                                        stringResource(R.string.settings_controls_d_pad_cursor_velocity),
                                         color = NsTextSecondary,
                                         fontSize = 16.sp,
                                         lineHeight = 22.sp
@@ -330,7 +331,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                         }
                         item(key = "playback_help") {
                             InfoCard(
-                                "Watching a series",
+                                stringResource(R.string.settings_watching_a_series),
                                 "Press Back during web playback to open player controls. Next episode is ready to select; Episodes lets you change the season or episode. Your last episode and source are remembered on this TV."
                             )
                         }
@@ -352,9 +353,9 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.settings_export_library_to_json_backup), color = NsTextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                    Text(stringResource(R.string.settings_export_library_to_json_backup), color = NsTextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                                     Text(
-                                        "Export your Watchlist and watched episodes history to standard JSON. The backup is automatically copied to your clipboard.",
+                                        stringResource(R.string.settings_export_your_watchlist_and_watched),
                                         color = NsTextSecondary,
                                         fontSize = 16.sp,
                                         lineHeight = 22.sp
@@ -362,14 +363,14 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                                 }
                                 Spacer(Modifier.width(16.dp))
                                 NsActionButton(
-                                    if (state.isExportingLibrary) "Exporting…" else "Export Backup",
+                                    if (state.isExportingLibrary) stringResource(R.string.settings_exporting) else stringResource(R.string.settings_export_backup),
                                     null,
                                     enabled = !state.isExportingLibrary,
                                     onClick = {
                                         viewModel.exportLibrary { json ->
                                             if (json != null) {
                                                 (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
-                                                    .setPrimaryClip(ClipData.newPlainText("NowShowing TV Backup", json))
+                                                    .setPrimaryClip(ClipData.newPlainText(context.getString(R.string.settings_nowshowing_tv_backup), json))
                                                 exportedBackupJson = json
                                                 showExportDialog = true
                                             }
@@ -390,9 +391,9 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.settings_import_library_from_json_restore), color = NsTextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                    Text(stringResource(R.string.settings_import_library_from_json_restore), color = NsTextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                                     Text(
-                                        "Restore a previously exported JSON backup. Restored titles and episode progress are merged into your current collection.",
+                                        stringResource(R.string.settings_restore_a_previously_exported_json),
                                         color = NsTextSecondary,
                                         fontSize = 16.sp,
                                         lineHeight = 22.sp
@@ -400,7 +401,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                                 }
                                 Spacer(Modifier.width(16.dp))
                                 NsActionButton(
-                                    if (state.isImportingLibrary) "Importing…" else "Import Backup",
+                                    if (state.isImportingLibrary) stringResource(R.string.settings_importing) else stringResource(R.string.settings_import_backup),
                                     null,
                                     enabled = !state.isImportingLibrary,
                                     onClick = { showImportDialog = true }
@@ -419,9 +420,9 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.settings_clear_metadata_artwork_caches), color = NsTextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                    Text(stringResource(R.string.settings_clear_metadata_artwork_caches), color = NsTextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                                     Text(
-                                        "Clear downloaded OMDb title metadata and poster artwork to free storage. Watchlist, history, and watched episode records are preserved.",
+                                        stringResource(R.string.settings_clear_downloaded_omdb_title_metadata),
                                         color = NsTextSecondary,
                                         fontSize = 16.sp,
                                         lineHeight = 22.sp
@@ -429,7 +430,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                                 }
                                 Spacer(Modifier.width(16.dp))
                                 NsActionButton(
-                                    if (state.isClearingCache) "Clearing…" else "Clear Caches",
+                                    if (state.isClearingCache) stringResource(R.string.settings_clearing) else stringResource(R.string.settings_clear_caches),
                                     null,
                                     enabled = !state.isClearingCache,
                                     onClick = { viewModel.clearCaches() }
@@ -448,9 +449,9 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.settings_reset_application_data), color = NsDestructive, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                    Text(stringResource(R.string.settings_reset_application_data), color = NsDestructive, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                                     Text(
-                                        "Wipe recently opened history, watched episode records, and cache. You will be prompted to choose whether to keep your Watchlist.",
+                                        stringResource(R.string.settings_wipe_recently_opened_history_watched),
                                         color = NsTextSecondary,
                                         fontSize = 16.sp,
                                         lineHeight = 22.sp
@@ -458,7 +459,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                                 }
                                 Spacer(Modifier.width(16.dp))
                                 NsActionButton(
-                                    "Reset Data…",
+                                    stringResource(R.string.settings_reset_data),
                                     null,
                                     onClick = { showResetDialog = true }
                                 )
@@ -473,31 +474,31 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                     SettingsSection.PRIVACY -> {
                         item(key = "filtering") {
                             SettingToggleItem(
-                                "Ad request filtering",
-                                "Block requests matched by the app's built-in EasyList rules.",
+                                stringResource(R.string.settings_ad_request_filtering),
+                                stringResource(R.string.settings_block_requests_matched_by_the),
                                 state.isDomainValidationEnabled,
                                 viewModel::toggleDomainValidation
                             )
                         }
                         item(key = "tracking") {
                             SettingToggleItem(
-                                "Tracker blocking",
-                                "Filter telemetry and tracking scripts using EasyPrivacy rules.",
+                                stringResource(R.string.settings_tracker_blocking),
+                                stringResource(R.string.settings_filter_telemetry_and_tracking_scripts),
                                 state.isTrackerBlockingEnabled,
                                 viewModel::toggleTrackerBlocking
                             )
                         }
                         item(key = "navigation") {
                             SettingToggleItem(
-                                "Keep player page contained",
-                                "Restrict web player navigations to the original provider domain.",
+                                stringResource(R.string.settings_keep_player_page_contained),
+                                stringResource(R.string.settings_restrict_web_player_navigations_to),
                                 state.isRedirectIsolationEnabled,
                                 viewModel::toggleRedirectIsolation
                             )
                         }
                         item(key = "filter_update") {
                             NsActionButton(
-                                if (state.isUpdatingFilters) "Updating filter lists…" else "Update filter lists online",
+                                if (state.isUpdatingFilters) stringResource(R.string.settings_updating_filter_lists) else stringResource(R.string.settings_update_filter_lists_online),
                                 null,
                                 enabled = !state.isUpdatingFilters,
                                 onClick = { viewModel.updateFiltersOnline() }
@@ -505,16 +506,16 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                             state.updateStatusMessage?.let { Feedback(it) }
                         }
                         item(key = "metadata_header") {
-                            InfoCard("Metadata Status", state.metadataStatus)
+                            InfoCard(stringResource(R.string.settings_metadata_status), state.metadataStatus)
                             Text(
                                 if (state.hasPersonalKey) "${state.personalKeyCount} personal OMDb key(s) active" else "Using shared demo metadata key",
                                 color = NsAccent, fontSize = 16.sp, modifier = Modifier.padding(top = 10.dp)
                             )
                         }
                         item(key = "metadata_keys") {
-                            Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.settings_personal_omdb_api_keys), color = NsTextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.settings_personal_omdb_api_keys), color = NsTextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                             Text(
-                                "Enter authorized keys separated by commas or spaces. Stored securely on this TV. Multiple keys rotate in order when daily limits are reached.",
+                                stringResource(R.string.settings_enter_authorized_keys_separated_by),
                                 color = NsTextSecondary,
                                 fontSize = 16.sp,
                                 lineHeight = 22.sp
@@ -524,17 +525,17 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                                 value = metadataKey,
                                 onValueChange = { metadataKey = it },
                                 singleLine = true,
-                                label = { Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.settings_enter_omdb_keys)) },
+                                label = { Text(stringResource(R.string.settings_enter_omdb_keys)) },
                                 visualTransformation = PasswordVisualTransformation(),
                                 modifier = Modifier.fillMaxWidth()
                             )
                             Spacer(Modifier.height(10.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                NsActionButton("Save personal keys", null, enabled = metadataKey.isNotBlank()) {
+                                NsActionButton(stringResource(R.string.settings_save_personal_keys), null, enabled = metadataKey.isNotBlank()) {
                                     if (viewModel.saveMetadataKey(metadataKey)) metadataKey = ""
                                 }
                                 NsActionButton(
-                                    if (isTestingKey) "Testing…" else "Test Key",
+                                    if (isTestingKey) stringResource(R.string.settings_testing) else stringResource(R.string.settings_test_key),
                                     null,
                                     enabled = !isTestingKey && (metadataKey.isNotBlank() || state.hasPersonalKey),
                                     onClick = {
@@ -550,7 +551,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                                     }
                                 )
                                 if (state.hasPersonalKey) {
-                                    NsActionButton("Use Demo Key", null) { viewModel.saveMetadataKey("") }
+                                    NsActionButton(stringResource(R.string.settings_use_demo_key), null) { viewModel.saveMetadataKey("") }
                                 }
                             }
                             testKeyFeedback?.let { feedback ->
@@ -565,18 +566,18 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                         }
                         item(key = "stats") {
                             InfoCard(
-                                "Requests Blocked",
+                                stringResource(R.string.settings_requests_blocked),
                                 "Ads: ${state.totalThreatsBlocked}    Trackers: ${state.totalTrackersBlocked}    Redirects: ${state.totalRedirectsBlocked}"
                             )
                             Spacer(Modifier.height(8.dp))
-                            NsActionButton("Reset Blocking Counts", null) { viewModel.resetStatistics() }
+                            NsActionButton(stringResource(R.string.settings_reset_blocking_counts), null) { viewModel.resetStatistics() }
                         }
                         if (state.exemptSources.isNotEmpty()) {
-                            item(key = "exceptions_header") { Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.settings_source_protection_exceptions), color = NsTextPrimary, fontSize = 20.sp) }
+                            item(key = "exceptions_header") { Text(stringResource(R.string.settings_source_protection_exceptions), color = NsTextPrimary, fontSize = 20.sp) }
                             items(state.exemptSources.sorted(), key = { "exception:$it" }) { source ->
                                 NsActionButton("Restore protection · $source", null) { viewModel.removeSourceExemption(source) }
                             }
-                            item(key = "clear_exceptions") { NsActionButton("Restore protection for all sources", null) { viewModel.clearSourceExceptions() } }
+                            item(key = "clear_exceptions") { NsActionButton(stringResource(R.string.settings_restore_protection_for_all_sources), null) { viewModel.clearSourceExceptions() } }
                         }
                         state.maintenanceMessage?.let { message -> item(key = "metadata_feedback") { Feedback(message) } }
                     }
@@ -587,7 +588,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                     SettingsSection.ABOUT -> {
                         item(key = "about_card") {
                             InfoCard(
-                                "NowShowing TV",
+                                stringResource(R.string.app_name),
                                 "An independent Android TV application for comfortable streaming.\n" +
                                 "Version: ${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE})\n" +
                                 "Variant: ${BuildConfig.BUILD_TYPE}\n" +
@@ -595,10 +596,10 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                             )
                         }
                         item(key = "update_check") {
-                            InfoCard("Application Updates", "Check if a newer release candidate or release of NowShowing TV is available on GitHub.")
+                            InfoCard(stringResource(R.string.settings_application_updates), stringResource(R.string.settings_check_if_a_newer_release))
                             Spacer(Modifier.height(8.dp))
                             NsActionButton(
-                                if (checkingUpdate) "Checking for updates…" else "Check for updates",
+                                if (checkingUpdate) stringResource(R.string.settings_checking_for_updates) else stringResource(R.string.settings_check_for_updates),
                                 null,
                                 enabled = !checkingUpdate
                             ) {
@@ -628,7 +629,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                         }
                         item(key = "remote_help") {
                             InfoCard(
-                                "Remote Control Navigation",
+                                stringResource(R.string.settings_remote_control_navigation),
                                 "Browse: Directional arrows navigate cards and tabs; OK selects.\n" +
                                 "Player: Arrows move the translucent pointer; OK clicks; hold an arrow to accelerate cursor.\n" +
                                 "Back: Exits provider fullscreen first, opens app controls overlay next, and returns to title.\n" +
@@ -636,7 +637,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                             )
                             Spacer(Modifier.height(8.dp))
                             NsActionButton(
-                                if (tipsReset) "First-use tips will appear next time" else "Show first-use tips again",
+                                if (tipsReset) stringResource(R.string.settings_first_use_tips_will_appear) else stringResource(R.string.settings_show_first_use_tips_again),
                                 null
                             ) {
                                 context.getSharedPreferences("tv_remote_help", Context.MODE_PRIVATE).edit().putBoolean("seen", false).apply()
@@ -644,11 +645,11 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                             }
                         }
                         item(key = "health_diagnostics") {
-                            InfoCard("System Diagnostics & Memory", live)
+                            InfoCard(stringResource(R.string.settings_system_diagnostics_memory), live)
                             Spacer(Modifier.height(8.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 NsActionButton(
-                                    if (recording) "Stop Recording" else "Record Browsing (FPS)",
+                                    if (recording) stringResource(R.string.settings_stop_recording) else stringResource(R.string.settings_record_browsing_fps),
                                     null
                                 ) {
                                     if (recording) com.nowshowing.tv.diagnostics.BrowsingRecorder.stop()
@@ -661,7 +662,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                                     }
                                 }
                                 NsActionButton(
-                                    if (state.isRefreshingDiagnostics) "Capturing…" else "Run Health Check",
+                                    if (state.isRefreshingDiagnostics) stringResource(R.string.settings_capturing) else stringResource(R.string.settings_run_health_check),
                                     null,
                                     enabled = !state.isRefreshingDiagnostics
                                 ) {
@@ -673,16 +674,16 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                         if (state.healthReport != null) {
                             item(key = "health_report_actions") {
                                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    NsActionButton("View Frozen Report", null, modifier = Modifier.focusRequester(reportFocus)) {
+                                    NsActionButton(stringResource(R.string.settings_view_frozen_report), null, modifier = Modifier.focusRequester(reportFocus)) {
                                         photoReport = state.healthReport
                                         showReport = true
                                     }
-                                    NsActionButton("Copy Report Text", null) {
+                                    NsActionButton(stringResource(R.string.settings_copy_report_text), null) {
                                         (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
-                                            .setPrimaryClip(ClipData.newPlainText("NowShowing diagnostics", state.diagnosticText))
+                                            .setPrimaryClip(ClipData.newPlainText(context.getString(R.string.settings_nowshowing_diagnostics), state.diagnosticText))
                                         reportMessage = "Diagnostics copied to clipboard."
                                     }
-                                    NsActionButton("Delete Report", null) {
+                                    NsActionButton(stringResource(R.string.settings_delete_report), null) {
                                         viewModel.deleteReport()
                                     }
                                 }
@@ -745,20 +746,14 @@ private fun SettingToggleItem(title: String, description: String, enabled: Boole
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(NsShape.cardRadius))
-            .background(if (focused) NsSurface2 else NsSurface1)
-            .border(
-                if (focused) 3.dp else 1.dp,
-                if (focused) NsAccent else NsSeparator,
-                RoundedCornerShape(NsShape.cardRadius)
-            )
+            .focusSurface(focused, CardShape, scale = 1f)
             .semantics { stateDescription = if (enabled) "On" else "Off" }
             .clickable(interactionSource = interaction, indication = null, role = Role.Switch, onClick = onToggle)
             .padding(20.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(title, color = if (focused) NsAccent else NsTextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text(title, color = NsTextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             Text(description, color = NsTextSecondary, fontSize = 16.sp, lineHeight = 22.sp)
         }
         Spacer(Modifier.width(20.dp))
@@ -774,7 +769,7 @@ private fun SettingToggleItem(title: String, description: String, enabled: Boole
                 .padding(horizontal = 14.dp, vertical = 6.dp)
         ) {
             Text(
-                text = if (enabled) "ON" else "OFF",
+                text = if (enabled) stringResource(R.string.settings_on) else stringResource(R.string.settings_off),
                 color = if (enabled) NsAccent else NsTextSecondary,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold

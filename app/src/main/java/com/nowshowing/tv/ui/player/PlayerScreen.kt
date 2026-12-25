@@ -1,6 +1,5 @@
 package com.nowshowing.tv.ui.player
 
-import com.nowshowing.tv.ui.common.NsActionButton
 import android.view.KeyEvent
 import android.view.ViewGroup
 import androidx.activity.compose.BackHandler
@@ -22,7 +21,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -33,35 +31,33 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material.icons.filled.FastRewind
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
+import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.TvOff
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
@@ -78,6 +74,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import com.nowshowing.tv.domain.source.SourceRegistry
 import com.nowshowing.tv.domain.source.VideoSource
+import com.nowshowing.tv.ui.common.NsActionButton
 import com.nowshowing.tv.ui.theme.*
 import kotlinx.coroutines.delay
 
@@ -358,7 +355,7 @@ fun PlayerScreen(
                             brush = Brush.linearGradient(
                                 colors = listOf(
                                     Color.White.copy(alpha = 0.4f),
-                                    AccentCyan.copy(alpha = 0.6f)
+                                    NsAccent.copy(alpha = 0.6f)
                                 )
                             ),
                             shape = RoundedCornerShape(16.dp)
@@ -385,7 +382,7 @@ fun PlayerScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     CircularProgressIndicator(
-                        color = AccentCyan,
+                        color = NsAccent,
                         strokeWidth = 4.dp,
                         modifier = Modifier.size(48.dp)
                     )
@@ -434,7 +431,7 @@ fun PlayerScreen(
                             Column {
                                 Text(
                                     text = uiState.title,
-                                    color = TextPrimary,
+                                    color = NsTextPrimary,
                                     fontSize = 20.sp,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -445,7 +442,7 @@ fun PlayerScreen(
                                 }
                                 Text(
                                     text = sub,
-                                    color = TextMuted,
+                                    color = NsTextTertiary,
                                     fontSize = 16.sp
                                 )
                             }
@@ -490,13 +487,13 @@ fun PlayerScreen(
                         ) {
                             Text(
                                 text = formatTimeSec(posSec),
-                                color = TextPrimary,
+                                color = NsTextPrimary,
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
                                 text = formatTimeSec(durSec),
-                                color = TextMuted,
+                                color = NsTextTertiary,
                                 fontSize = 16.sp
                             )
                         }
@@ -529,7 +526,7 @@ fun PlayerScreen(
                                 modifier = Modifier
                                     .fillMaxHeight()
                                     .fillMaxWidth(progressFraction.coerceIn(0f, 1f))
-                                    .background(AccentCyan)
+                                    .background(NsAccent)
                             )
                         }
 
@@ -604,20 +601,20 @@ fun PlayerScreen(
                         .align(Alignment.BottomEnd)
                         .padding(end = 36.dp, bottom = 48.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(SurfaceDark.copy(alpha = 0.95f))
-                        .border(1.5.dp, AccentCyan, RoundedCornerShape(12.dp))
+                        .background(NsSurface1.copy(alpha = 0.95f))
+                        .border(1.5.dp, NsAccent, RoundedCornerShape(12.dp))
                         .padding(18.dp)
                 ) {
                     Column(horizontalAlignment = Alignment.End) {
                         Text(
                             text = if (uiState.autoplay) "Next in ${nextEpCountdown}s" else "Episode finished · Autoplay off",
-                            color = AccentCyan,
+                            color = NsAccent,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
                             text = "Season ${uiState.season} Episode ${uiState.episode + 1}",
-                            color = TextPrimary,
+                            color = NsTextPrimary,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -647,20 +644,20 @@ fun PlayerScreen(
                         .align(Alignment.BottomEnd)
                         .padding(end = 36.dp, bottom = 48.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(SurfaceDark.copy(alpha = 0.95f))
-                        .border(1.5.dp, AccentGold, RoundedCornerShape(12.dp))
+                        .background(NsSurface1.copy(alpha = 0.95f))
+                        .border(1.5.dp, NsRatingStar, RoundedCornerShape(12.dp))
                         .padding(18.dp)
                 ) {
                     Column(horizontalAlignment = Alignment.End) {
                         Text(
                             text = "🎬 Finished!",
-                            color = AccentGold,
+                            color = NsRatingStar,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
                             text = uiState.title,
-                            color = TextPrimary,
+                            color = NsTextPrimary,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -690,8 +687,8 @@ fun PlayerScreen(
                         modifier = Modifier
                             .width(500.dp)
                             .clip(RoundedCornerShape(16.dp))
-                            .background(SurfaceDark)
-                            .border(1.5.dp, FocusBorder, RoundedCornerShape(16.dp))
+                            .background(NsSurface1)
+                            .border(1.5.dp, NsAccent, RoundedCornerShape(16.dp))
                             .padding(24.dp)
                             .clickable(enabled = false) {}
                     ) {
@@ -702,7 +699,7 @@ fun PlayerScreen(
                         ) {
                             Text(
                                 text = "Audio & Subtitles",
-                                color = TextPrimary,
+                                color = NsTextPrimary,
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold
                             )
@@ -717,7 +714,7 @@ fun PlayerScreen(
 
                         Text(
                             text = "Subtitles (WebVTT / Embedded)",
-                            color = TextMuted,
+                            color = NsTextTertiary,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -744,7 +741,7 @@ fun PlayerScreen(
 
                         Text(
                             text = "Audio Language Track",
-                            color = TextMuted,
+                            color = NsTextTertiary,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -779,7 +776,7 @@ fun PlayerScreen(
                     .background(
                         Brush.radialGradient(
                             colors = listOf(
-                                SurfaceVariant.copy(alpha = 0.5f),
+                                NsSurface2.copy(alpha = 0.5f),
                                 Color.Black
                             )
                         )
@@ -790,7 +787,7 @@ fun PlayerScreen(
                     modifier = Modifier
                         .width(540.dp)
                         .clip(RoundedCornerShape(16.dp))
-                        .background(SurfaceDark)
+                        .background(NsSurface1)
                         .border(1.5.dp, Color.White.copy(alpha = 0.15f), RoundedCornerShape(16.dp))
                         .padding(32.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
@@ -798,7 +795,7 @@ fun PlayerScreen(
                     Icon(
                         imageVector = if (uiState.isIncompatibleSource) Icons.Default.TvOff else Icons.Default.Warning,
                         contentDescription = null,
-                        tint = if (uiState.isIncompatibleSource) AccentGold else Color.Red,
+                        tint = if (uiState.isIncompatibleSource) NsRatingStar else Color.Red,
                         modifier = Modifier.size(48.dp)
                     )
 
@@ -806,7 +803,7 @@ fun PlayerScreen(
 
                     Text(
                         text = if (uiState.isIncompatibleSource) "Native Playback Unavailable" else "Playback Error",
-                        color = TextPrimary,
+                        color = NsTextPrimary,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -815,7 +812,7 @@ fun PlayerScreen(
 
                     Text(
                         text = uiState.errorMessage ?: "Native playback is unavailable for this source. Try another source.",
-                        color = TextMuted,
+                        color = NsTextTertiary,
                         fontSize = 16.sp,
                         lineHeight = 20.sp,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center
@@ -853,9 +850,9 @@ fun PlayerScreen(
             // Loading Spinner
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    CircularProgressIndicator(color = AccentCyan, modifier = Modifier.size(48.dp))
+                    CircularProgressIndicator(color = NsAccent, modifier = Modifier.size(48.dp))
                     Spacer(modifier = Modifier.height(16.dp))
-                    Text(text = "Resolving native media stream...", color = TextMuted, fontSize = 16.sp)
+                    Text(text = "Resolving native media stream...", color = NsTextTertiary, fontSize = 16.sp)
                 }
             }
         }
@@ -873,8 +870,8 @@ fun PlayerScreen(
                     modifier = Modifier
                         .width(580.dp)
                         .clip(RoundedCornerShape(16.dp))
-                        .background(SurfaceDark)
-                        .border(1.5.dp, FocusBorder, RoundedCornerShape(16.dp))
+                        .background(NsSurface1)
+                        .border(1.5.dp, NsAccent, RoundedCornerShape(16.dp))
                         .padding(24.dp)
                         .clickable(enabled = false) {}
                 ) {
@@ -885,7 +882,7 @@ fun PlayerScreen(
                     ) {
                         Text(
                             text = "Select Playback Source",
-                            color = TextPrimary,
+                            color = NsTextPrimary,
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -929,7 +926,7 @@ fun PlayerScreen(
                     modifier = Modifier
                         .width(480.dp)
                         .clip(RoundedCornerShape(16.dp))
-                        .background(SurfaceDark)
+                        .background(NsSurface1)
                         .border(1.5.dp, Color(0xFFFF5252), RoundedCornerShape(16.dp))
                         .padding(32.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
@@ -943,14 +940,14 @@ fun PlayerScreen(
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
                         text = "Connection Lost",
-                        color = TextPrimary,
+                        color = NsTextPrimary,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = "Network stream connection failed. Check your network or try another source.",
-                        color = TextMuted,
+                        color = NsTextTertiary,
                         fontSize = 16.sp,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center
                     )
@@ -989,12 +986,12 @@ private fun SourceItemCard(
     val isFocused by interactionSource.collectIsFocusedAsState()
 
     val bg = when {
-        isFocused -> FocusBorder
-        isSelected -> AccentCyan.copy(alpha = 0.15f)
-        else -> SurfaceVariant
+        isFocused -> NsAccent
+        isSelected -> NsAccent.copy(alpha = 0.15f)
+        else -> NsSurface2
     }
 
-    val textColor = if (isFocused) Color.Black else TextPrimary
+    val textColor = if (isFocused) Color.Black else NsTextPrimary
 
     Row(
         modifier = Modifier
@@ -1003,7 +1000,7 @@ private fun SourceItemCard(
             .background(bg)
             .border(
                 width = if (isFocused) 2.dp else if (isSelected) 1.dp else 0.dp,
-                color = if (isFocused) Color.White else if (isSelected) AccentCyan else Color.Transparent,
+                color = if (isFocused) Color.White else if (isSelected) NsAccent else Color.Transparent,
                 shape = RoundedCornerShape(8.dp)
             )
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
@@ -1021,7 +1018,7 @@ private fun SourceItemCard(
             if (source.description.isNotBlank()) {
                 Text(
                     text = source.description,
-                    color = if (isFocused) Color.Black.copy(alpha = 0.7f) else TextMuted,
+                    color = if (isFocused) Color.Black.copy(alpha = 0.7f) else NsTextTertiary,
                     fontSize = 16.sp
                 )
             }
@@ -1029,7 +1026,7 @@ private fun SourceItemCard(
 
         // Compatibility Tag
         val tagText = if (source.isNativeCompatible) "NATIVE PLAYABLE" else "WEB PLAYER"
-        val tagColor = if (source.isNativeCompatible) AccentCyan else Color(0xFFFF6B6B)
+        val tagColor = if (source.isNativeCompatible) NsAccent else Color(0xFFFF6B6B)
 
         Box(
             modifier = Modifier
@@ -1064,7 +1061,7 @@ private fun TvPlayerIconButton(
         modifier = Modifier
             .size(size)
             .clip(CircleShape)
-            .background(if (isFocused) FocusBorder else if (isPrimary) AccentCyan else SurfaceDark)
+            .background(if (isFocused) NsAccent else if (isPrimary) NsAccent else NsSurface1)
             .border(
                 width = if (isFocused) 2.dp else 0.dp,
                 color = if (isFocused) Color.White else Color.Transparent,
@@ -1076,7 +1073,7 @@ private fun TvPlayerIconButton(
         Icon(
             imageVector = icon,
             contentDescription = contentDesc,
-            tint = if (isFocused) Color.Black else if (isPrimary) Color.Black else TextPrimary,
+            tint = if (isFocused) Color.Black else if (isPrimary) Color.Black else NsTextPrimary,
             modifier = Modifier.size(iconSize)
         )
     }

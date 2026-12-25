@@ -4,15 +4,15 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.nowshowing.tv.data.repository.MediaRepository
+import com.nowshowing.tv.data.repository.MetadataHealth
 import com.nowshowing.tv.domain.mood.MoodItem
 import com.nowshowing.tv.domain.mood.MoodRecommendationEngine
 import com.nowshowing.tv.domain.mood.RankedMovie
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.Job
-import com.nowshowing.tv.data.repository.MetadataHealth
 
 data class MoodUiState(
     val selectedMood: MoodItem? = null,

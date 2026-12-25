@@ -8,11 +8,11 @@ import com.nowshowing.tv.data.model.OmdbTitleDetail
 import com.nowshowing.tv.data.repository.MediaRepository
 import com.nowshowing.tv.domain.source.SourceRegistry
 import com.nowshowing.tv.domain.source.VideoSource
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.Job
 
 data class DetailsUiState(
     val imdbId: String = "",

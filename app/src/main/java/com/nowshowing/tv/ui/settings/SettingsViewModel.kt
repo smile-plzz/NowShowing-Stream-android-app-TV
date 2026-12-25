@@ -1,20 +1,20 @@
 package com.nowshowing.tv.ui.settings
 
 import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
 import com.nowshowing.tv.data.repository.MediaRepository
 import com.nowshowing.tv.data.repository.MetadataHealth
 import com.nowshowing.tv.playback.PlaybackPreferences
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.viewModelScope
 import com.nowshowing.tv.privacy.BlockingStatistics
 import com.nowshowing.tv.privacy.FilterListManager
 import com.nowshowing.tv.privacy.ProtectionPreferences
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class SettingsUiState(
     val healthReport: HealthReport? = null,

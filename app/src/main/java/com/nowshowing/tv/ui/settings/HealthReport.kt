@@ -3,11 +3,11 @@ package com.nowshowing.tv.ui.settings
 import android.app.ActivityManager
 import android.content.Context
 import androidx.annotation.Keep
-import com.nowshowing.tv.BuildConfig
-import com.nowshowing.tv.diagnostics.BrowsingRecorder
-import com.nowshowing.tv.data.repository.MetadataHealth
-import com.nowshowing.tv.privacy.ProtectionPreferences
 import com.google.gson.Gson
+import com.nowshowing.tv.BuildConfig
+import com.nowshowing.tv.data.repository.MetadataHealth
+import com.nowshowing.tv.diagnostics.BrowsingRecorder
+import com.nowshowing.tv.privacy.ProtectionPreferences
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.UUID

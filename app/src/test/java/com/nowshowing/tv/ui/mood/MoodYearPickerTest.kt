@@ -19,7 +19,7 @@ class MoodYearPickerTest {
     @get:Rule val compose = createComposeRule()
     @Test fun currentYearIsVisibleFocusedAndOkAppliesIt() {
         var applied: Int? = null
-        compose.setContent { NowShowingTheme { YearPicker(2020, {}, { applied = it }) } }
+        compose.setContent { NowShowingTheme { com.nowshowing.tv.ui.common.YearPanel(2020, {}, { applied = it }) } }
         compose.onNodeWithText("2020").assertIsDisplayed().assertIsFocused()
             .performKeyInput { pressKey(Key.Enter) }
         compose.runOnIdle { assertEquals(2020, applied) }
@@ -27,8 +27,8 @@ class MoodYearPickerTest {
     @Test fun backCancelsWithoutApplyingSelection() {
         var applied = false
         var dismissed = false
-        compose.setContent { NowShowingTheme { YearPicker(null, { dismissed = true }, { applied = true }) } }
-        compose.onNodeWithText("All Years").assertIsFocused()
+        compose.setContent { NowShowingTheme { com.nowshowing.tv.ui.common.YearPanel(null, { dismissed = true }, { applied = true }) } }
+        compose.onNodeWithText("Any").assertIsFocused()
         // Back is handled by the dialog window, outside the Compose owner used for key injection.
         @Suppress("DEPRECATION") compose.runOnIdle { ShadowDialog.getLatestDialog().onBackPressed() }
         compose.runOnIdle {

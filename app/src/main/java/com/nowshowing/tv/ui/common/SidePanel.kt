@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -90,7 +91,7 @@ fun SidePanel(title: String, onDismiss: () -> Unit, choices: List<PanelChoice>, 
                 Text(title, style = NsTypography.Headline, color = NsTextPrimary, maxLines = 2)
                 subtitle?.takeIf { it.isNotBlank() }?.let { Text(it, style = NsTypography.Micro, color = NsTextSecondary, maxLines = 3) }
                 LazyColumn(
-                    Modifier.padding(top = 20.dp), state = list,
+                    Modifier.padding(top = 14.dp), state = list, contentPadding = PaddingValues(vertical = 6.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     itemsIndexed(choices) { index, choice ->

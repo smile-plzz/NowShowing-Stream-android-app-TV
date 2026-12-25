@@ -6,10 +6,10 @@ import androidx.lifecycle.viewModelScope
 import com.nowshowing.tv.data.model.OmdbTitleDetail
 import com.nowshowing.tv.data.repository.MediaRepository
 import com.nowshowing.tv.data.repository.MetadataHealth
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.Job
 
 enum class SortMode(val label: String) {
     FEATURED("Featured"), TITLE("Title A–Z"), NEWEST("Start year ↓"), TOP_RATED("Rating ↓")

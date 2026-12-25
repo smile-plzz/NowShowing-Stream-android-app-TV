@@ -26,6 +26,7 @@ object NsMotion {
 
     const val CARD_FOCUS_SCALE = 1.06f
     const val CONTROL_FOCUS_SCALE = 1.04f
+    const val WIDE_FOCUS_SCALE = 1.01f
 
     /** How much smaller a page starts when it opens on top of another. */
     const val FORWARD_SCALE = 0.965f

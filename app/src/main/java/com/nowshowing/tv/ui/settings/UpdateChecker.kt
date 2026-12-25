@@ -2,11 +2,11 @@ package com.nowshowing.tv.ui.settings
 
 import com.google.gson.Gson
 import com.google.gson.annotations.SerializedName
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import java.util.concurrent.TimeUnit
 
 data class GitHubRelease(
     @SerializedName("tag_name") val tagName: String = "",

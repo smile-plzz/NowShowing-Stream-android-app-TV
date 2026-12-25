@@ -1,19 +1,8 @@
 package com.nowshowing.tv.ui.home
 
-import com.nowshowing.tv.ui.common.keepWholeInView
-import com.nowshowing.tv.ui.common.returnFocus
-import com.nowshowing.tv.ui.common.NsActionButton
-import com.nowshowing.tv.ui.common.NsPosterCard
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -31,54 +20,58 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.nowshowing.tv.data.db.RecentItem
-import com.nowshowing.tv.ui.common.ShimmerBox
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusRequester
-import com.nowshowing.tv.ui.common.rememberReturnFocusRequester
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.nowshowing.tv.R
 import com.nowshowing.tv.data.db.ContinueItem
 import com.nowshowing.tv.data.model.OmdbTitleDetail
-import com.nowshowing.tv.ui.common.TvContentRow
+import com.nowshowing.tv.ui.common.CardShape
 import com.nowshowing.tv.ui.common.FocusKey
 import com.nowshowing.tv.ui.common.LibraryChanges
-import com.nowshowing.tv.ui.navigation.LocalShellFocus
 import com.nowshowing.tv.ui.common.LocalTitleActions
+import com.nowshowing.tv.ui.common.NsActionButton
+import com.nowshowing.tv.ui.common.NsPosterCard
+import com.nowshowing.tv.ui.common.SectionHeading
+import com.nowshowing.tv.ui.common.ShimmerBox
 import com.nowshowing.tv.ui.common.TitleRef
+import com.nowshowing.tv.ui.common.TvContentRow
+import com.nowshowing.tv.ui.common.focusSurface
+import com.nowshowing.tv.ui.common.keepWholeInView
+import com.nowshowing.tv.ui.navigation.LocalShellFocus
 import com.nowshowing.tv.ui.theme.*
 
 @Composable
@@ -137,7 +130,7 @@ fun HomeScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(BgDark)
+            .background(NsBackground)
     ) {
         run {
             LazyColumn(
@@ -194,11 +187,11 @@ fun HomeScreen(
                 }
                 if (uiState.isLoading || uiState.message != null) item(key = "load_feedback") {
                     Column(Modifier.padding(horizontal = 48.dp, vertical = 8.dp)) {
-                        if (uiState.isLoading) Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.home_loading_more_shelves), color = TextMuted, fontSize = 16.sp)
-                        uiState.message?.let { Text(it, color = TextMuted, fontSize = 16.sp) }
+                        if (uiState.isLoading) Text(stringResource(R.string.home_loading_more_shelves), color = NsTextTertiary, fontSize = 16.sp)
+                        uiState.message?.let { Text(it, color = NsTextTertiary, fontSize = 16.sp) }
                         if (!uiState.isLoading) {
-                            NsActionButton("Retry metadata", null, modifier = Modifier.focusRequester(recoveryFocus)) { viewModel.retryMetadata() }
-                            if (uiState.message != null) NsActionButton("Metadata settings", null) { onNavigate("settings") }
+                            NsActionButton(stringResource(R.string.home_retry_metadata), null, modifier = Modifier.focusRequester(recoveryFocus)) { viewModel.retryMetadata() }
+                            if (uiState.message != null) NsActionButton(stringResource(R.string.home_metadata_settings), null) { onNavigate("settings") }
                         }
                     }
                 }
@@ -212,7 +205,7 @@ fun HomeScreen(
                     val genre = uiState.genreRows.firstOrNull { it.seed.id == id }
                     when {
                         id == HomeShelves.TRENDING -> TvContentRow(
-                            title = "Featured picks", isLoading = uiState.isLoading, items = uiState.trending,
+                            title = stringResource(R.string.home_featured_picks), isLoading = uiState.isLoading, items = uiState.trending,
                             onItemClick = { m -> onTitleClick(m.imdbID, if (m.type == "series") "series" else "movie") }
                         )
                         genre != null -> TvContentRow(
@@ -220,11 +213,11 @@ fun HomeScreen(
                             onItemClick = { m -> onTitleClick(m.imdbID, if (m.type == "series") "series" else "movie") }
                         )
                         id == HomeShelves.POP_MOVIES -> TvContentRow(
-                            title = "Curated Movies", isLoading = uiState.isLoading, items = uiState.popularMovies,
+                            title = stringResource(R.string.home_curated_movies), isLoading = uiState.isLoading, items = uiState.popularMovies,
                             onItemClick = { m -> onTitleClick(m.imdbID, "movie") }
                         )
                         id == HomeShelves.POP_TV -> TvContentRow(
-                            title = "Curated TV Shows", isLoading = uiState.isLoading, items = uiState.popularTv,
+                            title = stringResource(R.string.home_curated_tv_shows), isLoading = uiState.isLoading, items = uiState.popularTv,
                             onItemClick = { m -> onTitleClick(m.imdbID, "series") }
                         )
                     }
@@ -233,10 +226,10 @@ fun HomeScreen(
                     Row(Modifier.fillMaxWidth().padding(horizontal = 48.dp, vertical = 12.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically) {
-                        Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.home_find_your_next_watch), color = TextMuted, fontSize = 16.sp)
+                        Text(stringResource(R.string.home_find_your_next_watch), color = NsTextTertiary, fontSize = 16.sp)
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            NsActionButton(if (uiState.isLoading) "Loading…" else "Refresh", null, enabled = !uiState.isLoading) { viewModel.retryMetadata() }
-                            NsActionButton("Manage history", null, modifier = Modifier.focusRequester(historyFocus)) { manageHistory = true }
+                            NsActionButton(if (uiState.isLoading) stringResource(R.string.home_loading) else stringResource(R.string.browse_refresh), null, enabled = !uiState.isLoading) { viewModel.retryMetadata() }
+                            NsActionButton(stringResource(R.string.home_manage_history), null, modifier = Modifier.focusRequester(historyFocus)) { manageHistory = true }
                         }
                     }
                 }
@@ -258,7 +251,7 @@ private fun HomeHeroBanner(
             .height(340.dp)
             .padding(horizontal = 48.dp, vertical = 12.dp)
             .clip(RoundedCornerShape(16.dp))
-            .background(SurfaceDark)
+            .background(NsSurface1)
     ) {
         // Backdrop poster image with Coil size downsampling and crossfade
         if (!hero.poster.isNullOrBlank() && hero.poster != "N/A") {
@@ -299,8 +292,8 @@ private fun HomeHeroBanner(
                         colors = listOf(
                             Color.Transparent,
                             Color.Transparent,
-                            BgDark.copy(alpha = 0.7f),
-                            BgDark
+                            NsBackground.copy(alpha = 0.7f),
+                            NsBackground
                         )
                     )
                 )
@@ -326,7 +319,7 @@ private fun HomeHeroBanner(
                         .padding(horizontal = 8.dp, vertical = 3.dp)
                 ) {
                     Text(
-                        text = "FEATURED",
+                        text = stringResource(R.string.home_featured),
                         color = NsAccent,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
@@ -334,22 +327,22 @@ private fun HomeHeroBanner(
                 }
                 Text(
                     text = hero.year,
-                    color = TextPrimary,
+                    color = NsTextPrimary,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Medium
                 )
                 if (!hero.imdbRating.isNullOrBlank() && hero.imdbRating != "N/A") {
-                    Text(text = "•", color = TextMuted)
+                    Text(text = "•", color = NsTextTertiary)
                     Text(
                         text = "★ ${hero.imdbRating}",
-                        color = AccentGold,
+                        color = NsRatingStar,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
                 if (!hero.runtime.isNullOrBlank() && hero.runtime != "N/A") {
-                    Text(text = "•", color = TextMuted)
-                    Text(text = hero.runtime, color = TextMuted, fontSize = 16.sp)
+                    Text(text = "•", color = NsTextTertiary)
+                    Text(text = hero.runtime, color = NsTextTertiary, fontSize = 16.sp)
                 }
             }
 
@@ -358,7 +351,7 @@ private fun HomeHeroBanner(
             // Title
             Text(
                 text = hero.title,
-                color = TextPrimary,
+                color = NsTextPrimary,
                 fontSize = 32.sp,
                 fontWeight = FontWeight.Black,
                 maxLines = 1,
@@ -370,7 +363,7 @@ private fun HomeHeroBanner(
             // Plot
             Text(
                 text = hero.plot ?: "",
-                color = TextMuted,
+                color = NsTextTertiary,
                 fontSize = 16.sp,
                 lineHeight = 18.sp,
                 maxLines = 2,
@@ -382,88 +375,10 @@ private fun HomeHeroBanner(
 
             // Action Buttons
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                TvActionButton(
-                    label = "Play",
-                    icon = Icons.Default.PlayArrow,
-                    isPrimary = true,
-                    onClick = onPlay
-                )
-                TvActionButton(
-                    label = "More Info",
-                    icon = Icons.Default.Info,
-                    isPrimary = false,
-                    onClick = onMoreInfo
-                )
+                NsActionButton(stringResource(R.string.play), Icons.Default.PlayArrow, isPrimary = true, focusKey = "home-action:Play", onClick = onPlay)
+                NsActionButton(stringResource(R.string.home_more_info), Icons.Default.Info, isPrimary = false, focusKey = "home-action:More Info", onClick = onMoreInfo)
             }
         }
-    }
-}
-
-@Composable
-fun TvActionButton(
-    label: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    isPrimary: Boolean,
-    onClick: () -> Unit
-) {
-    val (actionFocus, rememberAction) = rememberReturnFocusRequester("home-action:$label")
-    val interactionSource = remember { MutableInteractionSource() }
-    val isFocused by interactionSource.collectIsFocusedAsState()
-
-    val scale by androidx.compose.animation.core.animateFloatAsState(
-        targetValue = if (isFocused) 1.05f else 1.0f,
-        animationSpec = androidx.compose.animation.core.tween(durationMillis = 150, easing = androidx.compose.animation.core.FastOutSlowInEasing),
-        label = "hero_btn_scale"
-    )
-
-    val bg = when {
-        isPrimary -> if (isFocused) NsAccent.copy(alpha = 0.9f) else NsAccent
-        isFocused -> NsSurface2
-        else -> NsSurface1
-    }
-
-    val contentColor = when {
-        isPrimary || isFocused -> NsTextPrimary
-        else -> NsTextSecondary
-    }
-
-    Row(
-        modifier = Modifier
-            .scale(scale)
-            .shadow(
-                elevation = if (isFocused) 12.dp else 0.dp,
-                shape = RoundedCornerShape(NsShape.smallControlRadius),
-                spotColor = NsFocusShadow
-            )
-            .clip(RoundedCornerShape(NsShape.smallControlRadius))
-            .background(bg)
-            .border(
-                width = if (isFocused) 3.dp else 1.dp,
-                color = if (isFocused) NsAccent else NsSeparator,
-                shape = RoundedCornerShape(NsShape.smallControlRadius)
-            )
-            .returnFocus(actionFocus)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = { rememberAction(); onClick() }
-            )
-            .padding(horizontal = 22.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = label,
-            tint = contentColor,
-            modifier = Modifier.size(18.dp)
-        )
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(
-            text = label,
-            color = contentColor,
-            fontSize = 16.sp,
-            fontWeight = if (isPrimary || isFocused) FontWeight.SemiBold else FontWeight.Medium
-        )
     }
 }
 
@@ -478,13 +393,7 @@ private fun ContinueWatchingRow(
             .fillMaxWidth()
             .padding(vertical = 12.dp)
     ) {
-        Text(
-            text = androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.home_continue),
-            color = TextPrimary,
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(horizontal = 48.dp)
-        )
+        SectionHeading(stringResource(R.string.home_continue))
         Spacer(modifier = Modifier.height(10.dp))
         LazyRow(
             contentPadding = PaddingValues(horizontal = 48.dp),
@@ -512,29 +421,11 @@ private fun ContinueWatchingRow(
 private fun MoodTeaserBanner(onClick: () -> Unit) {
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
-    val scale by androidx.compose.animation.core.animateFloatAsState(
-        targetValue = if (isFocused) 1.03f else 1.0f,
-        animationSpec = androidx.compose.animation.core.tween(150, easing = androidx.compose.animation.core.FastOutSlowInEasing),
-        label = "mood_teaser_scale"
-    )
-
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 48.dp, vertical = 10.dp)
-            .scale(scale)
-            .shadow(
-                elevation = if (isFocused) 12.dp else 0.dp,
-                shape = RoundedCornerShape(NsShape.cardRadius),
-                spotColor = NsFocusShadow
-            )
-            .clip(RoundedCornerShape(NsShape.cardRadius))
-            .background(if (isFocused) NsSurface2 else NsSurface1)
-            .border(
-                width = if (isFocused) 3.dp else 1.dp,
-                color = if (isFocused) NsAccent else NsSeparator,
-                shape = RoundedCornerShape(NsShape.cardRadius)
-            )
+            .focusSurface(isFocused, CardShape, scale = NsMotion.WIDE_FOCUS_SCALE)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -549,13 +440,13 @@ private fun MoodTeaserBanner(onClick: () -> Unit) {
             Spacer(modifier = Modifier.width(16.dp))
             Column {
                 Text(
-                    text = "Not sure what to watch?",
+                    text = stringResource(R.string.home_not_sure_what_to_watch),
                     color = if (isFocused) NsAccent else NsTextPrimary,
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp
                 )
                 Text(
-                    text = "Tell us your mood and we'll find precise genre-verified matches →",
+                    text = stringResource(R.string.home_tell_us_your_mood_and),
                     color = NsTextSecondary,
                     fontSize = 16.sp
                 )
@@ -564,69 +455,3 @@ private fun MoodTeaserBanner(onClick: () -> Unit) {
     }
 }
 
-@Composable
-private fun ShimmerHomeScreen() {
-    val infiniteTransition = rememberInfiniteTransition(label = "home_shimmer")
-    val shimmerOffset by infiniteTransition.animateFloat(
-        initialValue = -1000f,
-        targetValue = 1000f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1200, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "home_shimmer_offset"
-    )
-    val shimmerBrush = Brush.linearGradient(
-        colors = listOf(
-            SurfaceDark,
-            SurfaceVariant.copy(alpha = 0.8f),
-            SurfaceDark
-        ),
-        start = androidx.compose.ui.geometry.Offset(shimmerOffset, 0f),
-        end = androidx.compose.ui.geometry.Offset(shimmerOffset + 600f, 0f)
-    )
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(BgDark)
-            .padding(top = 8.dp)
-    ) {
-        // Hero shimmer box
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(340.dp)
-                .padding(horizontal = 48.dp, vertical = 12.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(shimmerBrush)
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        // Multiple row shimmers
-        repeat(2) {
-            Box(
-                modifier = Modifier
-                    .padding(horizontal = 48.dp)
-                    .width(160.dp)
-                    .height(22.dp)
-                    .clip(RoundedCornerShape(4.dp))
-                    .background(shimmerBrush)
-            )
-            Spacer(modifier = Modifier.height(10.dp))
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 48.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                items(6) {
-                    Box(
-                        modifier = Modifier
-                            .width(150.dp)
-                            .height(225.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(shimmerBrush)
-                    )
-                }
-            }
-            Spacer(modifier = Modifier.height(20.dp))
-        }
-    }
-}

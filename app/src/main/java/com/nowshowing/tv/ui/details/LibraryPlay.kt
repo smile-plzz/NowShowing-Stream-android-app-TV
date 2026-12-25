@@ -15,6 +15,7 @@ import com.nowshowing.tv.R
 import com.nowshowing.tv.library.LibraryResolver
 import com.nowshowing.tv.library.PlaybackCandidate
 import com.nowshowing.tv.library.TitleRequest
+import com.nowshowing.tv.ui.common.NsActionButton
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -46,9 +47,6 @@ internal fun LibraryPlayButton(request: TitleRequest, onPlay: () -> Unit) {
     val best by viewModel.best.collectAsStateWithLifecycle()
     LaunchedEffect(request) { viewModel.check(request) }
     best?.let {
-        DetailActionButton(
-            label = stringResource(R.string.library_play_from, it.providerName),
-            icon = Icons.Rounded.VideoLibrary, isPrimary = false, onClick = onPlay
-        )
+        NsActionButton(stringResource(R.string.library_play_from, it.providerName), Icons.Rounded.VideoLibrary, focusKey = "details-action:library", onClick = onPlay)
     }
 }
