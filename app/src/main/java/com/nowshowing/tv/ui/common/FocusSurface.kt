@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -137,7 +138,11 @@ fun NsActionButton(
                 ring = if (isPrimary) NsTextPrimary else if (isDestructive) NsDestructive else NsAccent
             )
             .then(if (returning == null) Modifier else Modifier.returnFocus(returning.first))
-            .clickable(interaction, indication = null, enabled = enabled) { returning?.second?.invoke(); onClick() }
+            .then(if (enabled) Modifier else Modifier.semantics { disabled() })
+            // A button that turns busy when pressed keeps focus; otherwise focus would jump to the rail.
+            .clickable(interaction, indication = null, enabled = enabled || focused) {
+                if (enabled) { returning?.second?.invoke(); onClick() }
+            }
             .padding(horizontal = 18.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)

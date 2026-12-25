@@ -30,6 +30,23 @@ class TvPolishTest {
         compose.onNodeWithText("Updating…").assertIsNotEnabled()
     }
 
+    @OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
+    @Test fun aButtonThatTurnsBusyWhenPressedKeepsFocusAndIgnoresFurtherPresses() {
+        var presses = 0
+        compose.setContent {
+            val busy = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+            androidx.compose.foundation.layout.Row {
+                NsActionButton("Check", null, enabled = !busy.value) { presses++; busy.value = true }
+                NsActionButton("Other", null) {}
+            }
+        }
+        val button = compose.onNodeWithText("Check")
+        button.requestFocus()
+        repeat(2) { button.performKeyInput { pressKey(androidx.compose.ui.input.key.Key.DirectionCenter) } }
+        button.assertIsFocused().assertIsNotEnabled()
+        assertEquals(1, presses)
+    }
+
     @Test fun searchAcceptsSystemKeyboardInputAndDpadClear() {
         val factory = ViewModelProvider.AndroidViewModelFactory.getInstance(RuntimeEnvironment.getApplication())
         val vm = ViewModelProvider(store, factory)[com.nowshowing.tv.ui.search.SearchViewModel::class.java]
