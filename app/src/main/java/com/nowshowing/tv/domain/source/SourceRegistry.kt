@@ -2,6 +2,7 @@ package com.nowshowing.tv.domain.source
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.nowshowing.tv.BuildConfig
 
 object SourceRegistry {
 
@@ -10,7 +11,9 @@ object SourceRegistry {
     private const val KEY_CUSTOM_STREAM_URL = "custom_direct_stream_url"
 
     // Web player providers: rendered in the sandboxed WebView, never passed to ExoPlayer.
-    val UNSUPPORTED_WEB_SOURCES = listOf(
+    val UNSUPPORTED_WEB_SOURCES = if (!BuildConfig.WEB_SOURCES) listOf(
+        VideoSource(id = "none", name = "None", type = SourceType.UNSUPPORTED_WEB_EMBED)
+    ) else listOf(
         VideoSource(
             id = "vidsrc_to",
             name = "VidSrc.to",

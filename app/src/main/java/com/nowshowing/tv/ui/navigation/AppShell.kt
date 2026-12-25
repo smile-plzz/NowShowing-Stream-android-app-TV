@@ -150,6 +150,12 @@ fun AppShell(route: String?, entryId: String?, onNavigate: (String) -> Unit, con
         if (!contentFocused && !railFocused) runCatching { rail.requestFocus() }
     }
 
+    // Android gives focus to the first element, which is the rail, on the first key after pointer use.
+    // Unless the viewer moved there, pass it on to the content.
+    LaunchedEffect(railFocused) {
+        if (railFocused && !shell.viewerMoved) runCatching { contentFocus.requestFocus() }
+    }
+
     CompositionLocalProvider(LocalShellFocus provides shell) {
         Box(Modifier.fillMaxSize().background(NsBackground)) {
             Box(

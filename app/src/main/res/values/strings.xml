@@ -97,6 +97,7 @@
 
     <!-- Library playback -->
     <string name="library_play_from">Play from %1$s</string>
+    <string name="library_not_available">Not on your servers. You can add a Jellyfin server in Settings, under Playback.</string>
     <string name="library_finding">Finding this title</string>
     <string name="library_opening">Opening from %1$s</string>
     <string name="library_recovering">Reconnecting to %1$s</string>

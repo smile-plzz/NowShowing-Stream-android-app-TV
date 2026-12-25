@@ -1,6 +1,7 @@
 package com.nowshowing.tv.ui.details
 
 import com.nowshowing.tv.ui.browse.startYear
+import com.nowshowing.tv.BuildConfig
 import com.nowshowing.tv.library.TitleRequest
 import com.nowshowing.tv.library.runtimeMinutes
 import androidx.compose.foundation.rememberScrollState
@@ -298,7 +299,7 @@ fun DetailsScreen(
                                         modifier = Modifier.horizontalScroll(rememberScrollState())
                                     ) {
                                         // Play / Resume Button
-                                        DetailActionButton(
+                                        if (BuildConfig.WEB_SOURCES) DetailActionButton(
                                             label = playLabel(uiState.type, uiState.selectedSeason, uiState.selectedEpisode),
                                             icon = Icons.Default.PlayArrow,
                                             isPrimary = true,
@@ -337,13 +338,14 @@ fun DetailsScreen(
                                         )
 
                                         // Source Selector Trigger
-                                        DetailActionButton(
+                                        if (BuildConfig.WEB_SOURCES) DetailActionButton(
                                             label = "Source: ${uiState.selectedSource.name}",
                                             icon = Icons.Default.Source,
                                             isPrimary = false,
                                             onClick = { showSourceSelector = !showSourceSelector }
                                         )
                                     }
+                                    LibraryMissingHint()
                                 }
                             }
                         }
