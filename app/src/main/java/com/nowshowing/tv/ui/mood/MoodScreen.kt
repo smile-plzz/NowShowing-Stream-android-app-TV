@@ -68,6 +68,7 @@ fun MoodScreen(
     var restoreYearFocus by remember { mutableStateOf(false) }
     val yearFocus = remember { FocusRequester() }
     val gridState = rememberLazyGridState()
+    val actions = LocalTitleActions.current
     if (showYears) {
         YearPicker(uiState.selectedYear, onDismiss = { restoreYearFocus = true; showYears = false }, onApply = {
             viewModel.selectYear(it); restoreYearFocus = true; showYears = false
@@ -85,8 +86,6 @@ fun MoodScreen(
             .fillMaxSize()
             .background(BgDark)
     ) {
-        TvTopBar(currentRoute = "mood", onNavigate = onNavigate)
-
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -182,7 +181,8 @@ fun MoodScreen(
                             badge = if (movie.rating > 0f) "★ ${movie.rating}" else null,
                             width = 145.dp,
                             height = 218.dp,
-                            onClick = { onTitleClick(movie.imdbID, movie.type) }
+                            onClick = { onTitleClick(movie.imdbID, movie.type) },
+                            onContextAction = { actions(TitleRef(movie.imdbID, movie.title, movie.year, movie.type, movie.poster)) }
                         )
                     }
                 }

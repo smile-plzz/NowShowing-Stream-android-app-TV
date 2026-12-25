@@ -8,6 +8,8 @@
 
 # ── App Data Models & DTOs ───────────────────────────────────────────────────
 -keep class com.nowshowing.tv.data.model.** { *; }
+# Field names are the keys of the library backup file.
+-keep class com.nowshowing.tv.data.db.** { *; }
 -keep class com.nowshowing.tv.domain.model.** { *; }
 -keep class com.nowshowing.tv.domain.source.** { *; }
 -keep class com.nowshowing.tv.playback.** { *; }

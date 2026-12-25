@@ -1,3 +1,19 @@
+# 1.6.0-rc.6 (16005): navigation rail, Discover and your own media servers
+
+- **Navigation rail.** Every section is on the left edge of every screen. Press Left to open it and Right to return to where you were.
+- **Discover.** Browse about 6,600 films and series by collection, genre, language, country and year. Filtering uses no OMDb requests.
+- **Hold OK on a poster** to open its details, change the watchlist, mark it watched or remove it from your history. In Watchlist, holding OK no longer removes the title immediately.
+- **Media servers.** Add your own Jellyfin servers in Settings, under Playback. Titles they have show a "Play from" button, with resume, audio and subtitle choice, next episode, and automatic switching to another server when one stops working.
+- **Public domain films.** A small number of films from 1930 or earlier play from the Internet Archive in the same player, without a server.
+- **Home** opens on the featured title. Refresh and Manage history are now at the end of the page.
+- **Library backup** includes resume positions. Importing keeps watched labels and never replaces newer history on the TV.
+
+- **Backups from the rc.5 release APK** can be imported again. That build wrote them in a form no other build could read.
+
+The existing web sources and the Play button are unchanged. The database schema is still version 3.
+
+**Before updating from rc.5:** earlier releases were signed with one-time keys, so Android will not install this version over them, and uninstalling deletes local data. Move your library first with the [steps in the handoff](https://github.com/smile-plzz/NowShowing-Stream-Android-TV/blob/main/docs/NOWSHOWING_REFACTOR_HANDOFF.md#releasing).
+
 # 1.6.0-rc.5 (16004) — Product Excellence, Apple-like TV Restraint Design System, Database Schema v3, Watched Episode Tracking, and Library Backup/Restore
 
 - **Apple-like TV Restraint Design System**: Replaced high-contrast white inversion and neon borders with a sophisticated cinematic design token system (`NsBackground`, `NsSurface1`, `NsSurface2`, `NsAccent`, `NsTextPrimary`, `NsTextSecondary`, `NsTypography`, `NsShape`). Cards now feature 1.04x focus scaling, 2dp accent borders, and subtle glow.

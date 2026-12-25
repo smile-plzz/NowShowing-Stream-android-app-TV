@@ -1,5 +1,6 @@
 package com.nowshowing.tv.ui.details
 
+import com.nowshowing.tv.ui.common.returnFocus
 import com.nowshowing.tv.ui.common.NsActionButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -62,7 +63,6 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.nowshowing.tv.domain.source.SourceRegistry
 import com.nowshowing.tv.ui.common.TvContentRow
-import com.nowshowing.tv.ui.common.TvTopBar
 import com.nowshowing.tv.ui.theme.*
 
 @Composable
@@ -122,7 +122,7 @@ internal fun DetailActionButton(
                 color = if (isFocused) NsAccent else NsSeparator,
                 shape = RoundedCornerShape(NsShape.smallControlRadius)
             )
-            .focusRequester(actionFocus)
+            .returnFocus(actionFocus)
             .clickable(interactionSource = interactionSource, indication = null, onClick = { rememberAction(); onClick() })
             .padding(horizontal = 20.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -258,7 +258,7 @@ internal fun EpisodeCard(
                 color = if (isFocused) NsAccent else if (isSelected) NsAccent.copy(alpha = 0.6f) else NsSeparator,
                 shape = RoundedCornerShape(NsShape.cardRadius)
             )
-            .focusRequester(episodeFocus)
+            .returnFocus(episodeFocus)
             .clickable(interactionSource = interactionSource, indication = null, onClick = { rememberEpisode(); onClick() })
             .padding(14.dp)
     ) {

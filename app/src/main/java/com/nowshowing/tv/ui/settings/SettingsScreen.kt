@@ -42,7 +42,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nowshowing.tv.BuildConfig
 import com.nowshowing.tv.data.repository.MetadataHealth
 import com.nowshowing.tv.ui.common.TvSectionTab
-import com.nowshowing.tv.ui.common.TvTopBar
 import com.nowshowing.tv.ui.theme.*
 import kotlinx.coroutines.launch
 
@@ -138,6 +137,10 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                 }
             },
             confirmButton = {
+                NsActionButton(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.settings_paste), null) {
+                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    importJsonText = clipboard.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString().orEmpty()
+                }
                 NsActionButton("Import", null, enabled = importJsonText.isNotBlank()) {
                     viewModel.importLibrary(importJsonText) { success, _ ->
                         if (success) {
@@ -233,7 +236,6 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
     }
 
     Column(Modifier.fillMaxSize().background(NsBackground)) {
-        TvTopBar("settings", onNavigate)
         Row(Modifier.fillMaxWidth().padding(horizontal = 40.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.settings_settings), color = NsTextPrimary, style = NsTypography.Title, fontWeight = FontWeight.Bold)
@@ -265,6 +267,16 @@ fun SettingsScreen(viewModel: SettingsViewModel, onNavigate: (String) -> Unit) {
                                 state.autoplay,
                                 viewModel::toggleAutoplay
                             )
+                        }
+                        item(key = "library_servers") { LibraryServersCard() }
+                        item(key = "library_auto_switch") {
+                            val servers = remember { com.nowshowing.tv.library.LibraryServerStore(context) }
+                            var autoSwitch by remember { mutableStateOf(servers.autoSwitch) }
+                            SettingToggleItem(
+                                androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.servers_auto_title),
+                                androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.servers_auto_body),
+                                autoSwitch
+                            ) { servers.autoSwitch = !autoSwitch; autoSwitch = !autoSwitch }
                         }
                         item(key = "home_shelves") {
                             val shelfPrefs = remember { com.nowshowing.tv.ui.home.HomeShelfPrefs(context) }

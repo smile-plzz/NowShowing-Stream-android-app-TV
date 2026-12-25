@@ -3,7 +3,7 @@
 **Auditor:** Antigravity Product Excellence Agent  
 **Baseline commit:** `3584823` (`main`)  
 **Active branch:** `feat/product-excellence-and-polish`  
-**Current build configuration:** `versionName = "1.6.0-rc.5"`, `versionCode = 16004`, `minSdk = 26`, `targetSdk = 35`, `compileSdk = 35`
+**Current build configuration:** `versionName = "1.6.0-rc.6"`, `versionCode = 16005`, `minSdk = 26`, `targetSdk = 35`, `compileSdk = 35`
 
 ---
 

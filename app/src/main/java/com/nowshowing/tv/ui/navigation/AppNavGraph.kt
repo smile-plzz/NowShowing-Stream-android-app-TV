@@ -1,16 +1,28 @@
 package com.nowshowing.tv.ui.navigation
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.navArgument
 import com.nowshowing.tv.ui.browse.BrowseScreen
 import com.nowshowing.tv.ui.browse.BrowseViewModel
+import com.nowshowing.tv.BuildConfig
 import com.nowshowing.tv.ui.common.ReturnFocusScope
+import com.nowshowing.tv.ui.common.TitleActionsHost
+import com.nowshowing.tv.ui.discover.CollectionScreen
+import com.nowshowing.tv.ui.discover.DiscoverScreen
+import com.nowshowing.tv.ui.discover.DiscoverViewModel
+import com.nowshowing.tv.ui.libraryplayer.LibraryPlayerScreen
+import com.nowshowing.tv.ui.libraryplayer.LibraryPlayerViewModel
 import com.nowshowing.tv.ui.details.DetailsScreen
 import com.nowshowing.tv.ui.details.DetailsViewModel
 import com.nowshowing.tv.ui.home.HomeScreen
@@ -40,14 +52,27 @@ fun NavController.navigateTopLevel(route: String) {
 
 @Composable
 fun AppNavGraph(navController: NavHostController) {
+    val entry by navController.currentBackStackEntryAsState()
+    TitleActionsHost(onOpen = { navController.navigate(Screen.Details.createRoute(it.imdbId, it.type)) }) {
+        AppShell(entry?.destination?.route, entry?.id, navController::navigateTopLevel) { Screens(navController) }
+    }
+}
+
+@Composable
+private fun Screens(navController: NavHostController) {
+    val playLibrary: (String, Int, Int, String) -> Unit = { imdbId, season, episode, type ->
+        navController.navigate(Screen.LibraryPlayer.createRoute(imdbId, season, episode, type)) { launchSingleTop = true }
+    }
     NavHost(
             navController = navController,
-            startDestination = Screen.Home.route
+            startDestination = Screen.Home.route,
+            enterTransition = { fadeIn(tween(160)) },
+            exitTransition = { fadeOut(tween(120)) }
         ) {
             // Home Screen
             composable(Screen.Home.route) {
                 val homeVm: HomeViewModel = viewModel()
-                ReturnFocusScope {
+                ReturnFocusScope(initialKey = "home-action:Play") {
                 HomeScreen(
                     viewModel = homeVm,
                     onNavigate = { route -> navController.navigateTopLevel(route) },
@@ -55,8 +80,10 @@ fun AppNavGraph(navController: NavHostController) {
                         navController.navigate(Screen.Details.createRoute(imdbId, type))
                     },
                     onPlayClick = { imdbId, season, episode, type ->
-                        navController.navigate(Screen.Player.createRoute(imdbId, season, episode, type))
-                    }
+                        if (BuildConfig.WEB_SOURCES) navController.navigate(Screen.Player.createRoute(imdbId, season, episode, type))
+                        else navController.navigate(Screen.Details.createRoute(imdbId, type))
+                    },
+                    onResume = playLibrary
                 )
                 }
             }
@@ -91,6 +118,23 @@ fun AppNavGraph(navController: NavHostController) {
                 }
             }
     
+            // Discover: collections, genres and world cinema
+            composable(Screen.Discover.route) {
+                val discoverVm: DiscoverViewModel = viewModel()
+                ReturnFocusScope {
+                    DiscoverScreen(discoverVm, onOpen = { navController.navigate(Screen.Collection.createRoute(it)) })
+                }
+            }
+
+            composable(Screen.Collection.route, arguments = listOf(navArgument("key") { type = NavType.StringType })) { backStackEntry ->
+                val collectionVm: DiscoverViewModel = viewModel()
+                ReturnFocusScope {
+                    CollectionScreen(backStackEntry.arguments?.getString("key").orEmpty(), collectionVm, onTitleClick = { imdbId, type ->
+                        navController.navigate(Screen.Details.createRoute(imdbId, type))
+                    })
+                }
+            }
+
             // Mood Screen
             composable(Screen.Mood.route) {
                 val moodVm: MoodViewModel = viewModel()
@@ -159,10 +203,11 @@ fun AppNavGraph(navController: NavHostController) {
                     imdbId = imdbId,
                     type = type,
                     viewModel = detailsVm,
-                    onNavigate = { route -> navController.navigateTopLevel(route) },
                     onPlay = { id, season, ep, t ->
-                        navController.navigate(Screen.Player.createRoute(id, season, ep, t))
+                        if (BuildConfig.WEB_SOURCES) navController.navigate(Screen.Player.createRoute(id, season, ep, t))
+                        else playLibrary(id, season, ep, t)
                     },
+                    onPlayLibrary = playLibrary,
                     onSelectRecommended = { recId, recType ->
                         navController.navigate(Screen.Details.createRoute(recId, recType))
                     }
@@ -170,8 +215,25 @@ fun AppNavGraph(navController: NavHostController) {
                 }
             }
     
-            // Player Screen
             composable(
+                route = Screen.LibraryPlayer.route,
+                arguments = listOf(
+                    navArgument("imdbId") { type = NavType.StringType },
+                    navArgument("season") { type = NavType.IntType },
+                    navArgument("episode") { type = NavType.IntType },
+                    navArgument("type") { type = NavType.StringType }
+                )
+            ) { backStackEntry ->
+                val args = requireNotNull(backStackEntry.arguments)
+                val libraryVm: LibraryPlayerViewModel = viewModel()
+                LibraryPlayerScreen(
+                    imdbId = args.getString("imdbId").orEmpty(), season = args.getInt("season"), episode = args.getInt("episode"),
+                    type = args.getString("type") ?: "movie", viewModel = libraryVm, onBack = { navController.popBackStack() }
+                )
+            }
+
+            // Player Screen
+            if (BuildConfig.WEB_SOURCES) composable(
                 route = Screen.Player.route,
                 arguments = listOf(
                     navArgument("imdbId") { type = NavType.StringType },

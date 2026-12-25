@@ -74,6 +74,7 @@ fun SearchScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val gridState = rememberLazyGridState()
+    val actions = LocalTitleActions.current
     var yearDialog by remember { mutableStateOf(false) }
     var yearText by remember { mutableStateOf("") }
     var voiceError by remember { mutableStateOf<String?>(null) }
@@ -122,8 +123,6 @@ fun SearchScreen(
             .fillMaxSize()
             .background(BgDark)
     ) {
-        TvTopBar(currentRoute = "search", onNavigate = onNavigate)
-
         Row(
             modifier = Modifier
                 .fillMaxSize()
@@ -269,7 +268,8 @@ fun SearchScreen(
                                     badge = if (movie.type == "series") "Series" else null,
                                     width = 145.dp,
                                     height = 218.dp,
-                                    onClick = { onTitleClick(movie.imdbID, movie.type) }
+                                    onClick = { onTitleClick(movie.imdbID, movie.type) },
+                                    onContextAction = { actions(TitleRef(movie.imdbID, movie.title, movie.year, movie.type, movie.poster.takeIf { it != "N/A" }.orEmpty())) }
                                 )
                             }
                             if (uiState.results.size < uiState.totalResults) item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {

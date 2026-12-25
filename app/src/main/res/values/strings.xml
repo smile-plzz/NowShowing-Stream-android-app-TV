@@ -55,4 +55,91 @@
     <string name="settings_enter_omdb_keys">Enter OMDb keys</string>
     <string name="settings_source_protection_exceptions">Source Protection Exceptions</string>
     <string name="settings_home_shelves">Home shelves</string>
+    <string name="settings_paste">Paste</string>
+
+    <!-- Navigation rail, title actions -->
+    <string name="nav_discover">Discover</string>
+    <string name="type_movie">Movie</string>
+    <string name="type_series">Series</string>
+    <string name="home_continue">Continue watching</string>
+    <string name="action_details">Open details</string>
+    <string name="action_watchlist_add">Add to watchlist</string>
+    <string name="action_watchlist_remove">Remove from watchlist</string>
+    <string name="action_watched">Mark as watched</string>
+    <string name="action_unwatched">Mark as not watched</string>
+    <string name="action_remove_recent">Remove from recently opened</string>
+    <string name="action_remove_continue">Remove from continue watching</string>
+
+    <!-- Discover -->
+    <string name="discover_collections">Collections</string>
+    <string name="discover_genres">Genres</string>
+    <string name="discover_worlds">Around the world</string>
+    <string name="discover_count">%1$d titles</string>
+    <string name="discover_empty_title">No titles match</string>
+    <string name="discover_empty_body">Try removing one of the filters.</string>
+    <string name="discover_reset">Reset filters</string>
+    <string name="discover_failed_title">Discover is unavailable</string>
+    <string name="discover_failed_body">The title list could not be read.</string>
+    <string name="discover_retry">Try again</string>
+    <string name="filter_any">Any</string>
+    <string name="filter_type">Type: %1$s</string>
+    <string name="filter_genre">Genre: %1$s</string>
+    <string name="filter_year">Year: %1$s</string>
+    <string name="filter_language">Language: %1$s</string>
+    <string name="filter_country">Country: %1$s</string>
+    <string name="filter_sort">Sort: %1$s</string>
+    <string name="filter_title_type">Movies or series</string>
+    <string name="filter_title_genre">Genre</string>
+    <string name="filter_title_year">Release year</string>
+    <string name="filter_title_language">Original language</string>
+    <string name="filter_title_country">Country</string>
+    <string name="filter_title_sort">Sort by</string>
+
+    <!-- Library playback -->
+    <string name="library_play_from">Play from %1$s</string>
+    <string name="library_not_available">Not on your servers. You can add a Jellyfin server in Settings, under Playback.</string>
+    <string name="library_finding">Finding this title</string>
+    <string name="library_opening">Opening from %1$s</string>
+    <string name="library_recovering">Reconnecting to %1$s</string>
+    <string name="library_switching">Switching to %1$s</string>
+    <string name="library_offline">Waiting for the internet connection</string>
+    <string name="library_episode">Season %1$d, episode %2$d</string>
+    <string name="library_pause">Pause</string>
+    <string name="library_next">Next episode</string>
+    <string name="library_audio">Audio</string>
+    <string name="library_subtitles">Subtitles</string>
+    <string name="library_subtitles_off">Off</string>
+    <string name="library_source">Playing from</string>
+    <string name="library_up_next">Up next: season %1$d, episode %2$d</string>
+    <string name="library_countdown">Starts in %1$d</string>
+    <string name="library_play_now">Play now</string>
+    <string name="library_wait">Don\'t autoplay</string>
+    <string name="library_back">Back to title</string>
+    <string name="library_retry">Try again</string>
+    <string name="library_finished">Finished</string>
+    <string name="library_failed_title">Playback stopped</string>
+    <string name="library_no_details">Title details could not be loaded, so your servers cannot be searched. Check the connection and try again.</string>
+    <string name="library_not_found">None of your servers has this title.</string>
+    <string name="library_unreachable">No answer from %1$s. Check that it is running and on the same network.</string>
+    <string name="library_unsupported">This TV cannot play the file from %1$s.</string>
+    <string name="library_refused">%1$s refused to play this. You may need to sign in again in Settings.</string>
+    <string name="library_stopped">%1$s stopped responding.</string>
+
+    <!-- Media servers -->
+    <string name="servers_title">Media servers</string>
+    <string name="servers_body">Play films and series from your own Jellyfin server. When several servers have a title, the first working one in this list is used. Some films from 1930 or earlier also play from the Internet Archive, without a server.</string>
+    <string name="servers_add">Add a server</string>
+    <string name="servers_remove">Remove</string>
+    <string name="servers_up">Move up</string>
+    <string name="servers_address">Address, for example 192.168.1.20</string>
+    <string name="servers_username">User name</string>
+    <string name="servers_password">Password</string>
+    <string name="servers_connect">Connect</string>
+    <string name="servers_connecting">Connecting…</string>
+    <string name="servers_cancel">Cancel</string>
+    <string name="servers_bad_address">Enter a home network address, or an address starting with https://</string>
+    <string name="servers_bad_login">The user name or password is wrong.</string>
+    <string name="servers_no_answer">No answer from that address. Check that the server is running.</string>
+    <string name="servers_auto_title">Switch servers automatically</string>
+    <string name="servers_auto_body">When a server stops working, continue from the next one that has the title, at the same position.</string>
 </resources>

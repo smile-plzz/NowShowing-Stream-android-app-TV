@@ -2,9 +2,9 @@
 
 A standalone movie and series discovery app for Android TV / Google TV, by Ismail Hossain.
 
-**Release candidate: 1.6.0-rc.5 · Android version code 16004**
+**Release candidate: 1.6.0-rc.6 · Android version code 16005**
 
-Version 1.6.0-rc.5 adds hardware remote media key controls, 1-click Next Source cycling, speech recognition Voice Search, in-app GitHub update checking, QR CAPTCHA ad overlay elimination, pruned network filters, renderer crash recovery, and 158 verified unit tests. Download availability and successful build status are listed on the release and Actions pages below. See [App health and TV measurements](docs/APP_HEALTH.md).
+Version 1.6.0-rc.6 adds a navigation rail, the Discover section, playback from your own Jellyfin servers and public domain films, and quick actions on every poster. Download availability and successful build status are listed on the release and Actions pages below. See [App health and TV measurements](docs/APP_HEALTH.md).
 
 [Published APK releases](https://github.com/smile-plzz/NowShowing-Stream-Android-TV/releases) · [Build runs and candidate artifacts](https://github.com/smile-plzz/NowShowing-Stream-Android-TV/actions/workflows/build-apk.yml) · [Installation](docs/INSTALLATION.md)
 
@@ -16,6 +16,10 @@ Download the APK from the versioned GitHub Release. Releases include both APK va
 - Readable, scrollable diagnostic reports and disabled busy actions provide clear feedback.
 - Personal keys save explicitly; switching back to the demo key is a separate action.
 - Browse/Mood recovery states explain failures. First-use player hints disappear after eight seconds; remote help remains available.
+
+## Your own media
+
+Add Jellyfin servers in Settings, under Playback. Titles they have show a **Play from** button. Some films in the United States public domain also play from the Internet Archive. See [assessment and handoff](docs/NOWSHOWING_REFACTOR_HANDOFF.md).
 
 ## Browsing and discovery
 
@@ -56,7 +60,7 @@ Kotlin, Compose, ViewModels/StateFlow, Retrofit/OkHttp, Coil, SQLiteOpenHelper, 
 - [Architecture](docs/ARCHITECTURE.md) · [Web playback](docs/WEB_PLAYBACK.md)
 - [Remote controls](docs/REMOTE_NAVIGATION.md) · [Troubleshooting](docs/TROUBLESHOOTING.md)
 - [Known limitations](docs/KNOWN_LIMITATIONS.md) · [Privacy and blocking](docs/PRIVACY_AND_BLOCKING.md)
-- [Candidate release notes](docs/releases/v1.6.0-rc.5.md) · [Signing](docs/RELEASE_SIGNING.md)
+- [Candidate release notes](docs/releases/v1.6.0-rc.6.md) · [Signing](docs/RELEASE_SIGNING.md)
 - [Release checklist](docs/RELEASE_CHECKLIST.md) · [Real-TV acceptance](docs/TV_ACCEPTANCE.md)
 
 Historical design documents are retained for context and are not the current implementation specification.
@@ -66,7 +70,7 @@ The `-debug.apk` download installs as **NowShowing Preview** (`com.nowshowing.tv
 
 ## Refinement and reliability
 
-The current source targets **1.6.0-rc.5 / 16004**. See [daily-use assessment and candidate checks](docs/DAILY_USE_ASSESSMENT.md). The versioned release and CI pages above are authoritative for downloadable artifacts. See [implementation status](docs/REFINEMENT_IMPLEMENTATION_STATUS.md) and [candidate release notes](docs/releases/v1.6.0-rc.5.md). Use only artifacts from successful builds; physical-TV acceptance remains pending.
+The current source targets **1.6.0-rc.6 / 16005**. See [daily-use assessment and candidate checks](docs/DAILY_USE_ASSESSMENT.md). The versioned release and CI pages above are authoritative for downloadable artifacts. See [implementation status](docs/REFINEMENT_IMPLEMENTATION_STATUS.md) and [candidate release notes](docs/releases/v1.6.0-rc.6.md). Use only artifacts from successful builds; physical-TV acceptance remains pending.
 
 
 

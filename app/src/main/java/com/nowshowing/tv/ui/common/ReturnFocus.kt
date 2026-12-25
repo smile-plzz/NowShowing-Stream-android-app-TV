@@ -2,11 +2,15 @@ package com.nowshowing.tv.ui.common
 
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import com.nowshowing.tv.ui.navigation.LocalShellFocus
 
 internal class ReturnFocusState(val selected: MutableState<String>) {
     var pending: String? = selected.value.takeIf { it.isNotEmpty() }
@@ -34,9 +38,12 @@ internal fun rememberReturnFocusRequester(key: String): Pair<FocusRequester, () 
     val state = LocalReturnFocus.current
     val requester = remember { FocusRequester() }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val shell = LocalShellFocus.current
     LaunchedEffect(key, state) {
         if (state != null) {
             lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                // The viewer moved on while this was loading; do not pull them back.
+                if (shell?.viewerMoved == true) state.pending = null
                 if (state.pending == key) {
                     withFrameNanos { }
                     if (runCatching { requester.requestFocus(); true }.getOrDefault(false)) state.pending = null
@@ -45,4 +52,11 @@ internal fun rememberReturnFocusRequester(key: String): Pair<FocusRequester, () 
         }
     }
     return requester to { state?.selected?.value = key }
+}
+
+/** Attaches the requester, and lets the navigation rail hand focus back to this element. */
+@Composable
+internal fun Modifier.returnFocus(requester: FocusRequester): Modifier {
+    val shell = LocalShellFocus.current
+    return focusRequester(requester).onPreviewKeyEvent { shell?.lastFocused = requester; false }
 }

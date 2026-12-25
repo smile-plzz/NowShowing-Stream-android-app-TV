@@ -184,6 +184,43 @@ class DatabaseMigrationAndBackupTest {
     }
 
     @Test
+    fun backupAndRestore_keepsResumePositionsAndWatchedLabels() = runBlocking {
+        db.upsertContinueWatching(com.nowshowing.tv.data.db.ContinueItem(
+            "tt0009937", "Blind Husbands", "", "1919", "movie", 1, 1, 600_000, 5_400_000, 1_000))
+        db.upsertRecentlyOpened(RecentItem("tt0944947", "Game of Thrones", "got.jpg", "2011", "series", 1, 2, "vidsrc"))
+        db.setRecentlyWatched("tt0944947", true)
+        val exported = repository.exportLibraryJson()
+        db.writableDatabase.execSQL("DELETE FROM continue_watching")
+        db.writableDatabase.execSQL("DELETE FROM recently_opened")
+
+        repository.importLibraryJson(exported)
+        assertEquals(600_000L, db.getContinueWatching().single().positionMs)
+        assertTrue(db.getRecentlyOpened().single().watched)
+    }
+
+    @Test
+    fun importLibrary_readsBackupsWrittenByTheShrunkRc5Release() = runBlocking {
+        val result = repository.importLibraryJson("""{"a":1000,
+            "b":[{"a":"tt0137523","b":"Fight Club","c":"fc.jpg","d":"1999","e":"movie","f":5}],
+            "c":[{"a":"tt0944947","b":"Game of Thrones","c":"got.jpg","d":"2011","e":"series","f":3,"g":4,"h":"vidsrc","i":true,"j":6}],
+            "d":[{"a":"tt0944947","b":3,"c":4,"d":7}]}""")
+        assertEquals(1, result.watchlistCount)
+        assertEquals("Fight Club", db.getWatchlist().single().title)
+        val recent = db.getRecentlyOpened().single()
+        assertEquals(listOf(3, 4), listOf(recent.season, recent.episode))
+        assertTrue(recent.watched)
+        assertTrue(db.isEpisodeWatched("tt0944947", 3, 4))
+    }
+
+    @Test
+    fun importLibrary_acceptsBackupsMadeBeforeResumePositions() = runBlocking {
+        val result = repository.importLibraryJson(
+            """{"version":1,"exportedAt":1,"watchlist":[],"recentlyOpened":[],"watchedEpisodes":[]}""")
+        assertEquals(0, result.watchlistCount)
+        assertTrue(db.getContinueWatching().isEmpty())
+    }
+
+    @Test
     fun importLibrary_rejectsMalformedOrInvalidPayloads() = runBlocking {
         try {
             repository.importLibraryJson("{ invalid json")

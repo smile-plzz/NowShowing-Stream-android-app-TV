@@ -4,6 +4,10 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// ./gradlew assembleRelease -PwebSources=false builds the library edition: no web sources, its own package
+// name and label, so it installs beside the standard app.
+val webSources = providers.gradleProperty("webSources").orNull != "false"
+
 android {
     namespace = "com.nowshowing.tv"
     compileSdk = 35
@@ -12,11 +16,13 @@ android {
         applicationId = "com.nowshowing.tv"
         minSdk = 26
         targetSdk = 35
-        versionCode = 16004
-        versionName = "1.6.0-rc.5"
+        versionCode = 16005
+        versionName = "1.6.0-rc.6"
 
         val buildCommit = System.getenv("GITHUB_SHA")?.takeIf { it.matches(Regex("[0-9a-fA-F]{40}")) } ?: "local"
         buildConfigField("String", "BUILD_COMMIT", "\"$buildCommit\"")
+
+        buildConfigField("boolean", "WEB_SOURCES", "$webSources")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -40,6 +46,7 @@ android {
             applicationIdSuffix = ".preview"
         }
         release {
+            if (!webSources) applicationIdSuffix = ".library"
             isMinifyEnabled = true
             isShrinkResources = true
             signingConfig = signingConfigs.getByName("release")
@@ -49,6 +56,8 @@ android {
             )
         }
     }
+
+    if (!webSources) sourceSets.getByName("release").res.srcDir("src/library/res")
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
