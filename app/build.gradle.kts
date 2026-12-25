@@ -12,8 +12,8 @@ android {
         applicationId = "com.nowshowing.tv"
         minSdk = 26
         targetSdk = 35
-        versionCode = 16005
-        versionName = "1.6.0-rc.6"
+        versionCode = 16006
+        versionName = "1.6.0-rc.7"
 
         val buildCommit = System.getenv("GITHUB_SHA")?.takeIf { it.matches(Regex("[0-9a-fA-F]{40}")) } ?: "local"
         buildConfigField("String", "BUILD_COMMIT", "\"$buildCommit\"")
@@ -40,6 +40,8 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".preview"
+            // Published Preview builds must also update in place. Without a key this is the usual debug key.
+            signingConfig = signingConfigs.getByName("release")
         }
         release {
             isMinifyEnabled = true

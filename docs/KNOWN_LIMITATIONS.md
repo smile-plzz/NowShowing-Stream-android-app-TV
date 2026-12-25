@@ -1,4 +1,4 @@
-# Known limitations — 1.6.0-rc.6
+# Known limitations — 1.6.0-rc.7
 
 - Library playback covers Jellyfin servers and public domain films only. It has been tested against a simulated Jellyfin server, not a real one. Discover lists titles known when its index was built.
 - Other movie/series sources are external web/iframe providers inside WebView. Native diagnostic demos have been removed. No stream extraction or DRM bypass is implemented.
@@ -11,7 +11,7 @@
 - Filtering handles exposed WebView requests and supported rule syntax; it is not Brave Shields and cannot eliminate every intrusion. Failed updates keep known-good rules.
 - Cache clearing preserves user data. SQLite payload sizes differ from database file allocation; no forced VACUUM runs during navigation. Loaded screens and in-flight image work can retain or repopulate content.
 - No accounts, cloud sync or downloads. Library backup/restore is manual JSON export/import in Settings (Library & Data); there is no automatic backup. Diagnostic reports exclude viewing history and secrets but include device model and public certificate; review before sharing. Some TVs have no clipboard consumer or share target; the report remains visible.
-- PR builds use development signing. Permanent-signing secrets and same-certificate upgrades are not proven by source inspection or CI success. Certificate mismatch prevents in-place upgrades; do not uninstall without understanding data loss.
+- Releases before 1.6.0-rc.7 used throwaway signing keys and cannot be updated in place. See [installing over an earlier version](releases/v1.6.0-rc.7.md#installing-over-an-earlier-version).
 - Memory/image/network bounds are implemented; no real-TV before/after profiler measurements are available. Device-wide slowness may remain. The previously successful owner playback test predates this candidate.
 - Google Play publication, Fire TV certification, Tizen and webOS are outside this release.
 

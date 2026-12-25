@@ -1,3 +1,21 @@
+# 1.6.0-rc.7 (16006): smoother navigation, one look, smaller app
+
+- **Navigation.** The rail opens and closes as one smooth movement, and its highlight glides between sections. Sections, title pages and the player each have their own short transition, and side panels slide in and out. Choosing a section always opens that section, even from a title page.
+- **Focus.** Coming back from a title lands on the poster or episode you left, and a series page opens at the top.
+- **One look.** Buttons, filters, headings, posters and loading states are now the same on every screen. Discover keeps its layout and categories.
+- **Smaller download.** The release APK is about 3 MB instead of about 10 MB.
+- **Fewer OMDb requests.** Title details are kept for seven days instead of one.
+
+Fixed:
+
+- Updates to the online catalogue take effect again. The app had been rejecting them because one section holds more than 100 titles.
+- "Mark earlier episodes watched" uses the real length of each season. It used to assume 24 episodes.
+- The update check recognises rc.10 as newer than rc.9, and offers pre-releases only to people already on one.
+
+The web sources, Discover's index, the library backup format and the database are unchanged.
+
+**Before updating:** this is the first release with a permanent signing key. Move your library first with the [steps in the release notes](docs/releases/v1.6.0-rc.7.md#installing-over-an-earlier-version).
+
 # 1.6.0-rc.6 (16005): navigation rail, Discover and your own media servers
 
 - **Navigation rail.** Every section is on the left edge of every screen. Press Left to open it and Right to return to where you were.

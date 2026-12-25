@@ -4,12 +4,12 @@ Android TV / Google TV, Android 8.0 (API 26) or later. Samsung Tizen and LG webO
 
 ## Choose the right download
 
-Open [v1.6.0-rc.2](https://github.com/smile-plzz/NowShowing-Stream-android-app-TV/releases/tag/v1.6.0-rc.2), then expand Assets.
+Open [v1.6.0-rc.7](https://github.com/smile-plzz/NowShowing-Stream-android-app-TV/releases/tag/v1.6.0-rc.7), then expand Assets.
 
 | Download | Use |
 | --- | --- |
-| NowShowing-TV-1.6.0-rc.2-debug.apk | Installs as **NowShowing Preview**, package `com.nowshowing.tv.preview`. Use this to test alongside your existing app. |
-| NowShowing-TV-1.6.0-rc.2-release.apk | Minified build, package `com.nowshowing.tv`. An existing installation requires a matching signing certificate to update. |
+| NowShowing-TV-1.6.0-rc.7-debug.apk | Installs as **NowShowing Preview**, package `com.nowshowing.tv.preview`. Use this to test alongside your existing app. |
+| NowShowing-TV-1.6.0-rc.7-release.apk | Minified build, package `com.nowshowing.tv`. An existing installation requires a matching signing certificate to update. |
 
 Preview has separate, initially empty watchlist/history/settings. It does not copy or migrate data from the installed app. Its debug performance is not a measurement of minified release performance. The release contains checksums, public certificate fingerprints and exact build metadata. Source ZIP/TAR downloads are not installable apps.
 
@@ -29,7 +29,7 @@ Enable the appropriate debugging option on your TV and authorize your computer. 
 
 ```sh
 adb connect TV_IP:5555
-adb install -r NowShowing-TV-1.6.0-rc.2-debug.apk
+adb install -r NowShowing-TV-1.6.0-rc.7-debug.apk
 adb shell am start -n com.nowshowing.tv.preview/com.nowshowing.tv.ui.MainActivity
 ```
 
@@ -42,13 +42,11 @@ adb connect TV_IP:DEBUG_PORT
 
 Use the ports displayed on your TV. Disable debugging when finished.
 
-## Update without losing local data
+## Update without losing your library
 
-The candidate is version **1.6.0-rc.2**, Android version code **16001**. Android preserves local data when package name, signing certificate and accepted version code match. Compare the published certificate report with your installed app before an upgrade.
+From 1.6.0-rc.7 on, install the new `-release.apk` over the old one. Your data stays.
 
-If Android reports UPDATE_INCOMPATIBLE or a certificate mismatch, stop. Do not uninstall the existing app or clear its storage to bypass this: local watchlists, history and settings could be lost. A previous runner's private development key cannot be reconstructed from its APK. Use Preview alongside the existing app for testing, and obtain a matching-key release build for a compatible upgrade. There is currently no in-app export/restore.
-
-A newly configured permanent key does not prove continuity with an existing certificate. See [release signing](RELEASE_SIGNING.md).
+Coming from an earlier version, follow the [steps in the rc.7 notes](releases/v1.6.0-rc.7.md#installing-over-an-earlier-version) first. If Android reports a certificate mismatch, do not uninstall the app before you have exported your library.
 
 ## First use
 

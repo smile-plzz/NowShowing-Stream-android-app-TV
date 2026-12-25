@@ -6,6 +6,8 @@
 
 ---
 
+**Update, 25 December 2026 (1.6.0-rc.7):** the release APK is about 3 MB, after the shrinker stopped keeping whole libraries. Frame times on a real TV have not been measured.
+
 ## 1. Measured Build & Storage Artifact Baselines
 
 | Metric | Measured Baseline | Notes / Constraints |

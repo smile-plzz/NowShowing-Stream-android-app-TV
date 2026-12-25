@@ -1,44 +1,42 @@
-# Release signing and publication
+# Release signing and publishing
 
-## Current candidate status
+## The key
 
-The refinement source targets 1.6.0-rc.3 / 16002. Consult the latest successful PR #9 workflow artifacts for candidate APK/signing evidence; no stable publication is certified here. Durable signing and compatibility with the installed TV certificate remain unresolved. Use the actual candidate build-info and certificate assets before installation.
+Releases from 1.6.0-rc.7 are signed with one permanent key, so each one installs over the one before it. That covers both NowShowing TV and Preview. The certificate's SHA-256 fingerprint is:
 
-## Historical v1.5.1 status
-v1.5.1 is a sideload release. Its build-info.json reports the actual signing mode; development signing forces GitHub prerelease status even though the app version is 1.5.1. Permanent-signing availability has not been verified for this pass; PR builds deliberately ignore signing secrets. The workflow automatically marks development-signed publications as prereleases.
+`95:FF:78:CC:65:B0:4A:40:8C:37:A6:73:64:E8:1E:0F:98:02:04:13:C8:45:59:9A:9C:73:31:24:5F:BF:6C:E9`
 
-Debug signing is not a production identity. Each runner may generate a different key, so it does not guarantee future in-place updates. The private key from a previous runner is not recoverable from its APK.
+Earlier releases each used a throwaway development key. Moving from one of them needs a single fresh install; the [rc.7 notes](releases/v1.6.0-rc.7.md#installing-over-an-earlier-version) say how to keep the library.
 
-## Configure a permanent key
-The owner should create and securely back up a dedicated Android release keystore and its passwords. Keep the keystore outside the repository and never publish it as an artifact or release asset. Use a secure password manager and encrypted backup.
+The key and its password are kept outside this repository. Back both up: without them no future version can update an installed app. Never put them in an issue, a pull request, release notes or a commit.
 
-Create these repository Actions secrets through GitHub Settings > Secrets and variables > Actions:
-- ANDROID_KEYSTORE_BASE64 — base64-encoded private keystore
-- ANDROID_KEYSTORE_PASSWORD — keystore password
-- ANDROID_KEY_ALIAS — signing alias
-- ANDROID_KEY_PASSWORD — private-key password
+## Version numbers
 
-Do not paste private signing material into issues, PRs, release notes, or chat. Credential setup is an owner action. Once configured, the workflow restores the key only for trusted branch builds, uses a temporary file, and removes it after building. PR builds use development signing.
+In `app/build.gradle.kts`, raise `versionCode` for every release and set `versionName`. Add `docs/releases/v<versionName>.md`. A name with a hyphen, such as `1.6.0-rc.7`, is published as a pre-release. Published versions are never replaced.
 
-Adopting a new permanent key may require one intentional fresh install if the old installed app was signed with a different development key. Future updates must retain the same package name, permanent key, and increasing Android versionCode.
+## Publishing from a computer that has the key
 
-## Version convention
-Update app/build.gradle.kts:
-- versionName: semantic user-facing version, such as 1.5.1
-- versionCode: strictly increasing Android integer; the 1.6.0-rc.2 candidate is 16001
-- Git tag: v plus versionName
-- Release notes: docs/releases/v<versionName>.md
+Start from a clean checkout of the commit on `main` to release, with JDK 21, Android SDK 35 and the GitHub CLI signed in. Set these variables:
 
-Do not reuse a published version/tag for a different binary. Increase the version and code for subsequent releases.
+| Variable | Value |
+|---|---|
+| `RELEASE_KEYSTORE_PATH` | Path of the key file |
+| `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` | From the key's properties file |
+| `ANDROID_HOME` | Path of the Android SDK |
+| `GITHUB_SHA` | Output of `git rev-parse HEAD` |
+| `SIGNING_MODE` | `permanent` |
 
-## Publish
-The workflow always tests and builds PRs/main. Publication occurs only for:
-1. An authorized main-branch push whose commit message includes [publish], or
-2. A manual workflow run on main with publish enabled.
+```sh
+./gradlew testDebugUnitTest
+./gradlew assembleDebug assembleRelease
+python scripts/package_release.py
+python scripts/publish_release.py
+```
 
-A separate publication job receives contents:write. It downloads the already-built artifacts, creates a draft, attaches the versioned release/debug APKs, SHA-256 checksums, signing certificates, and build-info.json, then publishes. It never overwrites an existing release.
+The first script checks both APKs and writes checksums, certificates and `build-info.json` to `dist/`. The second checks them again and publishes the release.
 
-Development signing always forces prerelease status. Promote to a normal stable release only after permanent signing and real-TV acceptance checks are complete.
+## Publishing from GitHub Actions
 
-## Local builds
-Use JDK 21 and Android SDK 35. Set RELEASE_KEYSTORE_PATH, KEYSTORE_PASSWORD, KEY_ALIAS, and KEY_PASSWORD for a permanent-key build. Without a key, assembleRelease uses the development fallback and should only be distributed with that limitation disclosed.
+Add four repository secrets under Settings, Secrets and variables, Actions: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. Then run **Build and Release Android TV** on `main` with **publish** selected, or push a commit to `main` with `[publish]` in its message.
+
+Without the secrets the workflow signs with a development key. **Do not publish such a build**: it could not install over a permanent-key release. Pull request builds never use the key.
