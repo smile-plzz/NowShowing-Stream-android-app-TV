@@ -75,6 +75,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.nowshowing.tv.R
+import com.nowshowing.tv.ui.common.ReturnFocusState
 import com.nowshowing.tv.ui.theme.NsAccent
 import com.nowshowing.tv.ui.theme.NsBackground
 import com.nowshowing.tv.ui.theme.NsMotion
@@ -121,6 +122,9 @@ class ShellFocus {
 
     /** What had focus at the last key press in the content, when that element can be returned to. */
     internal var lastFocused: FocusRequester? = null
+
+    /** Items the current screen may still want to focus itself. */
+    internal var restoring: ReturnFocusState? = null
 }
 
 val LocalShellFocus = staticCompositionLocalOf<ShellFocus?> { null }
@@ -162,10 +166,12 @@ fun AppShell(
         if (!hasRail) return@LaunchedEffect
         // Runs for the whole period even if something has focus: at first that can be the previous screen,
         // which is still fading out and takes its focus with it.
-        repeat(ENTRY_ATTEMPTS) {
+        repeat(ENTRY_ATTEMPTS) { attempt ->
             delay(ENTRY_INTERVAL_MS)
             if (railFocused && shell.viewerMoved) return@LaunchedEffect
-            if (!contentFocused) runCatching { contentFocus.requestFocus() }
+            // An item this screen wants to focus itself goes first. Focusing another one before it scrolls the page twice.
+            val restoring = shell.restoring?.let { it.pending != null && (it.claiming || attempt < RESTORE_ATTEMPTS) } == true
+            if (!contentFocused && !restoring) runCatching { contentFocus.requestFocus() }
         }
         if (!contentFocused && !railFocused) runCatching { rail.requestFocus() }
     }
@@ -224,6 +230,9 @@ private fun KeyEvent.isDirectionPress() = type == KeyEventType.KeyDown &&
 
 private const val ENTRY_ATTEMPTS = 40
 private const val ENTRY_INTERVAL_MS = 100L
+
+/** After this long the item is not coming, for example because it was removed. */
+private const val RESTORE_ATTEMPTS = 12
 
 private val ItemHeight = 48.dp
 private val ItemGap = 6.dp

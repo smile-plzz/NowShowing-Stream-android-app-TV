@@ -1,10 +1,5 @@
 package com.nowshowing.tv.ui.discover
 
-import com.nowshowing.tv.ui.common.returnFocus
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -12,7 +7,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -24,7 +18,6 @@ import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,9 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -47,26 +38,27 @@ import com.nowshowing.tv.data.catalog.BrowseCollection
 import com.nowshowing.tv.data.catalog.BrowseCollections
 import com.nowshowing.tv.data.catalog.TitleFilter
 import com.nowshowing.tv.data.catalog.TitleSort
+import com.nowshowing.tv.ui.common.CardShape
 import com.nowshowing.tv.ui.common.FocusKey
 import com.nowshowing.tv.ui.common.LocalTitleActions
 import com.nowshowing.tv.ui.common.NsActionButton
 import com.nowshowing.tv.ui.common.NsPosterCard
 import com.nowshowing.tv.ui.common.NsStateMessage
+import com.nowshowing.tv.ui.common.PageHeader
 import com.nowshowing.tv.ui.common.PanelChoice
+import com.nowshowing.tv.ui.common.PosterGridPlaceholder
+import com.nowshowing.tv.ui.common.ShimmerBox
 import com.nowshowing.tv.ui.common.SidePanel
 import com.nowshowing.tv.ui.common.TitleRef
+import com.nowshowing.tv.ui.common.focusSurface
 import com.nowshowing.tv.ui.common.rememberReturnFocusRequester
-import com.nowshowing.tv.ui.theme.NsAccent
-import com.nowshowing.tv.ui.theme.NsSeparator
-import com.nowshowing.tv.ui.theme.NsShape
+import com.nowshowing.tv.ui.common.returnFocus
 import com.nowshowing.tv.ui.theme.NsSpacing
-import com.nowshowing.tv.ui.theme.NsSurface1
-import com.nowshowing.tv.ui.theme.NsSurface2
 import com.nowshowing.tv.ui.theme.NsTextPrimary
 import com.nowshowing.tv.ui.theme.NsTextSecondary
 import com.nowshowing.tv.ui.theme.NsTypography
 
-private val Margin = 48.dp
+private val Margin = NsSpacing.pageMargin
 
 /** Every way into the catalogue: authored collections, genres, and parts of the world. */
 @Composable
@@ -76,7 +68,10 @@ fun DiscoverScreen(viewModel: DiscoverViewModel, onOpen: (String) -> Unit) {
         Unavailable(viewModel::load)
         return
     }
-    if (state.index == null) return
+    if (state.index == null) {
+        TilesPlaceholder()
+        return
+    }
     val featured = remember { BrowseCollections.featured(viewModel.currentYear) }
     LazyVerticalGrid(
         columns = GridCells.Fixed(4),
@@ -92,6 +87,14 @@ fun DiscoverScreen(viewModel: DiscoverViewModel, onOpen: (String) -> Unit) {
     }
 }
 
+/** The first read of the title list takes a moment on a slow TV. */
+@Composable
+private fun TilesPlaceholder() = LazyVerticalGrid(
+    GridCells.Fixed(4), Modifier.fillMaxSize(), userScrollEnabled = false,
+    contentPadding = PaddingValues(start = Margin, end = Margin, top = 90.dp),
+    horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(14.dp)
+) { items(16) { ShimmerBox(Modifier.height(84.dp)) } }
+
 private fun LazyGridScope.section(title: Int, tiles: List<BrowseCollection>, onOpen: (String) -> Unit) {
     item(key = "heading-$title", span = { GridItemSpan(maxLineSpan) }) {
         Text(stringResource(title), style = NsTypography.Headline, color = NsTextPrimary, modifier = Modifier.padding(top = 10.dp))
@@ -104,12 +107,8 @@ private fun CollectionTile(collection: BrowseCollection, onClick: () -> Unit) {
     val (focus, rememberTile) = rememberReturnFocusRequester(FocusKey.of("discover", collection.key))
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val scale by animateFloatAsState(if (focused) 1.04f else 1f, tween(150), label = "tile")
-    val shape = RoundedCornerShape(NsShape.cardRadius)
     Column(
-        Modifier.fillMaxWidth().scale(scale).height(84.dp).clip(shape)
-            .background(if (focused) NsSurface2 else NsSurface1)
-            .border(if (focused) 3.dp else 1.dp, if (focused) NsAccent else NsSeparator, shape)
+        Modifier.fillMaxWidth().height(84.dp).focusSurface(focused, CardShape)
             .returnFocus(focus)
             .clickable(interactionSource = interaction, indication = null) { rememberTile(); onClick() }
             .padding(horizontal = 16.dp),
@@ -132,19 +131,17 @@ fun CollectionScreen(collectionKey: String, viewModel: DiscoverViewModel, onTitl
         Unavailable(viewModel::load)
         return
     }
-    val collection = state.collection ?: return
+    val collection = state.collection
+    if (collection == null) {
+        PosterGridPlaceholder(PaddingValues(start = Margin, end = Margin, top = 144.dp))
+        return
+    }
     var menu by remember { mutableStateOf<FilterMenu?>(null) }
     val actions = LocalTitleActions.current
     menu?.let { FilterPanel(it, state, viewModel) { menu = null } }
 
     Column(Modifier.fillMaxSize()) {
-        Row(
-            Modifier.fillMaxWidth().padding(start = Margin, end = Margin, top = NsSpacing.safeMarginVertical),
-            horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom
-        ) {
-            Text(collection.title, style = NsTypography.Title, color = NsTextPrimary)
-            Text(stringResource(R.string.discover_count, state.titles.size), style = NsTypography.Micro, color = NsTextSecondary)
-        }
+        PageHeader(collection.title, pluralStringResource(R.plurals.title_count, state.titles.size, state.titles.size))
         FilterRow(state.filter, state.filter != collection.filter, { menu = it }, viewModel::resetFilters)
         if (state.titles.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

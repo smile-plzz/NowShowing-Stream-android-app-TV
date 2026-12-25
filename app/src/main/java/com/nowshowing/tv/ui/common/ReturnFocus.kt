@@ -6,14 +6,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.nowshowing.tv.ui.navigation.LocalShellFocus
 
 internal class ReturnFocusState(val selected: MutableState<String>) {
     var pending: String? = selected.value.takeIf { it.isNotEmpty() }
+
+    /** The pending item is on screen and about to take focus. */
+    var claiming = false
 }
 internal val LocalReturnFocus = staticCompositionLocalOf<ReturnFocusState?> { null }
 
@@ -30,6 +33,11 @@ fun ReturnFocusScope(initialKey: String = "", content: @Composable () -> Unit) {
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }
     }
+    val shell = LocalShellFocus.current
+    DisposableEffect(shell, state) {
+        shell?.restoring = state
+        onDispose { if (shell?.restoring === state) shell.restoring = null }
+    }
     CompositionLocalProvider(LocalReturnFocus provides state, content = content)
 }
 
@@ -45,8 +53,11 @@ internal fun rememberReturnFocusRequester(key: String): Pair<FocusRequester, () 
                 // The viewer moved on while this was loading; do not pull them back.
                 if (shell?.viewerMoved == true) state.pending = null
                 if (state.pending == key) {
-                    withFrameNanos { }
-                    if (runCatching { requester.requestFocus(); true }.getOrDefault(false)) state.pending = null
+                    state.claiming = true
+                    try {
+                        withFrameNanos { }
+                        if (runCatching { requester.requestFocus(); true }.getOrDefault(false)) state.pending = null
+                    } finally { state.claiming = false }
                 }
             }
         }

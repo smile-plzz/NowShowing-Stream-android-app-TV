@@ -1,19 +1,11 @@
 package com.nowshowing.tv.ui.common
 
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
@@ -27,18 +19,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -73,36 +59,17 @@ fun NsPosterCard(
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
 
-    val scale by animateFloatAsState(
-        targetValue = if (isFocused) 1.06f else 1.0f,
-        animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
-        label = "poster_scale"
-    )
-
     Column(
         modifier = modifier
             .width(width)
-            .scale(scale)
+            .focusScale(isFocused, NsMotion.CARD_FOCUS_SCALE)
             .padding(4.dp)
     ) {
         Box(
             modifier = Modifier
                 .width(width)
                 .height(height)
-                .shadow(
-                    elevation = if (isFocused) 12.dp else 0.dp,
-                    shape = RoundedCornerShape(NsShape.cardRadius),
-                    spotColor = NsFocusShadow
-                )
-                .clip(RoundedCornerShape(NsShape.cardRadius))
-                .background(NsSurface1)
-                .border(
-                    BorderStroke(
-                        width = if (isFocused) 3.dp else 1.dp,
-                        color = if (isFocused) NsAccent else NsSeparator
-                    ),
-                    shape = RoundedCornerShape(NsShape.cardRadius)
-                )
+                .focusSurface(isFocused, CardShape, scale = 1f)
                 .semantics { contentDescription = listOf(title, year, badge.orEmpty()).filter { it.isNotBlank() }.joinToString(", ") }
                 .returnFocus(returnRequester)
                 .then(if (onContextAction == null) Modifier else Modifier.tvKeys {
@@ -240,186 +207,7 @@ fun ShimmerBox(modifier: Modifier = Modifier) {
 }
 
 /**
- * 2. NsShelf: Headline title, horizontal LazyRow, start padding aligned to TV safe margins.
- */
-@Composable
-fun <T> NsShelf(
-    title: String,
-    items: List<T>,
-    modifier: Modifier = Modifier,
-    emptyNotice: String? = null,
-    itemContent: @Composable (T) -> Unit
-) {
-    if (items.isEmpty() && emptyNotice == null) return
-
-    Column(modifier = modifier.fillMaxWidth().padding(vertical = NsSpacing.sm)) {
-        Text(
-            text = title,
-            style = NsTypography.Headline,
-            color = NsTextPrimary,
-            modifier = Modifier.padding(horizontal = NsSpacing.safeMarginHorizontal)
-        )
-        Spacer(modifier = Modifier.height(NsSpacing.sm))
-        if (items.isEmpty()) {
-            emptyNotice?.let { notice ->
-                Text(
-                    text = notice,
-                    style = NsTypography.Body,
-                    color = NsTextTertiary,
-                    modifier = Modifier.padding(horizontal = NsSpacing.safeMarginHorizontal)
-                )
-            }
-        } else {
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = NsSpacing.safeMarginHorizontal),
-                horizontalArrangement = Arrangement.spacedBy(NsSpacing.sm)
-            ) {
-                items(items) { item ->
-                    itemContent(item)
-                }
-            }
-        }
-    }
-}
-
-/**
- * 4. NsButton: Consistent 56dp height TV buttons.
- * Primary: filled NsAccent.
- * Secondary: translucent NsSurface2.
- * Text-only: transparent surface.
- */
-enum class NsButtonVariant { Primary, Secondary, Destructive, Text }
-
-@Composable
-fun NsButton(
-    label: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    variant: NsButtonVariant = NsButtonVariant.Secondary,
-    icon: ImageVector? = null,
-    enabled: Boolean = true
-) {
-    val interaction = remember { MutableInteractionSource() }
-    val isFocused by interaction.collectIsFocusedAsState()
-
-    val scale by animateFloatAsState(
-        targetValue = if (isFocused && enabled) 1.04f else 1.0f,
-        animationSpec = tween(durationMillis = 150, easing = FastOutSlowInEasing),
-        label = "btn_scale"
-    )
-
-    val background = when {
-        !enabled -> NsSurface1.copy(alpha = 0.5f)
-        variant == NsButtonVariant.Primary -> if (isFocused) NsAccent.copy(alpha = 0.9f) else NsAccent
-        variant == NsButtonVariant.Destructive -> if (isFocused) NsDestructive.copy(alpha = 0.9f) else NsDestructive.copy(alpha = 0.25f)
-        variant == NsButtonVariant.Secondary -> if (isFocused) NsSurface2 else NsSurface2.copy(alpha = 0.65f)
-        else -> if (isFocused) NsSurface2.copy(alpha = 0.4f) else Color.Transparent
-    }
-
-    val textColor = when {
-        !enabled -> NsTextTertiary
-        variant == NsButtonVariant.Primary -> NsTextPrimary
-        variant == NsButtonVariant.Destructive -> if (isFocused) NsTextPrimary else NsDestructive
-        isFocused -> NsTextPrimary
-        else -> NsTextSecondary
-    }
-
-    Row(
-        modifier = modifier
-            .scale(scale)
-            .height(56.dp)
-            .clip(RoundedCornerShape(NsShape.smallControlRadius))
-            .background(background)
-            .border(
-                BorderStroke(
-                    width = if (isFocused && enabled) 3.dp else 1.dp,
-                    color = if (isFocused && enabled) (if (variant == NsButtonVariant.Destructive) NsDestructive else NsAccent) else NsSeparator
-                ),
-                shape = RoundedCornerShape(NsShape.smallControlRadius)
-            )
-            .clickable(
-                interactionSource = interaction,
-                indication = null,
-                enabled = enabled,
-                onClick = onClick
-            )
-            .padding(horizontal = NsSpacing.md),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center
-    ) {
-        if (icon != null) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = textColor,
-                modifier = Modifier.size(22.dp)
-            )
-            Spacer(modifier = Modifier.width(NsSpacing.xs))
-        }
-        Text(
-            text = label,
-            style = NsTypography.Body,
-            fontSize = 18.sp,
-            fontWeight = if (isFocused || variant == NsButtonVariant.Primary) FontWeight.SemiBold else FontWeight.Medium,
-            color = textColor
-        )
-    }
-}
-
-/**
- * 5. NsSegmented: Clean segmented control for TV mode switching.
- */
-@Composable
-fun NsSegmentedControl(
-    options: List<String>,
-    selectedIndex: Int,
-    onSelectIndex: (Int) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        modifier = modifier
-            .clip(RoundedCornerShape(NsShape.smallControlRadius))
-            .background(NsSurface1)
-            .border(1.dp, NsSeparator, RoundedCornerShape(NsShape.smallControlRadius))
-            .padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        options.forEachIndexed { index, option ->
-            val isSelected = index == selectedIndex
-            val interaction = remember { MutableInteractionSource() }
-            val isFocused by interaction.collectIsFocusedAsState()
-
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(if (isSelected) NsSurface2 else Color.Transparent)
-                    .border(
-                        if (isFocused) 2.dp else 0.dp,
-                        if (isFocused) NsAccent else Color.Transparent,
-                        RoundedCornerShape(8.dp)
-                    )
-                    .clickable(
-                        interactionSource = interaction,
-                        indication = null,
-                        role = Role.Tab,
-                        onClick = { onSelectIndex(index) }
-                    )
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = option,
-                    style = NsTypography.Caption,
-                    color = if (isSelected || isFocused) NsTextPrimary else NsTextSecondary,
-                    fontWeight = if (isSelected || isFocused) FontWeight.SemiBold else FontWeight.Normal
-                )
-            }
-        }
-    }
-}
-
-/**
- * 7. NsEmptyState & NsErrorState: One truthful sentence, one clear recovery action.
+ * One truthful sentence, one clear recovery action.
  */
 @Composable
 fun NsStateMessage(
@@ -461,17 +249,13 @@ fun NsStateMessage(
         )
         if (actionLabel != null && onAction != null) {
             Spacer(modifier = Modifier.height(NsSpacing.md))
-            NsButton(
-                label = actionLabel,
-                onClick = onAction,
-                variant = NsButtonVariant.Primary
-            )
+            NsActionButton(actionLabel, null, isPrimary = true, onClick = onAction)
         }
     }
 }
 
 /**
- * 8. NsToast: Non-intrusive bottom notification, auto-dismissing, never steals focus.
+ * Non-intrusive bottom notification, auto-dismissing, never steals focus.
  */
 @Composable
 fun NsToast(

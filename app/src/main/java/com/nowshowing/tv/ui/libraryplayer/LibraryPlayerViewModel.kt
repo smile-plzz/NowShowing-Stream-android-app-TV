@@ -39,6 +39,7 @@ import com.nowshowing.tv.playback.PlaybackPreferences
 import com.nowshowing.tv.playback.nextEpisodeStep
 import com.nowshowing.tv.ui.browse.startYear
 import com.nowshowing.tv.ui.common.LibraryChanges
+import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -51,7 +52,6 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.util.Locale
 
 enum class PlayerPhase { FINDING, LOADING, PLAYING, PAUSED, BUFFERING, RECOVERING, SWITCHING, OFFLINE, FAILED, UP_NEXT, FINISHED }
 

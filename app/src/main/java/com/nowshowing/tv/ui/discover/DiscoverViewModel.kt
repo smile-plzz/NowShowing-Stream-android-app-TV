@@ -12,6 +12,7 @@ import com.nowshowing.tv.data.catalog.TitleIndex
 import com.nowshowing.tv.data.model.OmdbTitleDetail
 import com.nowshowing.tv.data.repository.MediaRepository
 import com.nowshowing.tv.diagnostics.CrashDiagnostics
+import java.util.Calendar
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -20,7 +21,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.Calendar
 
 data class DiscoverUiState(
     val index: TitleIndex? = null,

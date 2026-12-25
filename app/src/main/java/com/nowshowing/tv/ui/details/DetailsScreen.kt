@@ -1,18 +1,8 @@
 package com.nowshowing.tv.ui.details
 
-import com.nowshowing.tv.ui.common.keepWholeInView
-import com.nowshowing.tv.ui.browse.startYear
-import com.nowshowing.tv.library.TitleRequest
-import com.nowshowing.tv.library.runtimeMinutes
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.horizontalScroll
-import com.nowshowing.tv.ui.common.NsActionButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,50 +15,61 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DoneAll
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Source
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusRequester
-import com.nowshowing.tv.ui.common.rememberReturnFocusRequester
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.nowshowing.tv.R
 import com.nowshowing.tv.domain.source.SourceRegistry
+import com.nowshowing.tv.library.TitleRequest
+import com.nowshowing.tv.library.runtimeMinutes
+import com.nowshowing.tv.ui.browse.startYear
+import com.nowshowing.tv.ui.common.NsActionButton
+import com.nowshowing.tv.ui.common.NsChip
+import com.nowshowing.tv.ui.common.PanelChoice
+import com.nowshowing.tv.ui.common.SectionHeading
+import com.nowshowing.tv.ui.common.SidePanel
+import com.nowshowing.tv.ui.common.TitlePagePlaceholder
 import com.nowshowing.tv.ui.common.TvContentRow
+import com.nowshowing.tv.ui.common.keepWholeInView
+import com.nowshowing.tv.ui.common.rememberReturnFocusRequester
 import com.nowshowing.tv.ui.theme.*
+
+private const val PLAY_KEY = "details-action:play"
 
 @Composable
 fun DetailsScreen(
@@ -79,7 +80,7 @@ fun DetailsScreen(
     onPlayLibrary: (String, Int, Int, String) -> Unit,
     onSelectRecommended: (String, String) -> Unit
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val detailsScroll = rememberLazyListState()
     var showSourceSelector by remember { mutableStateOf(false) }
 
@@ -87,25 +88,30 @@ fun DetailsScreen(
         viewModel.loadDetails(imdbId, type)
     }
 
+    if (showSourceSelector) SidePanel(
+        stringResource(R.string.player_choose_a_source), { showSourceSelector = false },
+        SourceRegistry.UNSUPPORTED_WEB_SOURCES.map { source ->
+            PanelChoice(source.name, selected = source.name == uiState.selectedSource.name) { viewModel.setSource(source) }
+        }
+    )
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(BgDark)
+            .background(NsBackground)
     ) {
         if (uiState.isLoading) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = AccentCyan)
-            }
+            TitlePagePlaceholder()
         } else {
             val detail = uiState.detail
             if (detail == null) {
-                val (recoveryFocus, _) = rememberReturnFocusRequester("details-action:play")
+                val (recoveryFocus, _) = rememberReturnFocusRequester(PLAY_KEY)
                 val focusState = com.nowshowing.tv.ui.common.LocalReturnFocus.current
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(com.nowshowing.tv.data.repository.MetadataHealth.failure.value?.message ?: "Could not load title details.", color = TextMuted, fontSize = 16.sp)
-                        NsActionButton("Retry details", null, modifier = Modifier.focusRequester(recoveryFocus)) {
-                            focusState?.pending = "details-action:play"
+                        Text(com.nowshowing.tv.data.repository.MetadataHealth.failure.value?.message ?: "Could not load title details.", color = NsTextTertiary, fontSize = 16.sp)
+                        NsActionButton(stringResource(R.string.details_retry_details), null, modifier = Modifier.focusRequester(recoveryFocus)) {
+                            focusState?.pending = PLAY_KEY
                             com.nowshowing.tv.data.repository.MetadataHealth.retry()
                             viewModel.loadDetails(imdbId, type)
                         }
@@ -118,8 +124,8 @@ fun DetailsScreen(
                     contentPadding = PaddingValues(bottom = 48.dp)
                 ) {
                     if (com.nowshowing.tv.data.repository.MetadataHealth.usedStaleCache) {
-                        item(key = "stale_notice") { Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.details_some_metadata_this_session_uses),
-                            color = TextMuted, fontSize = 16.sp, modifier = Modifier.padding(horizontal = 48.dp, vertical = 8.dp)) }
+                        item(key = "stale_notice") { Text(stringResource(R.string.details_some_metadata_this_session_uses),
+                            color = NsTextTertiary, fontSize = 16.sp, modifier = Modifier.padding(horizontal = 48.dp, vertical = 8.dp)) }
                     }
                     // Hero Backdrop & Main Metadata Row
                     item(key = "header_info") {
@@ -153,7 +159,7 @@ fun DetailsScreen(
                                             colors = listOf(
                                                 Color.Black.copy(alpha = 0.6f),
                                                 Color.Black.copy(alpha = 0.95f),
-                                                BgDark
+                                                NsBackground
                                             )
                                         )
                                     )
@@ -166,8 +172,8 @@ fun DetailsScreen(
                                     .background(
                                         Brush.horizontalGradient(
                                             colors = listOf(
-                                                Color(0xFF0D0E12),
-                                                Color(0xFF0D0E12).copy(alpha = 0.65f),
+                                                NsBackground,
+                                                NsBackground.copy(alpha = 0.65f),
                                                 Color.Transparent
                                             ),
                                             startX = 0f,
@@ -189,7 +195,7 @@ fun DetailsScreen(
                                         .width(180.dp)
                                         .height(270.dp)
                                         .clip(RoundedCornerShape(12.dp))
-                                        .background(SurfaceDark)
+                                        .background(NsSurface1)
                                         .border(1.dp, Color.White.copy(alpha = 0.15f), RoundedCornerShape(12.dp))
                                 ) {
                                     if (!detail.poster.isNullOrBlank() && detail.poster != "N/A") {
@@ -217,7 +223,7 @@ fun DetailsScreen(
                                     // Title
                                     Text(
                                         text = detail.title,
-                                        color = TextPrimary,
+                                        color = NsTextPrimary,
                                         fontSize = 32.sp,
                                         fontWeight = FontWeight.Black,
                                         maxLines = 2,
@@ -242,19 +248,19 @@ fun DetailsScreen(
                                                 verticalAlignment = Alignment.CenterVertically,
                                                 modifier = Modifier
                                                     .clip(RoundedCornerShape(4.dp))
-                                                    .background(SurfaceVariant)
+                                                    .background(NsSurface2)
                                                     .padding(horizontal = 6.dp, vertical = 2.dp)
                                             ) {
                                                 Icon(
                                                     imageVector = Icons.Default.Star,
                                                     contentDescription = null,
-                                                    tint = AccentGold,
+                                                    tint = NsRatingStar,
                                                     modifier = Modifier.size(12.dp)
                                                 )
                                                 Spacer(modifier = Modifier.width(3.dp))
                                                 Text(
                                                     text = detail.imdbRating,
-                                                    color = AccentGold,
+                                                    color = NsRatingStar,
                                                     fontSize = 16.sp,
                                                     fontWeight = FontWeight.Bold
                                                 )
@@ -270,7 +276,7 @@ fun DetailsScreen(
                                     // Plot
                                     Text(
                                         text = detail.plot ?: "",
-                                        color = TextMuted,
+                                        color = NsTextTertiary,
                                         fontSize = 16.sp,
                                         lineHeight = 18.sp,
                                         maxLines = 3,
@@ -279,16 +285,16 @@ fun DetailsScreen(
 
                                     if (!detail.director.isNullOrBlank() && detail.director != "N/A") {
                                         Spacer(modifier = Modifier.height(4.dp))
-                                        Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Text(text = "Director: ", color = TextMuted, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                                            Text(text = detail.director, color = TextSecondary, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                            Text(text = stringResource(R.string.details_director), color = NsTextTertiary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                            Text(text = detail.director, color = NsTextSecondary, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         }
                                     }
                                     if (!detail.actors.isNullOrBlank() && detail.actors != "N/A") {
                                         Spacer(modifier = Modifier.height(2.dp))
-                                        Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Text(text = "Starring: ", color = TextMuted, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                                            Text(text = detail.actors, color = TextSecondary, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                            Text(text = stringResource(R.string.details_starring), color = NsTextTertiary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                            Text(text = detail.actors, color = NsTextSecondary, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         }
                                     }
 
@@ -297,13 +303,11 @@ fun DetailsScreen(
                                     // Primary Action Buttons Row
                                     Row(
                                         horizontalArrangement = Arrangement.spacedBy(14.dp),
-                                        modifier = Modifier.horizontalScroll(rememberScrollState())
+                                        modifier = Modifier.horizontalScroll(rememberScrollState()).padding(4.dp)
                                     ) {
                                         // Play / Resume Button
-                                        DetailActionButton(
-                                            label = playLabel(uiState.type, uiState.selectedSeason, uiState.selectedEpisode),
-                                            icon = Icons.Default.PlayArrow,
-                                            isPrimary = true,
+                                        NsActionButton(
+                                            playLabel(uiState.type, uiState.selectedSeason, uiState.selectedEpisode), Icons.Default.PlayArrow, isPrimary = true, focusKey = PLAY_KEY,
                                             onClick = {
                                                 onPlay(
                                                     detail.imdbID,
@@ -322,61 +326,21 @@ fun DetailsScreen(
                                         ) { onPlayLibrary(detail.imdbID, uiState.selectedSeason, uiState.selectedEpisode, uiState.type) }
 
                                         // Watchlist Toggle
-                                        DetailActionButton(
-                                            label = if (uiState.isInWatchlist) "In Watchlist" else "Watchlist",
-                                            icon = if (uiState.isInWatchlist) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
-                                            isPrimary = false,
+                                        NsActionButton(
+                                            if (uiState.isInWatchlist) stringResource(R.string.details_in_watchlist) else stringResource(R.string.watchlist_title), if (uiState.isInWatchlist) Icons.Default.Bookmark else Icons.Default.BookmarkBorder, focusKey = "details-action:bookmarkborder",
                                             onClick = { viewModel.toggleWatchlist() }
                                         )
 
                                         // Watched Toggle
-                                        DetailActionButton(
-                                            label = if (uiState.isWatched) "Watched" else "Mark Watched",
-                                            icon = Icons.Default.Check,
-                                            isPrimary = false,
-                                            isWatched = uiState.isWatched,
+                                        NsActionButton(
+                                            if (uiState.isWatched) stringResource(R.string.details_watched) else stringResource(R.string.details_mark_watched), Icons.Default.Check, isAccent = uiState.isWatched, focusKey = "details-action:check",
                                             onClick = { viewModel.toggleTitleWatched() }
                                         )
 
                                         // Source Selector Trigger
-                                        DetailActionButton(
-                                            label = "Source: ${uiState.selectedSource.name}",
-                                            icon = Icons.Default.Source,
-                                            isPrimary = false,
-                                            onClick = { showSourceSelector = !showSourceSelector }
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    // Source Switcher Row (if toggled)
-                    if (showSourceSelector) {
-                        item(key = "source_selector") {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 48.dp, vertical = 8.dp)
-                            ) {
-                                Text(
-                                    text = "Select Streaming Provider",
-                                    color = TextPrimary,
-                                    fontSize = 16.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Spacer(modifier = Modifier.height(8.dp))
-                                LazyRow(
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    items(SourceRegistry.UNSUPPORTED_WEB_SOURCES) { src ->
-                                        SourceChip(
-                                            source = src,
-                                            isSelected = uiState.selectedSource.name == src.name,
-                                            onClick = {
-                                                viewModel.setSource(src)
-                                                showSourceSelector = false
-                                            }
+                                        NsActionButton(
+                                            "Source: ${uiState.selectedSource.name}", Icons.Default.Source, focusKey = "details-action:source",
+                                            onClick = { showSourceSelector = true }
                                         )
                                     }
                                 }
@@ -390,23 +354,14 @@ fun DetailsScreen(
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 48.dp, vertical = 14.dp)
+                                    .padding(vertical = 14.dp)
                             ) {
-                                Text(
-                                    text = "Seasons",
-                                    color = TextPrimary,
-                                    fontSize = 18.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
+                                SectionHeading(stringResource(R.string.details_seasons))
                                 Spacer(modifier = Modifier.height(10.dp))
-                                LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                LazyRow(contentPadding = PaddingValues(horizontal = NsSpacing.pageMargin, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                     items(uiState.totalSeasons) { index ->
                                         val seasonNum = index + 1
-                                        SeasonPill(
-                                            season = seasonNum,
-                                            isSelected = uiState.selectedSeason == seasonNum,
-                                            onClick = { viewModel.selectSeason(seasonNum) }
-                                        )
+                                        NsChip("Season $seasonNum", uiState.selectedSeason == seasonNum) { viewModel.selectSeason(seasonNum) }
                                     }
                                 }
                             }
@@ -416,9 +371,9 @@ fun DetailsScreen(
                             item(key = "episodes_status") {
                                 Column(Modifier.fillMaxWidth().padding(horizontal = 48.dp, vertical = 8.dp)) {
                                     Text(if (uiState.episodesLoading) "Loading season ${uiState.selectedSeason} episodes..."
-                                        else uiState.episodeError.orEmpty(), color = TextMuted, fontSize = 16.sp)
+                                        else uiState.episodeError.orEmpty(), color = NsTextTertiary, fontSize = 16.sp)
                                     if (!uiState.episodesLoading) {
-                                        NsActionButton("Retry episodes", null) {
+                                        NsActionButton(stringResource(R.string.details_retry_episodes), null) {
                                             viewModel.retryEpisodes()
                                         }
                                     }
@@ -432,24 +387,17 @@ fun DetailsScreen(
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(horizontal = 48.dp, vertical = 8.dp)
+                                        .padding(vertical = 8.dp)
                                 ) {
                                     Row(
-                                        modifier = Modifier.fillMaxWidth(),
+                                        modifier = Modifier.fillMaxWidth().padding(horizontal = NsSpacing.pageMargin),
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Text(
-                                            text = "Season ${uiState.selectedSeason} Episodes",
-                                            color = NsTextPrimary,
-                                            fontSize = 18.sp,
-                                            fontWeight = FontWeight.Bold
-                                        )
+                                        SectionHeading("Season ${uiState.selectedSeason} Episodes", Modifier)
                                         if (uiState.selectedEpisode > 0) {
-                                            DetailActionButton(
-                                                label = "Mark up to E${uiState.selectedEpisode} Watched",
-                                                icon = Icons.Default.DoneAll,
-                                                isPrimary = false,
+                                            NsActionButton(
+                                                "Mark up to E${uiState.selectedEpisode} Watched", Icons.Default.DoneAll, focusKey = "details-action:doneall",
                                                 onClick = {
                                                     viewModel.markPreviousEpisodesWatched(uiState.selectedSeason, uiState.selectedEpisode)
                                                 }
@@ -457,7 +405,7 @@ fun DetailsScreen(
                                         }
                                     }
                                     Spacer(modifier = Modifier.height(10.dp))
-                                    LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    LazyRow(contentPadding = PaddingValues(horizontal = NsSpacing.pageMargin, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                         items(items = uiState.episodes, key = { ep -> ep.imdbID.ifBlank { "${uiState.selectedSeason}_${ep.episode}" } }) { ep ->
                                             val epNum = ep.episode.toIntOrNull() ?: 1
                                             val isEpWatched = uiState.watchedEpisodes.contains(Pair(uiState.selectedSeason, epNum))
@@ -482,34 +430,12 @@ fun DetailsScreen(
                         }
                     }
 
-                    // Metadata details: Director, Cast, Country
-                    item(key = "cast_details") {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 48.dp, vertical = 12.dp)
-                        ) {
-                            if (!detail.director.isNullOrBlank() && detail.director != "N/A") {
-                                Text(
-                                    text = "Director: ${detail.director}",
-                                    color = TextMuted,
-                                    fontSize = 16.sp
-                                )
-                            }
-                            if (!detail.actors.isNullOrBlank() && detail.actors != "N/A") {
-                                Text(
-                                    text = "Cast: ${detail.actors}",
-                                    color = TextMuted,
-                                    fontSize = 16.sp
-                                )
-                            }
-                            if (!detail.country.isNullOrBlank() && detail.country != "N/A") {
-                                Text(
-                                    text = "Country: ${detail.country}",
-                                    color = TextMuted,
-                                    fontSize = 16.sp
-                                )
-                            }
+                    if (!detail.country.isNullOrBlank() && detail.country != "N/A") {
+                        item(key = "country") {
+                            Text(
+                                stringResource(R.string.details_country, detail.country), color = NsTextSecondary, fontSize = 16.sp,
+                                modifier = Modifier.padding(horizontal = NsSpacing.pageMargin, vertical = 12.dp)
+                            )
                         }
                     }
 
@@ -517,7 +443,7 @@ fun DetailsScreen(
                     if (uiState.recommendations.isNotEmpty()) {
                         item(key = "recommendations") {
                             TvContentRow(
-                                title = "More Like This",
+                                title = stringResource(R.string.details_more_like_this),
                                 items = uiState.recommendations,
                                 onItemClick = { m ->
                                     onSelectRecommended(

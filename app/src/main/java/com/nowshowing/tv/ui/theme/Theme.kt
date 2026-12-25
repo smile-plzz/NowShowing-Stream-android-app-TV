@@ -23,6 +23,9 @@ object NsSpacing {
     val xxl: Dp = 64.dp
     val giant: Dp = 96.dp
 
+    // Left and right edge of every page, beside the rail
+    val pageMargin: Dp = 48.dp
+
     // 5% TV Overscan Safe Margins for 1080p
     val safeMarginHorizontal: Dp = 56.dp
     val safeMarginVertical: Dp = 36.dp

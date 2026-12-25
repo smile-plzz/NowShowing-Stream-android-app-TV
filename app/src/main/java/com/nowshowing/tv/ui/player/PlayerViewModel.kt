@@ -3,22 +3,22 @@ package com.nowshowing.tv.ui.player
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.nowshowing.tv.data.db.RecentItem
+import com.nowshowing.tv.data.model.OmdbEpisode
 import com.nowshowing.tv.data.repository.MediaRepository
 import com.nowshowing.tv.domain.source.SourceRegistry
 import com.nowshowing.tv.domain.source.VideoSource
+import com.nowshowing.tv.playback.EpisodeStep
+import com.nowshowing.tv.playback.PlayableSource
 import com.nowshowing.tv.playback.PlaybackCoordinator
 import com.nowshowing.tv.playback.PlaybackPreferences
-import com.nowshowing.tv.playback.EpisodeStep
-import com.nowshowing.tv.playback.nextEpisodeStep
-import com.nowshowing.tv.playback.PlayableSource
 import com.nowshowing.tv.playback.ResolutionResult
+import com.nowshowing.tv.playback.nextEpisodeStep
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.Job
-import com.nowshowing.tv.data.db.RecentItem
-import com.nowshowing.tv.data.model.OmdbEpisode
 
 data class PlayerUiState(
     val playbackSession: Long = 0,

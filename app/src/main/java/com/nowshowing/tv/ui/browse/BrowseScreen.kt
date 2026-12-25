@@ -1,54 +1,49 @@
 package com.nowshowing.tv.ui.browse
 
-import com.nowshowing.tv.ui.common.FocusKey
-import com.nowshowing.tv.ui.common.TitleRef
-import com.nowshowing.tv.ui.common.LocalTitleActions
-import com.nowshowing.tv.ui.common.NsActionButton
-import com.nowshowing.tv.ui.common.NsPosterCard
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.nowshowing.tv.ui.theme.AccentCyan
-import com.nowshowing.tv.ui.theme.BgDark
-import com.nowshowing.tv.ui.theme.FocusBorder
-import com.nowshowing.tv.ui.theme.SurfaceDark
-import com.nowshowing.tv.ui.theme.TextMuted
-import com.nowshowing.tv.ui.theme.TextPrimary
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nowshowing.tv.R
+import com.nowshowing.tv.ui.common.FocusKey
+import com.nowshowing.tv.ui.common.LocalTitleActions
+import com.nowshowing.tv.ui.common.NsActionButton
+import com.nowshowing.tv.ui.common.NsPosterCard
+import com.nowshowing.tv.ui.common.PageHeader
+import com.nowshowing.tv.ui.common.PanelChoice
+import com.nowshowing.tv.ui.common.PosterGridPlaceholder
+import com.nowshowing.tv.ui.common.SidePanel
+import com.nowshowing.tv.ui.common.TitleRef
+import com.nowshowing.tv.ui.theme.NsBackground
+import com.nowshowing.tv.ui.theme.NsSpacing
+import com.nowshowing.tv.ui.theme.NsTextPrimary
+import com.nowshowing.tv.ui.theme.NsTextTertiary
+
+private enum class BrowseMenu { GENRE, YEAR, SORT }
 
 @Composable
 fun BrowseScreen(
@@ -60,23 +55,19 @@ fun BrowseScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val gridState = rememberLazyGridState()
     val actions = LocalTitleActions.current
-    var filterMenu by remember { mutableStateOf<String?>(null) }
-    if (filterMenu != null) androidx.compose.material3.AlertDialog(
-        onDismissRequest = { filterMenu = null },
-        title = { Text(if (filterMenu == "genre") "Genre · loaded titles only" else "Start year · loaded titles only") },
-        text = { androidx.compose.foundation.lazy.LazyColumn(Modifier.height(260.dp)) {
-            item { NsActionButton("All", null) {
-                if (filterMenu == "genre") viewModel.setGenre(null) else viewModel.setYear(null)
-                filterMenu = null
-            } }
-            if (filterMenu == "genre") {
-                items(uiState.genres.size) { i -> NsActionButton(uiState.genres[i], null) { viewModel.setGenre(uiState.genres[i]); filterMenu = null } }
-            } else {
-                items(uiState.years.size) { i -> NsActionButton(uiState.years[i].toString(), null) { viewModel.setYear(uiState.years[i]); filterMenu = null } }
-            }
-        } },
-        confirmButton = { NsActionButton("Done", null) { filterMenu = null } }
-    )
+    var menu by remember { mutableStateOf<BrowseMenu?>(null) }
+    val any = stringResource(R.string.filter_any)
+    menu?.let { open ->
+        val (title, choices) = when (open) {
+            BrowseMenu.GENRE -> R.string.filter_title_genre to (listOf<String?>(null) + uiState.genres)
+                .map { PanelChoice(it ?: any, selected = it == uiState.genre) { viewModel.setGenre(it) } }
+            BrowseMenu.YEAR -> R.string.filter_title_year to (listOf<Int?>(null) + uiState.years)
+                .map { PanelChoice(it?.toString() ?: any, selected = it == uiState.year) { viewModel.setYear(it) } }
+            BrowseMenu.SORT -> R.string.filter_title_sort to SortMode.entries
+                .map { PanelChoice(it.label, selected = it == uiState.sortMode) { viewModel.setSortMode(it) } }
+        }
+        SidePanel(stringResource(title), { menu = null }, choices)
+    }
     val failure by com.nowshowing.tv.data.repository.MetadataHealth.failure.collectAsStateWithLifecycle()
 
     LaunchedEffect(kind) {
@@ -86,66 +77,34 @@ fun BrowseScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(BgDark)
+            .background(NsBackground)
     ) {
-        // Header and Sort Bar
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 48.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = uiState.title,
-                color = TextPrimary,
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold
-            )
-
-            // Sort Pills
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SortMode.values().forEach { mode ->
-                    SortPill(
-                        label = mode.label,
-                        isSelected = uiState.sortMode == mode,
-                        onClick = { viewModel.setSortMode(mode) }
-                    )
-                }
-            }
-        }
-
-        androidx.compose.foundation.lazy.LazyRow(contentPadding = PaddingValues(horizontal = 48.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            item { NsActionButton("Genre: ${uiState.genre ?: "All"}", null) { filterMenu = "genre" } }
-            item { NsActionButton("Year: ${uiState.year ?: "All"}", null) { filterMenu = "year" } }
-            item { NsActionButton("Clear filters", null) { viewModel.clearFilters() } }
-        }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 48.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(if (uiState.isLoading) "Loading collection…" else (uiState.message ?: "${uiState.items.size}/${uiState.totalLoaded} loaded titles · curated collection; unknown values last."), color = TextMuted, fontSize = 16.sp, modifier = Modifier.weight(1f))
-            NsActionButton("Refresh collection", null, enabled = !uiState.isLoading) { viewModel.retryBrowse(kind) }
+        PageHeader(uiState.title, uiState.message ?: if (uiState.isLoading) stringResource(R.string.browse_loading)
+            else pluralStringResource(R.plurals.title_count, uiState.items.size, uiState.items.size))
+        LazyRow(contentPadding = PaddingValues(horizontal = NsSpacing.pageMargin, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            item { NsActionButton(stringResource(R.string.filter_genre, uiState.genre ?: any), null) { menu = BrowseMenu.GENRE } }
+            item { NsActionButton(stringResource(R.string.filter_year, uiState.year?.toString() ?: any), null) { menu = BrowseMenu.YEAR } }
+            item { NsActionButton(stringResource(R.string.filter_sort, uiState.sortMode.label), null) { menu = BrowseMenu.SORT } }
+            if (uiState.genre != null || uiState.year != null) item { NsActionButton(stringResource(R.string.discover_reset), null) { viewModel.clearFilters() } }
+            item { NsActionButton(stringResource(R.string.browse_refresh), null, enabled = !uiState.isLoading) { viewModel.retryBrowse(kind) } }
         }
         if (uiState.isLoading && uiState.items.isEmpty()) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(color = AccentCyan)
-            }
+            PosterGridPlaceholder()
         } else if (uiState.items.isEmpty()) {
             Column(Modifier.fillMaxSize().padding(40.dp), verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(if (uiState.totalLoaded > 0) "No loaded titles match these filters" else "Titles are unavailable", color = TextPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                Text(failure?.message ?: "Try loading this collection again.", color = TextMuted, fontSize = 16.sp)
+                Text(if (uiState.totalLoaded > 0) stringResource(R.string.browse_no_loaded_titles_match_these) else stringResource(R.string.browse_titles_are_unavailable), color = NsTextPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Text(failure?.message ?: "Try loading this collection again.", color = NsTextTertiary, fontSize = 16.sp)
                 Spacer(Modifier.height(16.dp))
-                NsActionButton("Clear filters", null) { viewModel.clearFilters() }
-                NsActionButton("Retry collection", null) { viewModel.retryBrowse(kind) }
+                NsActionButton(stringResource(R.string.search_clear_filters), null) { viewModel.clearFilters() }
+                NsActionButton(stringResource(R.string.browse_retry_collection), null) { viewModel.retryBrowse(kind) }
                 Spacer(Modifier.height(8.dp))
-                NsActionButton("Metadata settings", null) { onNavigate("settings") }
+                NsActionButton(stringResource(R.string.home_metadata_settings), null) { onNavigate("settings") }
             }
         } else {
             LazyVerticalGrid(
                     state = gridState,
-                columns = GridCells.Adaptive(minSize = 145.dp),
+                columns = GridCells.Adaptive(145.dp),
                 contentPadding = PaddingValues(horizontal = 48.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -167,54 +126,3 @@ fun BrowseScreen(
     }
 }
 
-@Composable
-private fun SortPill(
-    label: String,
-    isSelected: Boolean,
-    onClick: () -> Unit
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isFocused by interactionSource.collectIsFocusedAsState()
-    val scale by androidx.compose.animation.core.animateFloatAsState(
-        targetValue = if (isFocused) 1.06f else 1.0f,
-        animationSpec = androidx.compose.animation.core.tween(150, easing = androidx.compose.animation.core.FastOutSlowInEasing),
-        label = "sort_pill_scale"
-    )
-
-    val bg = when {
-        isFocused -> FocusBorder
-        isSelected -> SurfaceDark
-        else -> Color.Transparent
-    }
-
-    val contentColor = when {
-        isFocused -> Color.Black
-        isSelected -> AccentCyan
-        else -> TextMuted
-    }
-
-    Box(
-        modifier = Modifier
-            .scale(scale)
-            .clip(RoundedCornerShape(8.dp))
-            .background(bg)
-            .border(
-                width = if (isFocused) 2.dp else if (isSelected) 1.dp else 0.dp,
-                color = if (isFocused) Color.White else if (isSelected) AccentCyan.copy(alpha = 0.5f) else Color.Transparent,
-                shape = RoundedCornerShape(8.dp)
-            )
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = onClick
-            )
-            .padding(horizontal = 14.dp, vertical = 7.dp)
-    ) {
-        Text(
-            text = label,
-            color = contentColor,
-            fontSize = 16.sp,
-            fontWeight = if (isSelected || isFocused) FontWeight.Bold else FontWeight.Medium
-        )
-    }
-}

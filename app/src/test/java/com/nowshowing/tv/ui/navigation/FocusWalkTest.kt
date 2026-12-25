@@ -1,6 +1,7 @@
 package com.nowshowing.tv.ui.navigation
 
 import android.app.Application
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.ui.Modifier
@@ -125,6 +126,30 @@ class FocusWalkTest {
         compose.mainClock.advanceTimeBy(500)
         compose.waitForIdle()
         compose.onNodeWithContentDescription("New").assertIsFocused()
+    }
+
+    @Test fun aReturningScreenFocusesItsItemWithoutTouchingAnotherFirst() {
+        val seen = mutableListOf<String>()
+        val loaded = androidx.compose.runtime.mutableStateOf(false)
+        compose.setContent {
+            NowShowingTheme {
+                AppShell("movies", "1", {}) {
+                    com.nowshowing.tv.ui.common.ReturnFocusScope("wanted") {
+                        androidx.compose.foundation.layout.Row(Modifier.railInset()) {
+                            listOf("first", "wanted").filter { it == "first" || loaded.value }.forEach { key ->
+                                NsPosterCard(title = key, posterUrl = "", focusKey = key, onClick = {},
+                                    modifier = Modifier.onFocusChanged { if (it.hasFocus) seen += key })
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        compose.mainClock.advanceTimeBy(400)
+        compose.runOnIdle { loaded.value = true }
+        compose.mainClock.advanceTimeBy(500)
+        compose.waitForIdle()
+        assertEquals(listOf("wanted"), seen.distinct())
     }
 
     @Test fun playersHaveNoRail() {

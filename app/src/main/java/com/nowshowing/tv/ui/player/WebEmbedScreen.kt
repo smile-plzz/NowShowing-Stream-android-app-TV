@@ -1,6 +1,5 @@
 package com.nowshowing.tv.ui.player
 
-import com.nowshowing.tv.ui.common.NsActionButton
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
@@ -15,11 +14,11 @@ import android.widget.FrameLayout
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -29,6 +28,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -37,8 +37,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.nowshowing.tv.BuildConfig
+import com.nowshowing.tv.R
 import com.nowshowing.tv.domain.source.SourceRegistry
 import com.nowshowing.tv.privacy.*
+import com.nowshowing.tv.ui.common.NsActionButton
 import com.nowshowing.tv.ui.theme.*
 import java.io.ByteArrayInputStream
 
@@ -118,7 +120,7 @@ internal fun WebEmbedScreen(state: PlayerUiState, viewModel: PlayerViewModel, on
         }
     }
 
-    Box(Modifier.fillMaxSize().background(BgDark)) {
+    Box(Modifier.fillMaxSize().background(NsBackground)) {
         if (ready && state.webEmbedUrl != null && !rendererGone) {
             key(state.webEmbedUrl, attempt) {
                 AndroidView(
@@ -292,29 +294,29 @@ internal fun WebEmbedScreen(state: PlayerUiState, viewModel: PlayerViewModel, on
             ) {
                 Row(
                     modifier = Modifier
-                        .background(SurfaceDark.copy(alpha = 0.95f), shape = RoundedCornerShape(24.dp))
-                        .border(1.dp, AccentCyan.copy(alpha = 0.5f), RoundedCornerShape(24.dp))
+                        .background(NsSurface1.copy(alpha = 0.95f), shape = RoundedCornerShape(24.dp))
+                        .border(1.dp, NsAccent.copy(alpha = 0.5f), RoundedCornerShape(24.dp))
                         .padding(horizontal = 24.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    CircularProgressIndicator(Modifier.size(20.dp), color = AccentCyan, strokeWidth = 2.5.dp)
-                    Text(indicatorText, color = TextPrimary, fontSize = 16.sp)
+                    CircularProgressIndicator(Modifier.size(20.dp), color = NsAccent, strokeWidth = 2.5.dp)
+                    Text(indicatorText, color = NsTextPrimary, fontSize = 16.sp)
                 }
             }
         }
         if (menu) {
             Column(
-                Modifier.fillMaxHeight().width(480.dp).background(SurfaceDark.copy(alpha = 0.98f)).padding(24.dp),
+                Modifier.fillMaxHeight().width(480.dp).background(NsSurface1.copy(alpha = 0.98f)).padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text(state.title, color = TextPrimary, fontSize = 24.sp, maxLines = 2)
+                Text(state.title, color = NsTextPrimary, fontSize = 24.sp, maxLines = 2)
                 if (state.type == "series") {
-                    Text("Season ${state.season} · Episode ${state.episode}", color = TextSecondary, fontSize = 16.sp)
-                    if (state.episodeTitle.isNotBlank()) Text(state.episodeTitle, color = TextPrimary, fontSize = 16.sp)
+                    Text("Season ${state.season} · Episode ${state.episode}", color = NsTextSecondary, fontSize = 16.sp)
+                    if (state.episodeTitle.isNotBlank()) Text(state.episodeTitle, color = NsTextPrimary, fontSize = 16.sp)
                 }
-                Text(state.currentSource.name, color = AccentCyan, fontSize = 16.sp)
-                if (loading) Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.player_opening_provider_page), color = TextMuted, fontSize = 16.sp)
+                Text(state.currentSource.name, color = NsAccent, fontSize = 16.sp)
+                if (loading) Text(stringResource(R.string.player_opening_provider_page), color = NsTextTertiary, fontSize = 16.sp)
                 NsActionButton(
                     "Return to video", null, true,
                     Modifier.focusRequester(menuFocus)
@@ -329,15 +331,15 @@ internal fun WebEmbedScreen(state: PlayerUiState, viewModel: PlayerViewModel, on
                 LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (section == "controls") {
                         if (failure != null || state.errorMessage != null) {
-                            item { Text(failure ?: state.errorMessage.orEmpty(), color = AccentGold, fontSize = 16.sp) }
+                            item { Text(failure ?: state.errorMessage.orEmpty(), color = NsRatingStar, fontSize = 16.sp) }
                         }
                         if (state.showSeriesComplete) {
-                            item { Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.player_you_reached_the_last_known), color = TextSecondary, fontSize = 16.sp) }
+                            item { Text(stringResource(R.string.player_you_reached_the_last_known), color = NsTextSecondary, fontSize = 16.sp) }
                         }
                         if (!seenHelp) {
                             item {
-                                Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.player_arrows_move_the_pointer_ok),
-                                    color = TextSecondary, fontSize = 16.sp)
+                                Text(stringResource(R.string.player_arrows_move_the_pointer_ok),
+                                    color = NsTextSecondary, fontSize = 16.sp)
                                 NsActionButton("Got it", null) {
                                     seenHelp = true
                                     helpPrefs.edit().putBoolean("seen", true).apply()
@@ -353,8 +355,8 @@ internal fun WebEmbedScreen(state: PlayerUiState, viewModel: PlayerViewModel, on
                         }
                         item { NsActionButton("Change source", null) { section = "sources" } }
                         if (state.type == "series") {
-                            state.episodeMessage?.let { message -> item { Text(message, color = AccentGold, fontSize = 16.sp) } }
-                            item { Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.player_automatic_advancement_is_unavailable_for), color = TextMuted, fontSize = 16.sp) }
+                            state.episodeMessage?.let { message -> item { Text(message, color = NsRatingStar, fontSize = 16.sp) } }
+                            item { Text(stringResource(R.string.player_automatic_advancement_is_unavailable_for), color = NsTextTertiary, fontSize = 16.sp) }
                             item { NsActionButton("Episodes", null) { section = "episodes" } }
                         }
                         item { NsActionButton("Retry this source", null) {
@@ -369,8 +371,8 @@ internal fun WebEmbedScreen(state: PlayerUiState, viewModel: PlayerViewModel, on
                         item { NsActionButton("Back to controls", null) { section = "controls" } }
                         when (section) {
                             "sources" -> {
-                                item { Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.player_choose_a_source), color = TextPrimary, fontSize = 20.sp) }
-                                item { Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.player_a_checkmark_shows_your_chosen), color = TextSecondary, fontSize = 16.sp) }
+                                item { Text(stringResource(R.string.player_choose_a_source), color = NsTextPrimary, fontSize = 20.sp) }
+                                item { Text(stringResource(R.string.player_a_checkmark_shows_your_chosen), color = NsTextSecondary, fontSize = 16.sp) }
                                 items(SourceRegistry.UNSUPPORTED_WEB_SOURCES, key = { it.id }) { source ->
                                     NsActionButton(
                                         (if (source.id == state.currentSource.id) "✓ " else "") + source.name,
@@ -380,7 +382,7 @@ internal fun WebEmbedScreen(state: PlayerUiState, viewModel: PlayerViewModel, on
                             }
                             "episodes" -> {
                                 item {
-                                    Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.player_choose_a_season), color = TextPrimary, fontSize = 18.sp)
+                                    Text(stringResource(R.string.player_choose_a_season), color = NsTextPrimary, fontSize = 18.sp)
                                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         items(state.totalSeasons) { index ->
                                             val season = index + 1
@@ -390,11 +392,11 @@ internal fun WebEmbedScreen(state: PlayerUiState, viewModel: PlayerViewModel, on
                                     }
                                 }
                                 if (state.episodesLoading) {
-                                    item { Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.player_loading_episodes), color = TextSecondary, fontSize = 16.sp) }
+                                    item { Text(stringResource(R.string.player_loading_episodes), color = NsTextSecondary, fontSize = 16.sp) }
                                 } else if (state.episodeList.isEmpty()) {
                                     item {
-                                        Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.player_episode_details_are_unavailable_you),
-                                            color = TextSecondary, fontSize = 16.sp)
+                                        Text(stringResource(R.string.player_episode_details_are_unavailable_you),
+                                            color = NsTextSecondary, fontSize = 16.sp)
                                         NsActionButton("Retry episode list", null) { viewModel.loadEpisodes(state.episodeListSeason) }
                                     }
                                 }
@@ -409,10 +411,10 @@ internal fun WebEmbedScreen(state: PlayerUiState, viewModel: PlayerViewModel, on
                                 item { NsActionButton("Next episode", null) { viewModel.playNextEpisode() } }
                             }
                             "help" -> {
-                                item { Text(androidx.compose.ui.res.stringResource(com.nowshowing.tv.R.string.player_using_your_remote), color = TextPrimary, fontSize = 20.sp) }
+                                item { Text(stringResource(R.string.player_using_your_remote), color = NsTextPrimary, fontSize = 20.sp) }
                                 item { Text(
                                     "Arrows: move the pointer.\nOK: click the provider’s buttons.\nHold an arrow: move faster.\nPlay/Pause: toggle playback.\nFF/RW: seek ±10 seconds.\nBack: leave fullscreen first, open controls next, then return to the title.\nMenu: open app controls.\n\nPlayback, seeking, and subtitles inside the video are controlled by the provider. If a page stays blank, use Next source, Retry this source, or Change source.",
-                                    color = TextSecondary, fontSize = 16.sp
+                                    color = NsTextSecondary, fontSize = 16.sp
                                 ) }
                             }
                         }
